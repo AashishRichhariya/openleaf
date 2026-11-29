@@ -13,8 +13,8 @@ All notable changes to openleaf will be documented in this file.
   failed, stuck or recovered saves in the browser. They go to the console and, when `OTEL_EXPORTER_OTLP_ENDPOINT` is
   set, to any OpenTelemetry backend over OTLP/HTTP. No new dependency. See [Logging](README.md#logging)
 - Logs never hold document content, IP addresses or tab ids
-- The first load only gains an inline script of under 600 bytes; the rest loads after the page. Nothing changes for
-  users
+- The page gains an inline script of under 600 bytes, and its first-load JavaScript about 500 bytes compressed; the
+  code that sends the browser's logs loads after the page. Nothing changes for users
 
 ## [0.5.0] - 2026-11-28
 

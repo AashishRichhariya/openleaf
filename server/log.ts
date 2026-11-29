@@ -32,9 +32,12 @@ const FLUSH_TIMEOUT_MS = 2000;
 // Records kept if they can't be sent for a while. Beyond this, the oldest go
 const MAX_QUEUE = 1000;
 
-/** A string cut to 1 KB */
+/**
+ * A string cut to 1 KB, and well formed: a cut through a character's surrogate pair, or a lone
+ * surrogate sent by a browser, becomes U+FFFD, which every backend accepts
+ */
 export function cut(value: string, max = MAX_STRING): string {
-  return value.length > max ? value.slice(0, max) : value;
+  return (value.length > max ? value.slice(0, max) : value).toWellFormed();
 }
 
 /** A stack cut to its first frames */
@@ -42,9 +45,14 @@ export function cutStack(stack: string): string {
   return cut(stack.split('\n').slice(0, MAX_STACK_FRAMES + 1).join('\n'), MAX_STACK);
 }
 
+// What fetch accepts as a header's name (RFC 9110 token), and as its value
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const HEADER_VALUE = /^[^\r\n\0]*$/;
+
 /**
  * Headers as OTEL_EXPORTER_OTLP_HEADERS lists them: `key=value` pairs separated by commas, each
- * URL-encoded (W3C Baggage format, as the OpenTelemetry spec says). Malformed pairs are skipped.
+ * URL-encoded (W3C Baggage format, as the OpenTelemetry spec says). Malformed pairs are skipped,
+ * so that one bad pair can't make every send fail.
  */
 export function parseHeaders(value: string | undefined): Record<string, string> {
   const headers: Record<string, string> = {};
@@ -54,7 +62,7 @@ export function parseHeaders(value: string | undefined): Record<string, string> 
     try {
       const key = decodeURIComponent(pair.slice(0, at)).trim();
       const headerValue = decodeURIComponent(pair.slice(at + 1)).trim();
-      if (key) headers[key] = headerValue;
+      if (HEADER_NAME.test(key) && HEADER_VALUE.test(headerValue)) headers[key] = headerValue;
     } catch {
       // Not URL-encoded properly: skipped, like any malformed pair
     }
@@ -80,7 +88,9 @@ interface OtlpAttribute {
 function toAttribute(key: string, value: string | number | boolean): OtlpAttribute {
   if (typeof value === 'boolean') return { key, value: { boolValue: value } };
   if (typeof value === 'number') {
-    return Number.isInteger(value)
+    // An int64 in OTLP JSON is a string of digits: only safe integers are written so. 1e21 would
+    // be "1e+21", which a backend refuses, with the whole request
+    return Number.isSafeInteger(value)
       ? { key, value: { intValue: String(value) } }
       : { key, value: { doubleValue: value } };
   }
@@ -125,7 +135,20 @@ interface OtlpRecord {
   attributes: OtlpAttribute[];
 }
 
-let queue: OtlpRecord[] = [];
+/**
+ * What is waiting to be sent, and the send under way. Shared by every copy of this module in the
+ * process (instrumentation.ts is bundled apart from the routes), so that the after() of a request
+ * also sends what onRequestError logged, and waits for a send already under way.
+ */
+interface Pending {
+  queue: OtlpRecord[];
+  sending: Promise<void> | null;
+}
+const PENDING = Symbol.for('openleaf.logs');
+const pending: Pending = ((globalThis as { [PENDING]?: Pending })[PENDING] ??= {
+  queue: [],
+  sending: null,
+});
 
 /** Fields as they are logged: strings cut, stacks cut to their frames, empty values left out */
 function clean(fields: Fields): Record<string, string | number | boolean> {
@@ -150,7 +173,7 @@ function write(level: Level, event: string, fields: Fields): void {
   const [severityNumber, severityText] = SEVERITY[level];
   // Nanoseconds as a string: OTLP JSON writes 64-bit integers so
   const now = `${Date.now()}000000`;
-  queue.push({
+  pending.queue.push({
     timeUnixNano: now,
     observedTimeUnixNano: now,
     severityNumber,
@@ -161,7 +184,7 @@ function write(level: Level, event: string, fields: Fields): void {
       ...Object.entries(cleaned).map(([key, value]) => toAttribute(key, value)),
     ],
   });
-  if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE);
+  if (pending.queue.length > MAX_QUEUE) pending.queue.splice(0, pending.queue.length - MAX_QUEUE);
 }
 
 export const log = {
@@ -171,14 +194,26 @@ export const log = {
 };
 
 /**
- * Sends what is queued, in one request. Never throws: if the request fails or takes over 2 s, the
- * records are dropped, and one console line says so.
+ * Sends what is queued, once any send under way has ended. Never throws: if a request fails or
+ * takes over 2 s, its records are dropped, and one console line says so.
  */
 export async function flushLogs(): Promise<void> {
   const target = getExporter();
-  if (!target || !queue.length) return;
-  const records = queue;
-  queue = [];
+  if (!target) return;
+  // A few rounds at most: on a busy server, later records go with a later request's flush
+  for (let round = 0; round < 3 && (pending.sending || pending.queue.length); round += 1) {
+    if (!pending.sending) {
+      const records = pending.queue;
+      pending.queue = [];
+      pending.sending = send(target, records).finally(() => {
+        pending.sending = null;
+      });
+    }
+    await pending.sending;
+  }
+}
+
+async function send(target: Exporter, records: OtlpRecord[]): Promise<void> {
   const body = JSON.stringify({
     resourceLogs: [{
       resource: { attributes: target.resource },

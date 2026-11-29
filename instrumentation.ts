@@ -8,7 +8,11 @@ export function register(): void {
   // Nothing to set up: server/log.ts reads its settings when it first sends
 }
 
-/** Any error the server doesn't handle: logged as request.error, and sent before returning */
+/**
+ * Any error the server doesn't handle: logged as request.error. Next awaits this before it sends
+ * the error response, so the record is not awaited here: the request's after(flushLogs) sends it
+ * (routes and pages register one), and this send starts it at once in case none does
+ */
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
   const { describeError, flushLogs, log } = await import('./server/log');
@@ -23,5 +27,5 @@ export const onRequestError: Instrumentation.onRequestError = async (error, requ
     stack,
     digest: (error as { digest?: string })?.digest,
   });
-  await flushLogs();
+  void flushLogs();
 };

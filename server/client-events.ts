@@ -50,7 +50,10 @@ function checked(
   value: unknown,
 ): string | number | boolean | undefined {
   if (typeof value !== type) return undefined;
-  if (typeof value === 'number') return Number.isFinite(value) ? Math.round(value) : undefined;
+  if (typeof value === 'number') {
+    const rounded = Math.round(value);
+    return Number.isSafeInteger(rounded) ? rounded : undefined;
+  }
   if (typeof value !== 'string') return value as boolean;
   if (name === 'stack') return cutStack(cut(value, 8 * 1024));
   if (name === 'slug') return isValidSlug(value) ? cut(value.toLowerCase()) : undefined;

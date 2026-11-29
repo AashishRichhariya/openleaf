@@ -332,6 +332,9 @@ export class DocumentSaver {
       // and without saving
       this.locked = true;
       this.scheduleSave.cancel();
+      // It never saves again, by design: not a save that is stuck
+      this.failures = 0;
+      clearTimeout(this.stuckTimer);
       break;
     case 'too-large':
       // Retrying can't help, but the next edit may
