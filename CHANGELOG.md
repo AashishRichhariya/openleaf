@@ -4,6 +4,18 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-29
+
+### Added
+
+- The navbar's icons show what they lead to, on hover and on keyboard focus: "How does it work?", "Join the community" and "Star us on GitHub". Screen readers announce the same words
+
+### Changed
+
+- The notice that both versions of a line edited in two tabs were kept now closes by itself after 5 seconds, or on its ×. A later conflict shows it again
+- The notice that a document is too large to save now has an ×. It stays until it is closed, as the edits are not saved, and comes back on the next refused save
+- Pointing at a notice, or focusing it, keeps it open while it is read
+
 ## [0.5.0] - 2026-11-28
 
 ### Changed
