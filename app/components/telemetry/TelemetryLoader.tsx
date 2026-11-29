@@ -10,7 +10,8 @@ export default function TelemetryLoader(): null {
   useEffect(() => {
     let cancelled = false;
     const load = () => {
-      if (!cancelled) void import('./sender').then((sender) => sender.start());
+      // Its chunk can fail to load, as when the page is left meanwhile: then there are no logs
+      if (!cancelled) import('./sender').then((sender) => sender.start(), () => undefined);
     };
     const whenIdle = () => {
       if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 5000 });

@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { newSlug } from '../support/db';
+import { getRow, newSlug } from '../support/db';
 import { isLoopback } from '../support/env';
 import { expect, test } from '../support/test';
 
@@ -136,4 +136,25 @@ test('first load: the compressed JS a document page loads before its load event'
   // Every load measured something. Which lazy chunks start before the load event varies from load
   // to load (Firefox starts one more, now and then), hence the median
   for (const total of totals) expect(total).toBeGreaterThan(10_000);
+});
+
+test('a sender that fails to load, as when the page is left meanwhile, raises no error', async ({ ed, page, problems }) => {
+  let refused = 0;
+  // The sender's chunk fails, as a request cut short by leaving the page does
+  await page.route('**/_next/static/chunks/*.js', async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes(SENDER_MARK)) {
+      refused += 1;
+      return route.abort();
+    }
+    return route.fulfill({ response });
+  });
+  await ed.open();
+  await expect.poll(() => refused, { timeout: 30_000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1000);
+  expect(problems.filter((problem) => problem.startsWith('pageerror'))).toEqual([]);
+  // The editor still saves
+  await ed.type('still saved');
+  await expect.poll(async () => JSON.stringify((await getRow(ed.slug))?.content ?? null))
+    .toContain('still saved');
 });
