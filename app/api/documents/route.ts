@@ -1,6 +1,9 @@
+import { after } from 'next/server';
+
 import { DocumentContent, isDocumentContent, isWithinLimits } from '@/app/utils/storedDocument';
+import { flushLogs, isColdStart, log, since } from '@/server/log';
 import { isCrossSite, isValidSlug, readBody } from '@/server/request-utils';
-import { saveDocument } from '@/server/save-document';
+import { newSaveStats, saveDocument } from '@/server/save-document';
 import { DocumentChanges, DocumentPatch, SaveRequest, SaveResult } from '@/types';
 
 const isCount = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
@@ -82,6 +85,18 @@ function sentBlocks(save: SaveRequest): DocumentContent | undefined {
   return save.content;
 }
 
+// Saves the page handles as answers, not refusals
+const ANSWERED = new Set(['saved', 'conflict', 'resend']);
+// Slower than this, a save is logged as a warning
+const SLOW_MS = 1000;
+
+/** What a request asked for: the whole document, changed blocks, or a patch (0.4.x tabs) */
+function kindOf(save: SaveRequest): 'changes' | 'patch' | 'content' {
+  if (save.changes) return 'changes';
+  if (save.patch) return 'patch';
+  return 'content';
+}
+
 /**
  * Saves a document.
  *
@@ -89,24 +104,59 @@ function sentBlocks(save: SaveRequest): DocumentContent | undefined {
  * can still call it with keepalive while it is being closed.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (isCrossSite(request)) return new Response(null, { status: 403 });
-  if (!request.headers.get('content-type')?.startsWith('application/json')) {
-    return new Response(null, { status: 415 });
-  }
+  const started = performance.now();
+  const coldStart = isColdStart();
+  const stats = newSaveStats();
+  let status = 'error';
+  let slug: string | undefined;
+  let kind: string | undefined;
+  let bytesIn: number | undefined = Number(request.headers.get('content-length')) || undefined;
+  try {
+    if (isCrossSite(request)) {
+      status = 'forbidden';
+      return new Response(null, { status: 403 });
+    }
+    if (!request.headers.get('content-type')?.startsWith('application/json')) {
+      status = 'unsupported';
+      return new Response(null, { status: 415 });
+    }
 
-  const body = await readBody(request);
-  let result: SaveResult;
-  if (body === null) {
-    result = { status: 'too-large' };
-  } else {
-    const save = parseSaveRequest(body);
-    const content = save && sentBlocks(save);
-    if (!save) result = { status: 'invalid' };
-    // The tab then sends the whole document, which is refused as too large if it is
-    else if (save.changes && !isWithinLimits(content!)) result = { status: 'invalid' };
-    else if (content && !isWithinLimits(content)) result = { status: 'too-large' };
-    else result = await saveDocument(save);
+    const body = await readBody(request);
+    let result: SaveResult;
+    if (body === null) {
+      result = { status: 'too-large' };
+    } else {
+      bytesIn = Buffer.byteLength(body);
+      const save = parseSaveRequest(body);
+      const content = save && sentBlocks(save);
+      if (save) {
+        slug = save.slug.toLowerCase();
+        kind = kindOf(save);
+      }
+      if (!save) result = { status: 'invalid' };
+      // The tab then sends the whole document, which is refused as too large if it is
+      else if (save.changes && !isWithinLimits(content!)) result = { status: 'invalid' };
+      else if (content && !isWithinLimits(content)) result = { status: 'too-large' };
+      else result = await saveDocument(save, stats);
+    }
+    status = result.status;
+    // A conflict is an answer the page handles, and browsers log every 4xx as an error
+    return Response.json(result, { status: result.status === 'invalid' ? 400 : 200 });
+  } finally {
+    const durationMs = since(started);
+    const refused = !ANSWERED.has(status) || durationMs > SLOW_MS;
+    log[refused ? 'warn' : 'info']('document.save', {
+      slug,
+      status,
+      kind,
+      bytes_in: bytesIn,
+      bytes_stored: stats.bytesStored,
+      attempts: stats.attempts,
+      rcu: stats.rcu,
+      wcu: stats.wcu,
+      duration_ms: durationMs,
+      cold_start: coldStart,
+    });
+    after(flushLogs);
   }
-  // A conflict is an answer the page handles, and browsers log every 4xx as an error
-  return Response.json(result, { status: result.status === 'invalid' ? 400 : 200 });
 }
