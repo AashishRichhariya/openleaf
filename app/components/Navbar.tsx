@@ -1,9 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { GitHubLink } from './icons/social-links/github';
-import { InfoLink } from './icons/social-links/info';
-import { RedditLink } from './icons/social-links/reddit';
+import { GitHubIcon } from './icons/social-links/github';
+import { InfoIcon } from './icons/social-links/info';
+import { RedditIcon } from './icons/social-links/reddit';
+import { IconLink } from './ui';
 
 export default function Navbar() {
   return (
@@ -22,9 +23,26 @@ export default function Navbar() {
           </Link>
         </div>
         <div className="navbar-links">
-          <InfoLink />
-          <RedditLink />
-          <GitHubLink />
+          <IconLink
+            href="/info"
+            icon={<InfoIcon />}
+            label="How does it work?"
+            tooltip="How does it work?"
+          />
+          <IconLink
+            href="https://www.reddit.com/r/openleafEditor/"
+            icon={<RedditIcon />}
+            label="Join the community"
+            tooltip="Join the community"
+          />
+          {/* The last link, by the right edge: its tooltip lines up with that edge to stay on screen */}
+          <IconLink
+            href="https://github.com/AashishRichhariya/openleaf"
+            icon={<GitHubIcon />}
+            label="Star us on GitHub"
+            tooltip="Star us on GitHub"
+            tooltipAlign="end"
+          />
         </div>
       </div>
     </nav>

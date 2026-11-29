@@ -3,8 +3,11 @@ import { expect, Locator, Page } from '@playwright/test';
 import { getRow, newSlug, putRow, Row } from './db';
 import { tree } from './tree';
 
-/** The notice under the editor, shown when a save is refused or edits conflict. */
-export const notice = (page: Page) => page.locator('.editor-notice');
+/** The notice (a toast) at the bottom of the page, shown when a save is refused or edits conflict. */
+export const notice = (page: Page) => page.locator('.toast');
+
+/** How long a notice that closes by itself stays, as components/ui/Toast has it */
+export const TOAST_DURATION = 5000;
 
 interface OpenOptions {
   /** Seeds the row before the page is opened. */

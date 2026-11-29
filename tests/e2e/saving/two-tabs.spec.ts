@@ -2,7 +2,7 @@
 
 import { storedText } from '../support/db';
 import { doc, p } from '../support/doc';
-import { Editor, notice } from '../support/editor';
+import { Editor, notice, TOAST_DURATION } from '../support/editor';
 import { expect, test } from '../support/test';
 
 async function twoTabs(ed: Editor, content?: object): Promise<[Editor, Editor]> {
@@ -44,6 +44,54 @@ test('edits to the same paragraph are both kept, and shown as a conflict', { tag
   await expect(notice(b.page)).toBeVisible({ timeout: 10_000 });
   await expect.poll(() => storedText(ed.slug), { timeout: 12_000 }).toContain('shared by B');
   expect(await storedText(ed.slug)).toContain('shared by A');
+});
+
+/* The conflict notice: there is nothing left to do, so it closes by itself */
+
+/** A edits a paragraph and saves, then B edits the same one: B shows the conflict notice. */
+async function conflict(a: Editor, b: Editor, paragraph: string): Promise<void> {
+  await focus(a);
+  await a.caretAfter(paragraph);
+  await a.type(' by A');
+  // Not a.saved(): after an earlier conflict, A merges B's edit before its own is stored
+  await expect.poll(() => storedText(a.slug), { timeout: 12_000 }).toContain(`${paragraph} by A`);
+  await focus(b);
+  await b.caretAfter(paragraph);
+  await b.type(' by B');
+  await expect(notice(b.page)).toBeVisible({ timeout: 10_000 });
+}
+
+test('the conflict notice closes by itself after 5 seconds', async ({ ed }) => {
+  const [a, b] = await twoTabs(ed, doc(p('shared')));
+  await conflict(a, b, 'shared');
+  const shown = Date.now();
+  await expect(notice(b.page)).toHaveCount(0, { timeout: TOAST_DURATION + 3000 });
+  // Seen late by up to a poll, so a little under 5 s
+  expect(Date.now() - shown).toBeGreaterThan(TOAST_DURATION - 1500);
+});
+
+test('the conflict notice closes on its ×', async ({ ed }) => {
+  const [a, b] = await twoTabs(ed, doc(p('shared')));
+  await conflict(a, b, 'shared');
+  await notice(b.page).getByRole('button', { name: 'Dismiss' }).click();
+  await expect(notice(b.page)).toHaveCount(0);
+});
+
+test('pointing at the conflict notice keeps it open', async ({ ed }) => {
+  const [a, b] = await twoTabs(ed, doc(p('shared')));
+  await conflict(a, b, 'shared');
+  await notice(b.page).locator('.toast-message').hover();
+  await b.page.waitForTimeout(TOAST_DURATION + 1500);
+  await expect(notice(b.page)).toBeVisible();
+  await b.page.mouse.move(0, 0);
+  await expect(notice(b.page)).toHaveCount(0, { timeout: TOAST_DURATION + 3000 });
+});
+
+test('a later conflict shows the notice again', async ({ ed }) => {
+  const [a, b] = await twoTabs(ed, doc(p('one'), p('two')));
+  await conflict(a, b, 'one');
+  await expect(notice(b.page)).toHaveCount(0, { timeout: TOAST_DURATION + 3000 });
+  await conflict(a, b, 'two');
 });
 
 test('two tabs starting the same new document keep both texts', { tag: '@B6' }, async ({ ed }) => {
