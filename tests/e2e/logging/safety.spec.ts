@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { getRow, newSlug } from '../support/db';
+import { getRow, newSlug, putRow } from '../support/db';
 import { doc, p } from '../support/doc';
 import { Editor } from '../support/editor';
 import { ENV, localOtlpEndpoint } from '../support/env';
@@ -87,8 +87,13 @@ test('logs are sent with the header OTEL_EXPORTER_OTLP_HEADERS describes, as com
   expect(record.request.path).toBe('/v1/logs');
   expect(record.request.headers.authorization).toBe(RUNNER_AUTHORIZATION);
   expect(record.request.headers['content-type']).toBe('application/json');
-  // On one line, every request: Grafana Cloud's gateway refused the same JSON over several lines
-  for (const request of await received()) expect(request.body).not.toContain('\n');
+  // On one line, every request: Grafana Cloud's gateway refused the same JSON over several lines.
+  // Every integer a plain string of digits, as OTLP JSON writes int64: "1e+21" would be refused
+  const integers = /"intValue":"([^"]*)"/g;
+  for (const request of await received()) {
+    expect(request.body).not.toContain('\n');
+    for (const [, value] of request.body.matchAll(integers)) expect(value).toMatch(/^-?\d{1,16}$/);
+  }
 });
 
 test('the suite refuses a log endpoint that is not loopback', async () => {
@@ -172,11 +177,28 @@ test.describe('with other log settings', () => {
     await expect.poll(() => app!.output(), { timeout: 10_000 }).toContain('"event":"log.dropped"');
   });
 
+  test('with the log backend hanging, an error answer never waits for it either', async () => {
+    app = await startApp({ OTEL_EXPORTER_OTLP_ENDPOINT: `${ENV.otlpURL}/slow` });
+    await timedSave(newSlug());
+    const slug = newSlug();
+    await putRow({ slug, content_gz: Buffer.from('damaged') });
+    const started = performance.now();
+    const response = await fetch(`${app.url}/${slug}`);
+    await response.text();
+    expect(response.status).toBe(500);
+    // Next awaits onRequestError before answering: it must not wait for the 5 s backend
+    expect(performance.now() - started).toBeLessThan(1500);
+    await expect.poll(async () => (await records({ event: 'request.error' }))
+      .some((record) => record.attributes.path === `/${slug}`), { timeout: 15_000 }).toBe(true);
+  });
+
   test('headers are parsed as the OpenTelemetry spec says, and VERCEL_* become labels', async () => {
     app = await startApp({
       OTEL_EXPORTER_OTLP_ENDPOINT: `${ENV.otlpURL}/`,
       OTEL_EXPORTER_OTLP_HEADERS:
-        ' Authorization = Basic%20Zm9vOmJhcg== ,X-Scope-OrgID=tenant%2C1,broken,=empty,X-Bad=%E0%A4%A',
+        ' Authorization = Basic%20Zm9vOmJhcg== ,X-Scope-OrgID=tenant%2C1,broken,=empty,X-Bad=%E0%A4%A,'
+        // Names and values fetch would refuse, failing every send
+        + 'bad%20name=1,X-Injected=a%0D%0Ab',
       VERCEL_GIT_COMMIT_SHA: '0123456789abcdef0123',
       VERCEL_REGION: 'bom1',
     });
@@ -189,6 +211,9 @@ test.describe('with other log settings', () => {
     expect(headers['x-scope-orgid']).toBe('tenant,1');
     expect(headers['x-bad']).toBeUndefined();
     expect(headers.broken).toBeUndefined();
+    expect(headers['x-injected']).toBeUndefined();
+    expect(Object.keys(headers).some((name) => name.includes(' '))).toBe(false);
+    expect(app.output()).not.toContain('"event":"log.dropped"');
     expect(record.resource).toEqual({
       'service.name': 'openleaf',
       'service.version': VERSION,

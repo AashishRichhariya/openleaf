@@ -7,7 +7,7 @@
 //   POST <prefix>/v1/logs   kept as it arrived (path, headers, body), answered 200 {}. Under the
 //                           prefix /slow, answered after 5 s, as a backend that hangs: the app gives
 //                           up after 2 s, but what it sent is kept
-//   GET /requests           everything kept, in order: [{ at, path, headers, body }]
+//   GET /requests[?from=N]  everything kept, in order: [{ at, path, headers, body }], from the N-th on
 //   DELETE /requests        forgets everything
 import http from 'node:http';
 
@@ -18,10 +18,11 @@ const kept = [];
 
 const server = http.createServer((request, response) => {
   const { method } = request;
-  const path = new URL(request.url, 'http://127.0.0.1').pathname;
+  const url = new URL(request.url, 'http://127.0.0.1');
+  const path = url.pathname;
   if (method === 'GET' && path === '/requests') {
     response.writeHead(200, { 'content-type': 'application/json' });
-    response.end(JSON.stringify(kept));
+    response.end(JSON.stringify(kept.slice(Number(url.searchParams.get('from')) || 0)));
     return;
   }
   if (method === 'DELETE' && path === '/requests') {

@@ -131,8 +131,10 @@ test.describe('document.save', () => {
       .toEqual(['content saved', 'changes saved']);
   });
 
+  // A length no other test sends, as an invalid body carries no slug to be found by
+  const notJson = `not json ${'n'.repeat(3000 + Math.floor(Math.random() * 5000))}`;
   for (const [name, body, status] of [
-    ['not JSON', 'not json', 'invalid'],
+    ['not JSON', notJson, 'invalid'],
     ['too deep', null, 'too-large'],
   ] as const) {
     test(`a save refused as ${status} (${name}) is a warning`, async ({ page }) => {

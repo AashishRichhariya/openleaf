@@ -134,13 +134,16 @@ test('the units DynamoDB reports reach document.save and document.load', async (
   const [saved] = await waitForRecords({ slug, event: 'document.save' });
   const [loaded] = await waitForRecords({ slug, event: 'document.load' });
 
-  // What DynamoDB Local reports for the same calls, or 0 if it reports none
+  // What DynamoDB Local reports for the same calls
   const key = { Key: { slug: { S: slug }, version: { N: '1' } } };
   const read = await unitsReported('GetItem', { ...key, ConsistentRead: true }) ?? 0;
   const otherSlug = newSlug();
   const write = await unitsReported('PutItem', {
     Item: { slug: { S: otherSlug }, version: { N: '1' }, content: { NULL: true } },
   }) ?? 0;
+  // DynamoDB Local reports units, so the events must carry them
+  expect(read).toBeGreaterThan(0);
+  expect(write).toBeGreaterThan(0);
   test.info().annotations.push({
     type: 'units',
     description: `DynamoDB Local reports ${read} read and ${write} write units for these calls`,
@@ -187,6 +190,13 @@ test('a document that keeps changing while saved logs save.stale-loop, and no dy
   expect(loop.attributes).toEqual({ event: 'save.stale-loop', slug, attempts: 6 });
   const [saved] = await waitForRecords({ slug, event: 'document.save' });
   expect(saved.attributes).toMatchObject({ status: 'error', attempts: 6 });
+  // Units are summed over the rounds: six consistent reads of a document that isn't there. A write
+  // refused by its condition costs units too, but DynamoDB's error doesn't say how many
+  const missing = { Key: { slug: { S: newSlug() }, version: { N: '1' } }, ConsistentRead: true };
+  const oneRead = await unitsReported('GetItem', missing) ?? 0;
+  expect(oneRead).toBeGreaterThan(0);
+  expect(saved.attributes.rcu).toBe(6 * oneRead);
+  expect(saved.attributes.wcu).toBe(0);
   // Six rounds of a read and a write, each refused as changed
   expect(proxy.calls(slug).map((call) => call.op))
     .toEqual(Array(6).fill(['GetItem', 'PutItem']).flat());

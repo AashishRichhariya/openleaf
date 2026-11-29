@@ -35,6 +35,17 @@ export interface App {
  * out, no env file can fill in.
  */
 export async function startApp(settings: Record<string, string>): Promise<App> {
+  // A port found free can be taken by another worker before the server binds it: then again
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await startOnce(settings);
+    } catch (error) {
+      if (attempt === 3 || !/EADDRINUSE|did not start/.test(String(error))) throw error;
+    }
+  }
+}
+
+async function startOnce(settings: Record<string, string>): Promise<App> {
   // Next reads env files, and a checkout may hold production ones: refuse, as the runner does
   const envFiles = fs.readdirSync(ENV.appDir).filter((name) => name.startsWith('.env')
     && name !== '.env.example');
@@ -77,7 +88,10 @@ export async function startApp(settings: Record<string, string>): Promise<App> {
   while (Date.now() < deadline) {
     if (child.exitCode !== null) break;
     const ready = await fetch(`${url}/robots.txt`).then((response) => response.ok, () => false);
-    if (ready) return { url, output: () => output, stop };
+    // Answered by this server, not by another one that took the port
+    if (ready && child.exitCode === null && output.includes(`:${port}`)) {
+      return { url, output: () => output, stop };
+    }
     await new Promise((done) => setTimeout(done, 250));
   }
   await stop();

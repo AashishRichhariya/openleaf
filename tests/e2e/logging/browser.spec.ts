@@ -234,9 +234,35 @@ test('save.stuck is sent once when saves have failed for over 2 minutes', async 
   expect(await records({ slug: ed.slug, event: 'save.stuck' })).toHaveLength(1);
 });
 
-test('a tab sends at most 20 events, 10 of a kind, and each error once', async ({ ed }) => {
+test('a tab sends at most 20 events in all', async ({ ed }) => {
   await ed.open();
   // Before, the stub keeps 20 events whatever their kind
+  await waitForSender(ed.page);
+  // 12 of each of three kinds: 10 of a kind would allow 30
+  await ed.page.evaluate(() => {
+    const editor = (document.querySelector('.editor-input') as any).__lexicalEditor;
+    for (let index = 0; index < 12; index += 1) {
+      editor.update(() => {
+        throw new Error(`openleaf e2e editor ${index}`);
+      });
+      void Promise.reject(new Error(`openleaf e2e rejected ${index}`));
+      setTimeout(function failing() {
+        throw new Error(`openleaf e2e error ${index}`);
+      });
+    }
+  });
+  await waitForRecords({ slug: ed.slug, event: /^(client|editor)\./ }, { count: 20, timeout: SENT_WITHIN });
+  // Anything over the limit would have gone with the same batches, or the next one
+  await ed.page.waitForTimeout(11_000);
+  const sent = await records({ slug: ed.slug, event: /^(client|editor)\./ });
+  expect(sent).toHaveLength(20);
+  for (const kind of ['client.error', 'client.rejection', 'editor.error']) {
+    expect(sent.filter((record) => record.event === kind).length, kind).toBeLessThanOrEqual(10);
+  }
+});
+
+test('a tab sends at most 10 events of a kind, each error once, cut to 1 KB', async ({ ed }) => {
+  await ed.open();
   await waitForSender(ed.page);
   await ed.page.evaluate(() => {
     const fail = (message: string) => setTimeout(function repeated() {
@@ -245,22 +271,85 @@ test('a tab sends at most 20 events, 10 of a kind, and each error once', async (
     for (let index = 0; index < 3; index += 1) fail('openleaf e2e repeated');
     fail(`openleaf e2e long ${'x'.repeat(3000)}`);
     for (let index = 0; index < 14; index += 1) fail(`openleaf e2e distinct ${index}`);
-    for (let index = 0; index < 15; index += 1) {
-      void Promise.reject(new Error(`openleaf e2e rejected ${index}`));
-    }
   });
-  await waitForEvent(ed.slug, 'client.rejection', 10);
   await waitForEvent(ed.slug, 'client.error', 10);
-  // Anything over the limit would have gone with the same batches, or the next one
   await ed.page.waitForTimeout(11_000);
   const errors = await records({ slug: ed.slug, event: 'client.error' });
-  const rejections = await records({ slug: ed.slug, event: 'client.rejection' });
   expect(errors).toHaveLength(10);
-  expect(rejections).toHaveLength(10);
   expect(errors.filter((record) => String(record.attributes.message).includes('repeated')))
     .toHaveLength(1);
   const long = errors.find((record) => String(record.attributes.message).includes('long'))!;
   expect(String(long.attributes.message)).toHaveLength(1024);
+});
+
+test('the sender leaves the keepalive budget to saves: small, one at a time, only on leaving', async ({ ed, page }) => {
+  // Notes each send to /api/log: whether it asked for keepalive, and its size
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    const sends: Array<{ keepalive: boolean; bytes: number }> = [];
+    (window as unknown as { logSends: typeof sends }).logSends = sends;
+    window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+      if (String(input).includes('/api/log')) {
+        sends.push({ keepalive: !!init?.keepalive, bytes: new Blob([String(init?.body ?? '')]).size });
+      }
+      return original.call(this, input, init);
+    };
+  });
+  await ed.open();
+  await waitForSender(page);
+  const sends = () => page.evaluate(() =>
+    (window as unknown as { logSends: Array<{ keepalive: boolean; bytes: number }> }).logSends);
+  // About 12 KB of errors, sent by the 10 s interval: no keepalive
+  await page.evaluate(() => {
+    for (let index = 0; index < 10; index += 1) {
+      setTimeout(() => {
+        throw new Error(`openleaf e2e interval ${index} ${'i'.repeat(1000)}`);
+      });
+    }
+  });
+  await expect.poll(async () => (await sends()).length, { timeout: SENT_WITHIN })
+    .toBeGreaterThan(0);
+  expect((await sends()).every((send) => !send.keepalive)).toBe(true);
+  const before = (await sends()).length;
+
+  // About 12 KB more, then the page is hidden: one keepalive request of 4 KB at most, then
+  // the rest without
+  await page.evaluate(() => {
+    for (let index = 0; index < 10; index += 1) {
+      void Promise.reject(new Error(`openleaf e2e hidden ${index} ${'h'.repeat(1000)}`));
+    }
+  });
+  await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(async () => (await sends()).length).toBeGreaterThan(before + 1);
+  const leaving = (await sends()).slice(before);
+  expect(leaving[0].keepalive).toBe(true);
+  expect(leaving[0].bytes).toBeLessThanOrEqual(4096);
+  expect(leaving.slice(1).every((send) => !send.keepalive)).toBe(true);
+  // And all of them arrived
+  await waitForEvent(ed.slug, 'client.rejection', 10);
+});
+
+test('save.stuck is not sent for a document that was locked after a failed save', async ({ ed, page }) => {
+  await page.clock.install();
+  await ed.open();
+  let answered = 0;
+  await page.route('**/api/documents', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    answered += 1;
+    // One failure, then the answer for a document locked meanwhile: it never saves again
+    return answered === 1 ? route.abort() : route.fulfill({ json: { status: 'read-only' } });
+  });
+  await ed.type('locked later');
+  await expect.poll(() => answered, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+  await page.clock.runFor(125_000);
+  await page.clock.runFor(11_000);
+  await waitForEvent(ed.slug, 'save.failed');
+  await page.waitForTimeout(2000);
+  expect(await records({ slug: ed.slug, event: 'save.stuck' })).toEqual([]);
 });
 
 test('the browser\'s benign ResizeObserver notice is never sent', async ({ ed }) => {

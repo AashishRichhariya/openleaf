@@ -93,14 +93,16 @@ const REFUSED: Array<[string, number, () => { headers: Record<string, string>; d
   ['more than 20 events', 400, () => ({
     headers: JSON_TYPE, data: { events: Array.from({ length: 21 }, () => event('x')) },
   })],
-  ['no events', 400, () => ({ headers: JSON_TYPE, data: { events: [] } })],
-  ['broken JSON', 400, () => ({ headers: JSON_TYPE, data: '{"events": [' })],
+  ['no events', 400, () => ({ headers: JSON_TYPE, data: { events: [], slug: 'x' } })],
+  ['broken JSON', 400, () => ({
+    headers: JSON_TYPE, data: '{"events": [{"event": "client.error", "slug": "x"}',
+  })],
   ['an unknown event', 400, () => ({
     headers: JSON_TYPE, data: { events: [event('x'), { event: 'document.save', slug: 'x' }] },
   })],
   ['an event that is not an object', 400, () => ({ headers: JSON_TYPE, data: { events: ['x'] } })],
   ['an inherited name as an event', 400, () => ({
-    headers: JSON_TYPE, data: { events: [{ event: 'constructor' }] },
+    headers: JSON_TYPE, data: { events: [{ event: 'constructor', slug: 'x' }] },
   })],
 ];
 
@@ -108,7 +110,9 @@ for (const [name, status, build] of REFUSED) {
   test(`/api/log refuses ${name} (${status}), and logs nothing of it`, async ({ request }) => {
     const slug = newSlug();
     const { headers, data } = build();
-    const body = typeof data === 'string' ? data : JSON.stringify(data).replaceAll('"x"', `"${slug}"`);
+    // The slug goes in every body, so that anything logged of it would be found
+    const body = (typeof data === 'string' ? data : JSON.stringify(data)).replaceAll('"x"', `"${slug}"`);
+    expect(body).toContain(slug);
     const response = await request.post('/api/log', { headers, data: body });
     expect(response.status()).toBe(status);
     // A valid request after it is logged, so the refused one would have been by then
@@ -118,3 +122,34 @@ for (const [name, status, build] of REFUSED) {
     expect(await records({ slug })).toEqual([]);
   });
 }
+
+test('numbers beyond a safe integer are dropped, and strings are kept well formed', async ({ request }) => {
+  const slug = newSlug();
+  const response = await request.post('/api/log', {
+    headers: JSON_TYPE,
+    data: {
+      events: [
+        event(slug, { message: '\ud800 a lone surrogate', line: 1e300, col: 1e20 }),
+        { event: 'client.rejection', slug, message: `${'x'.repeat(1023)}\u{1F600}` },
+      ],
+    },
+  });
+  expect(response.status()).toBe(204);
+  const [error] = await waitForRecords({ slug, event: 'client.error' });
+  // Neither could be written as an OTLP integer: kept, they would make the backend refuse the batch
+  expect(error.attributes.line).toBeUndefined();
+  expect(error.attributes.col).toBeUndefined();
+  expect(error.attributes.message).toBe('\ufffd a lone surrogate');
+  const [rejection] = await waitForRecords({ slug, event: 'client.rejection' });
+  // Cut through the emoji's surrogate pair: its first half becomes U+FFFD
+  expect(String(rejection.attributes.message)).toBe(`${'x'.repeat(1023)}\ufffd`);
+  // Every integer the receiver got is a plain string of digits, as OTLP JSON writes int64
+  for (const sent of [error, rejection]) {
+    expect(JSON.parse(sent.request.body).resourceLogs[0].scopeLogs[0].logRecords
+      .flatMap((record: { attributes: Array<{ value: { intValue?: string } }> }) =>
+        record.attributes)
+      .map(({ value }: { value: { intValue?: string } }) => value.intValue)
+      .filter((value: string | undefined) => value !== undefined)
+      .every((value: string) => /^-?\d{1,16}$/.test(value))).toBe(true);
+  }
+});

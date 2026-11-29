@@ -29,16 +29,23 @@ export interface LogRecord {
   request: Received;
 }
 
+// What this worker already fetched of each receiver: only newer requests are asked for
+const fetched = new Map<string, Received[]>();
+
 /** Every request the receiver kept, in order */
 export async function received(url = ENV.otlpURL): Promise<Received[]> {
-  const response = await fetch(`${url}/requests`);
+  const known = fetched.get(url) ?? [];
+  const response = await fetch(`${url}/requests?from=${known.length}`);
   if (!response.ok) throw new Error(`log receiver: HTTP ${response.status}`);
-  return response.json();
+  const all = [...known, ...(await response.json() as Received[])];
+  fetched.set(url, all);
+  return all;
 }
 
 /** Forgets everything the receiver kept. Only for tests that run alone: others share it */
 export async function clearReceived(url = ENV.otlpURL): Promise<void> {
   await fetch(`${url}/requests`, { method: 'DELETE' });
+  fetched.delete(url);
 }
 
 function valueOf(value: Record<string, unknown>): Value {
@@ -53,26 +60,38 @@ function attributes(list: Array<{ key: string; value: Record<string, unknown> }>
   return Object.fromEntries(list.map(({ key, value }) => [key, valueOf(value)]));
 }
 
+// Each request is decoded once
+const decoded = new WeakMap<Received, LogRecord[]>();
+
 /** The records in requests, in the order they were sent */
 export function decode(requests: Received[]): LogRecord[] {
+  return requests.flatMap((request) => {
+    let found = decoded.get(request);
+    if (!found) {
+      found = decodeOne(request);
+      decoded.set(request, found);
+    }
+    return found;
+  });
+}
+
+function decodeOne(request: Received): LogRecord[] {
   const records: LogRecord[] = [];
-  for (const request of requests) {
-    const { resourceLogs } = JSON.parse(request.body);
-    for (const { resource, scopeLogs } of resourceLogs) {
-      for (const { logRecords } of scopeLogs) {
-        for (const record of logRecords) {
-          const fields = attributes(record.attributes);
-          records.push({
-            event: String(fields.event),
-            level: record.severityText,
-            severityNumber: record.severityNumber,
-            timeUnixNano: record.timeUnixNano,
-            body: record.body?.stringValue,
-            attributes: fields,
-            resource: attributes(resource?.attributes),
-            request,
-          });
-        }
+  const { resourceLogs } = JSON.parse(request.body);
+  for (const { resource, scopeLogs } of resourceLogs) {
+    for (const { logRecords } of scopeLogs) {
+      for (const record of logRecords) {
+        const fields = attributes(record.attributes);
+        records.push({
+          event: String(fields.event),
+          level: record.severityText,
+          severityNumber: record.severityNumber,
+          timeUnixNano: record.timeUnixNano,
+          body: record.body?.stringValue,
+          attributes: fields,
+          resource: attributes(resource?.attributes),
+          request,
+        });
       }
     }
   }
