@@ -99,5 +99,6 @@ Mac) resumes any session it cut off, 2 minutes after the reset. For a long or un
 - Branch names follow CONTRIBUTING.md (`feature/...`, `bugfix/...`, `chore/...`, `test/...`).
 - PRs go to `develop`, and are squash-merged by the owner.
 - **Release:** fast-forward `main` to `develop`, never with a merge commit, once `develop`'s checks are green.
-- Never force-push: the branch rules forbid it on every branch. Fix mistakes with new commits.
+- Force-pushing your own working branch (`feature/...`, `bugfix/...`, `chore/...`, `test/...`) is fine, for example
+  after rebasing it on `develop`: PRs are squash-merged. Never force-push `develop` or `main`.
 - Never push to `develop` or `main` directly, and never merge unless the owner says so.

@@ -27,7 +27,7 @@ yourself.
 
 HARD RULES, for you and every subagent:
 - <Production and data safety: what must never be contacted or written. Env files are never printed, copied or mounted.>
-- <Git: the worktree and branch; whether pushing and one PR are allowed; never merge, push to protected branches, force-push or deploy, unless agreed.>
+- <Git: the worktree and branch; whether pushing and one PR are allowed; never merge, push to protected branches, force-push `develop` or `main`, or deploy, unless agreed.>
 - <Scope: what must not change, for example app behavior in a test-only task.>
 - Never skip, delete or weaken a test, raise a tolerance, add retries or re-record a baseline to get a pass.
 - Nothing committed may read from or depend on [META]. Never commit anything in [META] or any env file. Stage files by explicit path.
