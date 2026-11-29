@@ -52,11 +52,11 @@ Docker results count.
 | Path | What it is for | What may change it |
 | --- | --- | --- |
 | `editor/` | Typing, formatting, markdown, lists, links, code, equations, tables, slash menu, clipboard, history, blocks | Any editor change: add tests with it |
-| `saving/` | Autosave, reload, two tabs, read-only documents, empty values, the save log, how documents are stored (compressed since 0.5.0, and the formats before), saves that send only the changed blocks | Changes to saving or the documents API |
+| `saving/` | Autosave, reload, two tabs, read-only documents, empty values, the save log, how documents are stored (compressed since 0.5.0, and the formats before), saves that send only the changed blocks, the notices saving shows (too large stays until closed; a conflict closes by itself) | Changes to saving or the documents API |
 | `server/` | Forged requests (`security`) and crafted requests that must not crash or stall (`hardening`), including crafted change sets | Server changes |
-| `app/` | URLs and slugs, the page around the editor, metadata, widths | Page and routing changes |
+| `app/` | URLs and slugs, the page around the editor (navbar links and their tooltips), metadata, widths | Page and routing changes |
 | `compat/` | Documents and clipboard contents saved by 0.3.0, which must keep opening and pasting | Only new old-format cases |
-| `visual/` | Screenshots of the editor | Intended look changes |
+| `visual/` | Screenshots of the editor, the navbar's links hovered and focused, and the notices | Intended look changes |
 | `support/` | `test.ts` (fixtures), `editor.ts` (`ed`), `doc.ts` (document builders), `db.ts` (rows), `scenario.ts`, `env.ts` (guards) | Test infrastructure |
 | `expected/<browser>.json` | Scenario baselines | Only `pnpm test:e2e:update` |
 | `screenshots/<browser>/` | Screenshot baselines | Only `pnpm test:e2e:update` |

@@ -217,6 +217,11 @@ export class DocumentSaver {
     this.report({ conflict: false });
   }
 
+  /** The next save the problem refuses shows it again */
+  dismissProblem(): void {
+    this.report({ problem: null });
+  }
+
   private report(update: Partial<SaveStatus>): void {
     const next = { ...this.status, ...update };
     if (next.problem === this.status.problem && next.conflict === this.status.conflict) return;
