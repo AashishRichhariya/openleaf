@@ -10,15 +10,43 @@ import { Document } from '@/types';
 
 import { docClient, DOCUMENTS_TABLE_NAME } from './aws-config';
 import { generateRandomSlug } from './document-utils';
+import { describeError, log, Units } from './log';
 import { ContentWrite, isStoredContentEmpty } from './stored-content';
 
 /** The document was changed, created or locked since it was read */
-export class StaleDocumentError extends Error {}
+export class StaleDocumentError extends Error {
+  name = 'StaleDocumentError';
+}
 
-function rethrow(error: unknown, action: string): never {
+/**
+ * Content too large or nested too deep for DynamoDB: its limit of 400 KB per item, or nesting too
+ * deep to marshal. Not a failure: the save is answered as too large
+ */
+export function isOverItemLimit(error: unknown): boolean {
+  const { name, message } = describeError(error);
+  return (name === 'ValidationException' && /size|nest/i.test(message)) || error instanceof RangeError;
+}
+
+/** Logs a DynamoDB error. A failed condition is not one: the document changed, and is read again */
+function logError(error: unknown, op: string, slug: string): void {
+  if (isOverItemLimit(error)) return;
+  const { name, message } = describeError(error);
+  log.error('dynamo.error', { op, name, message, slug });
+}
+
+function rethrow(error: unknown, op: string, slug: string): never {
   if ((error as Error).name === 'ConditionalCheckFailedException') throw new StaleDocumentError();
-  console.error(`Error ${action}:`, error);
+  logError(error, op, slug);
   throw error;
+}
+
+/** Adds the units a call consumed, as ReturnConsumedCapacity: 'TOTAL' reports them */
+function count(
+  units: Units | undefined,
+  kind: keyof Units,
+  consumed: { CapacityUnits?: number } | undefined,
+): void {
+  if (units && typeof consumed?.CapacityUnits === 'number') units[kind] += consumed.CapacityUnits;
 }
 
 /**
@@ -27,15 +55,18 @@ function rethrow(error: unknown, action: string): never {
  */
 export async function createDocument(
   document: Omit<Document, 'content' | 'content_gz'> & ContentWrite,
+  units?: Units,
 ): Promise<void> {
   try {
-    await docClient.send(new PutCommand({
+    const { ConsumedCapacity } = await docClient.send(new PutCommand({
       TableName: DOCUMENTS_TABLE_NAME,
       Item: document,
       ConditionExpression: 'attribute_not_exists(slug)',
+      ReturnConsumedCapacity: 'TOTAL',
     }));
+    count(units, 'wcu', ConsumedCapacity);
   } catch (error) {
-    rethrow(error, 'creating document');
+    rethrow(error, 'put', document.slug);
   }
 }
 
@@ -46,6 +77,7 @@ export async function createDocument(
 export async function updateDocumentContent(
   previous: Document,
   updates: Required<Pick<Document, 'updated_at' | 'save_log'>> & { content: ContentWrite },
+  units?: Units,
 ): Promise<void> {
   const unchanged = previous.updated_at
     ? '#updatedAt = :previous'
@@ -53,7 +85,7 @@ export async function updateDocumentContent(
   const compressed = 'content_gz' in updates.content;
 
   try {
-    await docClient.send(new UpdateCommand({
+    const { ConsumedCapacity } = await docClient.send(new UpdateCommand({
       TableName: DOCUMENTS_TABLE_NAME,
       Key: { slug: previous.slug, version: previous.version },
       UpdateExpression: compressed
@@ -76,9 +108,11 @@ export async function updateDocumentContent(
         ':locked': true,
         ...(previous.updated_at ? { ':previous': previous.updated_at } : { ':nullType': 'NULL' }),
       },
+      ReturnConsumedCapacity: 'TOTAL',
     }));
+    count(units, 'wcu', ConsumedCapacity);
   } catch (error) {
-    rethrow(error, 'updating document');
+    rethrow(error, 'update', previous.slug);
   }
 }
 
@@ -87,7 +121,7 @@ export async function updateDocumentContent(
  */
 export async function getDocumentBySlug(
   slug: string,
-  { consistent = true }: { consistent?: boolean } = {},
+  { consistent = true, units }: { consistent?: boolean; units?: Units } = {},
 ): Promise<Document | null> {
   const params = {
     TableName: DOCUMENTS_TABLE_NAME,
@@ -97,13 +131,15 @@ export async function getDocumentBySlug(
     },
     // A reload right after a save must see that save
     ConsistentRead: consistent,
+    ReturnConsumedCapacity: 'TOTAL' as const,
   };
 
   try {
-    const { Item } = await docClient.send(new GetCommand(params));
+    const { Item, ConsumedCapacity } = await docClient.send(new GetCommand(params));
+    count(units, 'rcu', ConsumedCapacity);
     return Item as Document || null;
   } catch (error) {
-    console.error('Error fetching document:', error);
+    logError(error, 'get', slug);
     throw error;
   }
 }
@@ -114,17 +150,25 @@ export async function getDocumentBySlug(
  * @param slug The slug to check
  * @returns true if document doesn't exist or is empty, false otherwise
  */
-async function isSlugDocumentEmpty(slug: string): Promise<boolean> {
+async function isSlugDocumentEmpty(slug: string, units?: Units): Promise<boolean> {
   try {
     // Picking a random name for a new document needs no consistent read, which costs double
-    const document = await getDocumentBySlug(slug, { consistent: false });
+    const document = await getDocumentBySlug(slug, { consistent: false, units });
 
     // Return true if document is null or content is empty. Content that can't be read isn't
     return !document || isStoredContentEmpty(document);
-  } catch (error) {
-    console.error(`Error checking if slug document is empty: ${error}`);
+  } catch {
+    // Logged as dynamo.error where it was read
     return true; // Consider non-existent or error as empty
   }
+}
+
+export interface FoundSlug {
+  slug: string;
+  /** Slugs checked */
+  attempts: number;
+  /** No free slug was found, so the last one checked is used anyway */
+  fallback: boolean;
 }
 
 /**
@@ -132,7 +176,8 @@ async function isSlugDocumentEmpty(slug: string): Promise<boolean> {
  */
 export async function findAvailableSlug(
   maxAttempts: number = 20,
-): Promise<string> {
+  units?: Units,
+): Promise<FoundSlug> {
   let attempts = 0;
   let lastSlug = '';
 
@@ -140,13 +185,12 @@ export async function findAvailableSlug(
     const slug = generateRandomSlug();
     lastSlug = slug;
 
-    const isEmpty = await isSlugDocumentEmpty(slug);
-    if (isEmpty) {
-      return slug;
-    }
+    const isEmpty = await isSlugDocumentEmpty(slug, units);
     attempts++;
+    if (isEmpty) {
+      return { slug, attempts, fallback: false };
+    }
   }
 
-  console.warn(`Warning: Could not find empty slug after ${maxAttempts} attempts. Using last generated slug.`);
-  return lastSlug;
+  return { slug: lastSlug, attempts, fallback: true };
 }

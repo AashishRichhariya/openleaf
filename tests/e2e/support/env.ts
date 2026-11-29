@@ -23,11 +23,22 @@ function localTable(value: string): string {
   return value;
 }
 
-/** Where the app under test and its local database are. */
+/** An OTLP endpoint, as the app is given it: never anything but loopback. Unset stays unset. */
+export function localOtlpEndpoint(value: string | undefined): string | undefined {
+  return value ? loopbackUrl(value) : value;
+}
+
+/** Where the app under test, its local database and the local log receiver are. */
 export const ENV = {
   baseURL: loopbackUrl(process.env.E2E_BASE_URL ?? 'http://127.0.0.1:4200'),
   dbURL: loopbackUrl(process.env.E2E_DB_URL ?? 'http://127.0.0.1:8000'),
   table: localTable(process.env.E2E_TABLE ?? 'openleaf-local-e2e'),
+  // The stand-in for an OpenTelemetry backend (docker/otlp-receiver.mjs)
+  otlpURL: loopbackUrl(process.env.E2E_OTLP_URL ?? 'http://127.0.0.1:4318'),
+  // Where the app under test sends its logs: refused unless loopback, like the database
+  otlpEndpoint: localOtlpEndpoint(process.env.OTEL_EXPORTER_OTLP_ENDPOINT),
+  // The app's console output, where the runner keeps it
+  appLog: process.env.E2E_APP_LOG,
   // The build under test, used to find every server action it exposes.
   appDir: process.env.E2E_APP_DIR ?? path.resolve(__dirname, '../../..'),
   // Scenarios record what they see instead of comparing it. Set by `pnpm test:e2e:update`, which

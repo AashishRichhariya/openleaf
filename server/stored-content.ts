@@ -29,10 +29,14 @@ export const MAX_CONTENT_BYTES = 5 * 1024 * 1024;
 const MAX_MAP_DEPTH = 31;
 
 /** Stored content that can't be read. It is never treated as empty, so never overwritten */
-export class UnreadableContentError extends Error {}
+export class UnreadableContentError extends Error {
+  name = 'UnreadableContentError';
+}
 
 /** Content that can't be stored: too large */
-export class ContentTooLargeError extends Error {}
+export class ContentTooLargeError extends Error {
+  name = 'ContentTooLargeError';
+}
 
 /** The attributes of a document's item that hold its content */
 export interface StoredContent {

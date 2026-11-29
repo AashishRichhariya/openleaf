@@ -19,6 +19,13 @@ export AWS_ENDPOINT_URL=http://127.0.0.1:8000 AWS_ENDPOINT_URL_DYNAMODB=http://1
   AWS_PROFILE= AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null \
   AWS_EC2_METADATA_DISABLED=true NEXT_PUBLIC_UMAMI_WEBSITE_ID= NEXT_PUBLIC_UMAMI_SCRIPT_URL= \
   NEXT_TELEMETRY_DISABLED=1
+# Logs go to the local receiver below, with a header in the format production uses and a fake
+# value. Nothing here names a real backend, and the VERCEL_* values stay unset, so every record
+# says deployment.environment.name=local.
+OTLP_PORT=4318
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:$OTLP_PORT \
+  OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic%20$(printf 'fake:fake' | base64)" \
+  VERCEL_ENV= VERCEL_GIT_COMMIT_SHA= VERCEL_REGION=
 
 step() { echo "e2e: $*"; }
 
@@ -64,10 +71,22 @@ serve() {
   exit 1
 }
 
+# The stand-in for an OpenTelemetry backend: keeps what the app sends, for the tests to read.
+start_receiver() {
+  nohup node /work/tests/e2e/docker/otlp-receiver.mjs "$OTLP_PORT" >"$LOGS/otlp-receiver.log" 2>&1 &
+  for _ in $(seq 1 30); do
+    if curl -fs -o /dev/null "http://127.0.0.1:$OTLP_PORT/requests"; then return 0; fi
+    sleep 0.5
+  done
+  cat "$LOGS/otlp-receiver.log"
+  exit 1
+}
+
 pnpm config set store-dir /pnpm-store >/dev/null
 
 unpack /job/tree.tgz /work
 step "no env files in /work: $(cd /work && find . -name '.env*' ! -name '.env.example' | wc -l) found"
+start_receiver
 
 if [ "$MODE" = perf ]; then
   unpack /job/ref.tgz /ref
@@ -83,7 +102,8 @@ fi
 serve /work openleaf-local-e2e 4200 app
 cd /work
 E2E=/work/tests/e2e
-export E2E_TABLE=openleaf-local-e2e E2E_BASE_URL=http://127.0.0.1:4200
+export E2E_TABLE=openleaf-local-e2e E2E_BASE_URL=http://127.0.0.1:4200 \
+  E2E_OTLP_URL=http://127.0.0.1:$OTLP_PORT E2E_APP_LOG="$LOGS/app-app.log"
 if [ "$MODE" = update ]; then
   export E2E_RECORD=1
   set -- --update-snapshots=all "$@"

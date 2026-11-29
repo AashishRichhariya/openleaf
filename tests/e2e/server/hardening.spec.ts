@@ -252,3 +252,42 @@ test('app: changes that would grow a document past the node limit are refused as
   expect(result).toEqual({ status: 'too-large' });
   expect(await getRow(slug)).toEqual(before);
 });
+
+// Crafted bodies for /api/log (0.6.0): refused or logged, quickly, without crashing -------------
+
+const many = (count: number, fields: number) => JSON.stringify({
+  events: Array.from({ length: count }, () => ({
+    event: 'save.failed',
+    ...Object.fromEntries(Array.from({ length: fields }, (_, index) => [`f${index}`, index])),
+  })),
+});
+
+const CRAFTED_LOGS: Record<string, string> = {
+  'nested as deep as 16 KB allows': `{"events":${'['.repeat(7000)}${']'.repeat(7000)}}`,
+  'a number too large for a double': '{"events":[{"event":"client.error","line":1e999}]}',
+  'prototype keys': '{"events":[{"event":"client.error","__proto__":{"polluted":1},'
+    + '"constructor":{"prototype":{"polluted":1}}},{"event":"__proto__"}]}',
+  'an event name that is an object': '{"events":[{"event":{"toString":"client.error"}}]}',
+  'fields that are objects and arrays': '{"events":[{"event":"client.error","message":["a"],'
+    + '"stack":{"0":"x"},"slug":{"length":1}}]}',
+  'a body that is null': 'null',
+  'events that is a string': '{"events":"client.error"}',
+  'a lone surrogate': '{"events":[{"event":"client.error","message":"\\ud800 alone"}]}',
+  'many unknown fields': many(20, 60),
+  'a stack of 7,000 empty frames': `{"events":[{"event":"client.error","stack":"${'\\n'.repeat(7000)}"}]}`,
+};
+
+for (const [name, body] of Object.entries(CRAFTED_LOGS)) {
+  test(`app: /api/log answers ${name} quickly, without crashing`, async ({ page }) => {
+    expect(Buffer.byteLength(body)).toBeLessThanOrEqual(16 * 1024);
+    const { status, ms } = await timed(page, '/api/log', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    });
+    expect(status).toBeGreaterThan(0);
+    expect(status).toBeLessThan(500);
+    expect(ms).toBeLessThan(2000);
+    expect((await timed(page, '/robots.txt', {})).status).toBe(200);
+  });
+}

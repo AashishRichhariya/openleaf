@@ -2,7 +2,8 @@
 
 The suite drives a production build of openleaf in Chromium, Firefox and WebKit, against DynamoDB Local. It proves that
 what users do keeps working: typing, formatting, markdown, lists, links, code, equations, tables, the slash menu, the
-clipboard, history, saving, read-only documents, URLs, the server's defenses, documents saved by 0.3.0, and the look.
+clipboard, history, saving, read-only documents, URLs, the server's defenses, documents saved by 0.3.0, the logs, and
+the look.
 
 **The rule: the baselines are what `main` does today.** A change that alters any recorded behavior fails until it is
 re-recorded on purpose, reviewed, and explained in the PR.
@@ -23,7 +24,7 @@ Any `playwright test` argument passes through. Write `--grep`, not `-g`: Volta's
 `-g`. A tag like `@B1` also matches `@B10`-`@B18`; write `--grep "@B1\b"` for exactly one.
 
 The command builds a runner image (the first time downloads about 2 GB), copies the working tree into a container (tracked and new files, never ignored ones or env files), installs,
-builds, starts DynamoDB Local and the app, runs Playwright, and returns its exit code. Uncommitted changes are tested.
+builds, starts DynamoDB Local, a local log receiver and the app, runs Playwright, and returns its exit code. Uncommitted changes are tested.
 
 Results:
 - `tests/e2e/playwright-report/index.html`: the HTML report. Open it with `npx playwright show-report tests/e2e/playwright-report`.
@@ -38,8 +39,11 @@ Native runs, for debugging only. Start DynamoDB Local on 127.0.0.1:8000, then, i
 
 ```bash
 export AWS_ENDPOINT_URL_DYNAMODB=http://127.0.0.1:8000 AWS_REGION=ap-south-1 AWS_ACCESS_KEY_ID=local \
-  AWS_SECRET_ACCESS_KEY=local DOCUMENTS_TABLE=openleaf-local-e2e NEXT_PUBLIC_UMAMI_WEBSITE_ID= NEXT_PUBLIC_UMAMI_SCRIPT_URL=
+  AWS_SECRET_ACCESS_KEY=local DOCUMENTS_TABLE=openleaf-local-e2e NEXT_PUBLIC_UMAMI_WEBSITE_ID= NEXT_PUBLIC_UMAMI_SCRIPT_URL= \
+  OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic%20ZmFrZTpmYWtl \
+  VERCEL_ENV= VERCEL_GIT_COMMIT_SHA= VERCEL_REGION=
 node tests/e2e/docker/create-table.mjs openleaf-local-e2e
+node tests/e2e/docker/otlp-receiver.mjs &          # the local log receiver, on 127.0.0.1:4318
 pnpm build && pnpm start -H 127.0.0.1 -p 4200     # then, in another terminal:
 npx playwright test -c tests/e2e/playwright.config.ts --project=chromium --grep "<title>"
 ```
@@ -56,12 +60,13 @@ Docker results count.
 | `server/` | Forged requests (`security`) and crafted requests that must not crash or stall (`hardening`), including crafted change sets | Server changes |
 | `app/` | URLs and slugs, the page around the editor (navbar links and their tooltips), metadata, widths | Page and routing changes |
 | `compat/` | Documents and clipboard contents saved by 0.3.0, which must keep opening and pasting | Only new old-format cases |
+| `logging/` | The logs (0.6.0): server events (`server`), DynamoDB units, call counts and errors (`dynamo`), browser events (`browser`), what `/api/log` accepts (`api`), what logging must never do (`safety`), and the first load (`first-load`) | Logging changes, and any new event |
 | `visual/` | Screenshots of the editor, the navbar's links hovered and focused, and the notices | Intended look changes |
-| `support/` | `test.ts` (fixtures), `editor.ts` (`ed`), `doc.ts` (document builders), `db.ts` (rows), `scenario.ts`, `env.ts` (guards) | Test infrastructure |
+| `support/` | `test.ts` (fixtures), `editor.ts` (`ed`), `doc.ts` (document builders), `db.ts` (rows), `scenario.ts`, `env.ts` (guards), `logs.ts` (what the log receiver got), `servers.ts` (more servers of the build, and a DynamoDB proxy) | Test infrastructure |
 | `expected/<browser>.json` | Scenario baselines | Only `pnpm test:e2e:update` |
 | `screenshots/<browser>/` | Screenshot baselines | Only `pnpm test:e2e:update` |
 | `fixtures/` | Documents and clipboard data saved by 0.3.0 | Never: they are history |
-| `docker/` | The runner: image, compose file, `run.sh` (host) and `inner.sh` (container) | Runner changes |
+| `docker/` | The runner: image, compose file, `run.sh` (host), `inner.sh` (container) and `otlp-receiver.mjs` (the local log receiver) | Runner changes |
 | `perf.mjs` | Typing latency and page load against a reference build | Perf method changes |
 
 Each area file holds `scenario()`s, which record behavior, and plain `test()`s, which state rules with `expect`.
@@ -106,6 +111,13 @@ something looks.
   map), or with `{ compressed: true }` the format of 0.5.0; `ed.open({ content, compressed: true })` does the same.
 - `postSave`, `tabHash` (`support/requests.ts`): send a save to the documents API as a tab does, and the id the save log
   keeps of a tab.
+- `records`, `waitForRecords`, `received`, `shape` (`support/logs.ts`): the log records the app sent to the local
+  receiver, picked out by slug and event, and every request as it arrived (headers, body). Tests share the receiver,
+  so a test finds its own records by its slug, never by clearing it.
+- `startApp`, `startDynamoProxy` (`support/servers.ts`): another server of the same build on a free loopback port, with
+  other settings (no log endpoint, a backend that is down or slow, other headers), and a proxy to DynamoDB Local that
+  counts calls by slug and answers some slugs with DynamoDB's errors (`THROTTLED`, `ALWAYS_CHANGED`, `SLOW`). The
+  app holds no code for tests: errors are made this way.
 
 ```ts
 import { doc, p } from '../support/doc';
@@ -165,10 +177,20 @@ It builds and serves both in Docker, each with its own table, measures page load
 rounds, and prints both sets of numbers. It exits 1 if this tree is more than 10% (and more than 0.5 ms) slower on any
 measure. It is not run in CI.
 
+## Logs
+
+The runner starts `docker/otlp-receiver.mjs` on 127.0.0.1:4318, OTLP/HTTP's own port, and gives the app
+`OTEL_EXPORTER_OTLP_ENDPOINT` pointing at it, with `OTEL_EXPORTER_OTLP_HEADERS` in the format production uses and a
+fake value (`Authorization=Basic%20<base64 of fake:fake>`). The receiver keeps every request, answers it, and forwards
+nothing. Under the path `/slow/` it answers after 5 s, as a backend that hangs. `pnpm test:perf` sends the candidate's
+logs to it too, so that perf measures logging as production runs it.
+
 ## Safety
 
-- The suite refuses any URL that is not loopback and any table not named `openleaf-local*` (`support/env.ts`). Every
-  other request is answered locally, and a dead proxy catches anything that slips through.
+- The suite refuses any URL that is not loopback and any table not named `openleaf-local*` (`support/env.ts`). That
+  includes the app's log endpoint: a run with a non-loopback `OTEL_EXPORTER_OTLP_ENDPOINT` stops before any test, and
+  `startApp` refuses one too. Every other request is answered locally, and a dead proxy catches anything that slips
+  through.
 - No env file reaches Docker: `run.sh` leaves them out of the copied tree, and the container refuses to start if one
   is there. The app gets only a local endpoint, dummy credentials and an `openleaf-local-*` table.
 - Never point the suite at production, `.env.local`, or a Vercel preview: they all use the production table.

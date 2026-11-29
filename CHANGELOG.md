@@ -4,6 +4,18 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- Logs of errors, warnings and information, from the server and the browser: every save and page load (with the
+  DynamoDB units it used and how long it took), new documents, saves from old tabs, database errors, and errors and
+  failed, stuck or recovered saves in the browser. They go to the console and, when `OTEL_EXPORTER_OTLP_ENDPOINT` is
+  set, to any OpenTelemetry backend over OTLP/HTTP. No new dependency. See [Logging](README.md#logging)
+- Logs never hold document content, IP addresses or tab ids
+- The page gains an inline script of under 600 bytes, and its first-load JavaScript about 500 bytes compressed; the
+  code that sends the browser's logs loads after the page. Nothing changes for users
+
 ## [0.5.1] - 2026-11-29
 
 ### Added

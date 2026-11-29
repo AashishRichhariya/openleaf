@@ -23,10 +23,19 @@ import {
 import {
   createDocument,
   getDocumentBySlug,
+  isOverItemLimit,
   StaleDocumentError,
   updateDocumentContent,
 } from './document-service';
-import { ContentTooLargeError, isOverMapLimit, readContent, writeContent } from './stored-content';
+import { log, newUnits, Units } from './log';
+import {
+  ContentTooLargeError,
+  isOverMapLimit,
+  readContent,
+  StoredContent,
+  UnreadableContentError,
+  writeContent,
+} from './stored-content';
 
 // The tabs whose saves the log can recognize: each tab's latest save, of the most recent tabs.
 // A tab's latest save is all that matters, as a save landing means its earlier ones did too.
@@ -56,6 +65,36 @@ const MAX_ATTEMPTS = 6;
 
 type Decision = { content: DocumentContent } | SaveResult;
 
+/** What a save took, for its log event */
+export interface SaveStats extends Units {
+  /** Rounds of read, decide and write: more than one when the document changed meanwhile */
+  attempts: number;
+  /** Compressed bytes of the content stored after the save, or as read if nothing was written */
+  bytesStored: number;
+}
+
+export function newSaveStats(): SaveStats {
+  return { ...newUnits(), attempts: 0, bytesStored: 0 };
+}
+
+/** Bytes of an item's content as stored: content_gz's, or 0 for content stored the old way */
+function storedBytes(item: StoredContent | null): number {
+  return item?.content_gz instanceof Uint8Array ? item.content_gz.byteLength : 0;
+}
+
+/**
+ * A document's content, or null. Content that can't be read is logged, and throws, so that no
+ * save or page treats it as empty
+ */
+export function readDocumentContent(document: Document | null): DocumentContent | null {
+  try {
+    return readContent(document);
+  } catch (error) {
+    if (error instanceof UnreadableContentError) log.error('save.unreadable', { slug: document?.slug });
+    throw error;
+  }
+}
+
 /**
  * The client never decides whether a document is created, updated or locked. The stored
  * document does, and every write is conditional on it being unchanged since it was read.
@@ -65,14 +104,17 @@ async function save(
   tab: string,
   seq: number,
   decide: (stored: Document | null, content: DocumentContent | null) => Decision,
+  stats: SaveStats = newSaveStats(),
 ): Promise<SaveResult> {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-    const stored = await getDocumentBySlug(slug);
+    stats.attempts = attempt + 1;
+    const stored = await getDocumentBySlug(slug, { units: stats });
+    stats.bytesStored = storedBytes(stored);
     // Up to 0.3.0 anyone could store any value here, and the page treats every truthy one as locked
     if (stored?.read_only) return { status: 'read-only' };
 
     // Stored content that can't be read throws here, so that no save overwrites it
-    const decision = decide(stored, readContent(stored));
+    const decision = decide(stored, readDocumentContent(stored));
     if ('status' in decision) return decision;
 
     // Strictly increasing, as it identifies the revision
@@ -88,7 +130,7 @@ async function save(
           content,
           updated_at: now,
           save_log: withSave(stored.save_log ?? [], entry),
-        });
+        }, stats);
       } else {
         await createDocument({
           slug,
@@ -98,21 +140,18 @@ async function save(
           created_at: now,
           updated_at: now,
           save_log: [entry],
-        });
+        }, stats);
       }
+      stats.bytesStored = storedBytes(content as StoredContent);
       return { status: 'saved', revision: now };
     } catch (error) {
       if (error instanceof StaleDocumentError) continue;
       if (error instanceof ContentTooLargeError) return { status: 'too-large' };
-      const { name, message } = error as Error;
-      // DynamoDB's limit of 400 KB per item, and nesting too deep to marshal
-      const overLimit = name === 'ValidationException' && /size|nest/i.test(message);
-      if (overLimit || error instanceof RangeError) {
-        return { status: 'too-large' };
-      }
+      if (isOverItemLimit(error)) return { status: 'too-large' };
       throw error;
     }
   }
+  log.error('save.stale-loop', { slug, attempts: MAX_ATTEMPTS });
   throw new Error(`Document ${slug} kept changing while it was being saved`);
 }
 
@@ -160,7 +199,7 @@ function applyPatch(content: DocumentContent | null, patch: DocumentPatch): Docu
 /**
  * Save an edit made on a known revision of a document
  */
-export function saveDocument(request: SaveRequest): Promise<SaveResult> {
+export function saveDocument(request: SaveRequest, stats?: SaveStats): Promise<SaveResult> {
   const { tab, seq, revision } = request;
 
   const tabHash = hashTabId(tab);
@@ -198,7 +237,7 @@ export function saveDocument(request: SaveRequest): Promise<SaveResult> {
       revision: current,
       content: storedContent,
     };
-  });
+  }, stats);
 }
 
 /**
@@ -210,6 +249,7 @@ export function saveFromOldTab(
   slug: string,
   content: DocumentContent,
   claimsNewDocument: boolean,
+  stats?: SaveStats,
 ): Promise<SaveResult> {
   return save(slug.toLowerCase(), 'old-tab', 0, (_stored, existing) => {
     // These tabs could never store more than DynamoDB held as a map, and still can't
@@ -226,5 +266,5 @@ export function saveFromOldTab(
       },
     };
     return isOverMapLimit(merged) ? { status: 'too-large' } : { content: merged };
-  });
+  }, stats);
 }

@@ -1,5 +1,8 @@
+import { after } from 'next/server';
+
 import { isDocumentContent, isWithinLimits } from '@/app/utils/storedDocument';
 import { decodeActionArgs } from '@/server/decode-action-args';
+import { flushLogs, log } from '@/server/log';
 import { isCrossSite, isValidSlug, readBody } from '@/server/request-utils';
 import { saveFromOldTab } from '@/server/save-document';
 
@@ -13,7 +16,8 @@ import { saveFromOldTab } from '@/server/save-document';
  * changed, and a 204 makes the old client treat the save as done.
  *
  * TODO(remove after deploying 0.4.0): once the logs show no request to /api/legacy-save for a week
- * or so (a few weeks after the deploy is plenty), delete:
+ * or so (a few weeks after the deploy is plenty), delete (each request is logged as a
+ * `legacy-save` warning since 0.6.0):
  *   - this folder, app/api/legacy-save/
  *   - server/decode-action-args.ts
  *   - saveFromOldTab in server/save-document.ts
@@ -23,21 +27,38 @@ import { saveFromOldTab } from '@/server/save-document';
  * prove such requests can't change documents, which must stay true once they are simply refused.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (!request.headers.get('next-action') || isCrossSite(request)) {
-    return new Response(null, { status: 403 });
+  let result = 'error';
+  let slug: string | undefined;
+  try {
+    if (!request.headers.get('next-action') || isCrossSite(request)) {
+      result = 'forbidden';
+      return new Response(null, { status: 403 });
+    }
+
+    const body = await readBody(request);
+    if (body === null) {
+      result = 'too-large';
+      return new Response(null, { status: 413 });
+    }
+
+    const [sentSlug, content, , isNewDocument] = decodeActionArgs(body) ?? [];
+    if (isValidSlug(sentSlug)) slug = sentSlug.toLowerCase();
+    if (!isValidSlug(sentSlug) || !isDocumentContent(content)) {
+      result = 'invalid';
+      return new Response(null, { status: 400 });
+    }
+    if (!isWithinLimits(content)) {
+      result = 'too-large';
+      return new Response(null, { status: 413 });
+    }
+
+    const saved = await saveFromOldTab(sentSlug, content, isNewDocument !== false);
+    result = saved.status;
+    // A locked document ignored saves silently
+    const accepted = saved.status === 'saved' || saved.status === 'read-only';
+    return new Response(null, { status: accepted ? 204 : 413 });
+  } finally {
+    log.warn('legacy-save', { slug, result });
+    after(flushLogs);
   }
-
-  const body = await readBody(request);
-  if (body === null) return new Response(null, { status: 413 });
-
-  const [slug, content, , isNewDocument] = decodeActionArgs(body) ?? [];
-  if (!isValidSlug(slug) || !isDocumentContent(content)) {
-    return new Response(null, { status: 400 });
-  }
-  if (!isWithinLimits(content)) return new Response(null, { status: 413 });
-
-  const result = await saveFromOldTab(slug, content, isNewDocument !== false);
-  // A locked document ignored saves silently
-  const saved = result.status === 'saved' || result.status === 'read-only';
-  return new Response(null, { status: saved ? 204 : 413 });
 }

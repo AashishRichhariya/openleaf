@@ -1,9 +1,11 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
 
 import { getDocumentBySlug } from '@/server/document-service';
+import { flushLogs, isColdStart, log, newUnits, since } from '@/server/log';
 import { isValidSlug } from '@/server/request-utils';
-import { readContent } from '@/server/stored-content';
+import { readDocumentContent } from '@/server/save-document';
 
 import EditorContainer from '../components/editor/EditorContainer';
 
@@ -25,14 +27,38 @@ export async function generateMetadata(
   };
 }
 
+// Slower than this, a page load is logged as a warning
+const SLOW_MS = 1000;
+
+/** A page's document and its content, logged as document.load */
+async function loadDocument(slug: string) {
+  const started = performance.now();
+  const coldStart = isColdStart();
+  // Sent once the page is, even if it fails
+  after(flushLogs);
+  const units = newUnits();
+  const document = await getDocumentBySlug(slug, { units });
+  // Content that can't be read fails the page, rather than showing a blank document a save could
+  // overwrite
+  const content = readDocumentContent(document);
+  const durationMs = since(started);
+  log[durationMs > SLOW_MS ? 'warn' : 'info']('document.load', {
+    slug,
+    found: !!document,
+    read_only: !!document?.read_only,
+    bytes_stored: document?.content_gz instanceof Uint8Array ? document.content_gz.byteLength : 0,
+    rcu: units.rcu,
+    duration_ms: durationMs,
+    cold_start: coldStart,
+  });
+  return { document, content };
+}
+
 export default async function EditorPage(props: EditorPageProps) {
   const { slug } = await props.params;
   // A slug too long to be stored was never a document
   if (!isValidSlug(slug)) notFound();
-  const document = await getDocumentBySlug(slug.toLowerCase());
-  // Content that can't be read fails the page, rather than showing a blank document a save could
-  // overwrite
-  const content = readContent(document);
+  const { document, content } = await loadDocument(slug.toLowerCase());
   const pageContent = content?.root.children?.length ? JSON.stringify(content) : null;
 
   return (
