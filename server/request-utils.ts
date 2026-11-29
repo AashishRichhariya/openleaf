@@ -7,10 +7,14 @@ export const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_SLUG_BYTES = 2048;
 
 /**
- * The body as text, or null if it is larger than a save can be. Stops reading at the limit.
+ * The body as text, or null if it is larger than a save can be (or than `limit`). Stops reading
+ * at the limit.
  */
-export async function readBody(request: Request): Promise<string | null> {
-  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) return null;
+export async function readBody(
+  request: Request,
+  limit: number = MAX_BODY_BYTES,
+): Promise<string | null> {
+  if (Number(request.headers.get('content-length')) > limit) return null;
   if (!request.body) return '';
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -19,7 +23,7 @@ export async function readBody(request: Request): Promise<string | null> {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BODY_BYTES) {
+    if (size > limit) {
       await reader.cancel();
       return null;
     }

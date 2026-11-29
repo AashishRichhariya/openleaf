@@ -2,6 +2,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
 
 import UmamiAnalytics from './components/analytics/UmamiAnalytics';
 import Navbar from './components/Navbar';
+import { TELEMETRY_STUB } from './components/telemetry/stub';
+import TelemetryLoader from './components/telemetry/TelemetryLoader';
 
 import type { Metadata } from 'next';
 import './globals.css';
@@ -85,6 +87,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
+      <head>
+        {/* Before any other script, so that it sees every error (components/telemetry) */}
+        <script dangerouslySetInnerHTML={{ __html: TELEMETRY_STUB }} />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <Navbar />
         <main className="editor-main">
@@ -93,6 +99,7 @@ export default function RootLayout({
             websiteId={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || ''}
             scriptUrl={process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || ''}
           />
+          <TelemetryLoader />
         </main>
       </body>
     </html>

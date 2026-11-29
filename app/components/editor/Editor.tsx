@@ -18,6 +18,8 @@ import { HeadingNode, QuoteNode } from '@lexical/rich-text';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
 import { ReactElement, useState } from 'react';
 
+import { reportClientEvent } from '../telemetry/report';
+
 import { EquationNode, InlineTableInputNode } from './custom-nodes';
 import {
   AutosavePlugin,
@@ -48,6 +50,7 @@ const MAX_INDENT = 7;
 
 function onError(error: Error) {
   console.error(error);
+  reportClientEvent({ event: 'editor.error', message: String(error?.message), stack: error?.stack });
 }
 
 export default function Editor({

@@ -12,6 +12,8 @@ import {
 } from '@/app/utils/storedDocument';
 import { DocumentChanges, SaveLogEntry, SaveRequest, SaveResult } from '@/types';
 
+import { reportClientEvent } from '../../telemetry/report';
+
 import { applyMerge } from './applyMerge';
 import { claimUnsavedEdits, clearUnsavedEdit, storeUnsavedEdit, UnsavedEdit } from './unsavedEdits';
 
@@ -24,6 +26,8 @@ const FIRST_RETRY_DELAY = 3000;
 const MAX_RETRY_DELAY = 30_000;
 // Browsers refuse keepalive requests over 64 KB
 const MAX_KEEPALIVE_BYTES = 60_000;
+// Saves failing for longer than this are logged as stuck
+const STUCK_AFTER_MS = 2 * 60_000;
 
 export type SaveProblem = 'failed' | 'too-large';
 
@@ -146,6 +150,11 @@ export class DocumentSaver {
   private recovered: string[] = [];
   private retryDelay = FIRST_RETRY_DELAY;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
+  // Saves that failed since one last landed, and since when, for the logs
+  private failures = 0;
+  private failingSince = 0;
+  private stuck = false;
+  private stuckTimer: ReturnType<typeof setTimeout> | undefined;
   private status: SaveStatus = { problem: null, conflict: false };
   private scheduleSave = debounce(() => void this.save(), SAVE_DELAY, { maxWait: MAX_SAVE_DELAY });
 
@@ -198,6 +207,7 @@ export class DocumentSaver {
       this.disposed = true;
       this.scheduleSave.cancel();
       clearTimeout(this.retryTimer);
+      clearTimeout(this.stuckTimer);
     };
   }
 
@@ -265,6 +275,8 @@ export class DocumentSaver {
     this.sendWhole = false;
     const body = JSON.stringify(this.createRequest(change));
     let result: SaveResult | null = null;
+    // Why there is no answer, for the logs: no response, or one that isn't an answer
+    let failure = 'network';
     try {
       const response = await fetch('/api/documents', {
         method: 'POST',
@@ -273,6 +285,7 @@ export class DocumentSaver {
         // A tab that went to the background may be killed at any moment
         keepalive: document.visibilityState === 'hidden' && this.fitsKeepalive(body),
       });
+      failure = `http-${response.status}`;
       if (response.status === 413) result = { status: 'too-large' };
       else result = (await response.json()) as SaveResult;
     } catch (error) {
@@ -282,11 +295,12 @@ export class DocumentSaver {
     // Leaving has sent its own request, and left a copy in storage
     if (this.disposed || this.leaving) return;
     try {
-      this.handleResult(result, content, !!change.changes);
+      this.handleResult(result, content, !!change.changes, failure);
     } catch (error) {
       // Such as content from another tab that this editor can't take in
       console.error('Could not handle the save:', error);
       this.report({ problem: 'failed' });
+      this.logFailure('unhandled');
     }
   }
 
@@ -294,6 +308,7 @@ export class DocumentSaver {
     result: SaveResult | null,
     content: DocumentContent,
     sentChanges: boolean,
+    failure = 'network',
   ): void {
     // The changes didn't fit the stored revision, or were refused: the whole document, at once
     if (sentChanges && (result?.status === 'resend' || result?.status === 'invalid')) {
@@ -321,10 +336,12 @@ export class DocumentSaver {
     case 'too-large':
       // Retrying can't help, but the next edit may
       this.report({ problem: 'too-large' });
+      this.logFailure('too-large');
       break;
     case 'invalid':
       // Retrying the same request can't help either
       this.report({ problem: 'failed' });
+      this.logFailure('invalid');
       break;
     default:
       // Until a save is confirmed, the edit is also kept in the browser, in case the tab never
@@ -332,9 +349,33 @@ export class DocumentSaver {
       this.storeDraft(false, content);
       this.unconfirmed = true;
       this.report({ problem: 'failed' });
+      this.logFailure(failure);
       this.retryTimer = setTimeout(() => void this.save(), this.retryDelay);
       this.retryDelay = Math.min(this.retryDelay * 2, MAX_RETRY_DELAY);
     }
+  }
+
+  /** Logs a failed save (save.failed), and the first failure of a while (save.stuck) */
+  private logFailure(reason: string): void {
+    const { slug } = this.document;
+    if (!this.failures) {
+      this.failingSince = Date.now();
+      clearTimeout(this.stuckTimer);
+      this.stuckTimer = setTimeout(() => {
+        if (!this.failures || this.stuck) return;
+        this.stuck = true;
+        const since = Date.now() - this.failingSince;
+        reportClientEvent({ event: 'save.stuck', slug, since_ms: since, attempts: this.failures });
+      }, STUCK_AFTER_MS);
+    }
+    this.failures += 1;
+    reportClientEvent({
+      event: 'save.failed',
+      slug,
+      reason,
+      attempt: this.failures,
+      online: navigator.onLine,
+    });
   }
 
   private confirmed(): void {
@@ -342,6 +383,18 @@ export class DocumentSaver {
     for (const tab of [this.tab, ...this.recovered]) clearUnsavedEdit(this.document.slug, tab);
     this.recovered = [];
     this.report({ problem: null });
+    if (this.failures) {
+      // Nothing is left unsaved
+      reportClientEvent({
+        event: 'save.recovered',
+        slug: this.document.slug,
+        outage_ms: Date.now() - this.failingSince,
+        attempts: this.failures,
+      });
+      this.failures = 0;
+      this.stuck = false;
+      clearTimeout(this.stuckTimer);
+    }
   }
 
   private resolveConflict(revision: string | null, remote: DocumentContent | null): void {
