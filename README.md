@@ -182,3 +182,52 @@ pnpm install
 # Run the development server
 pnpm dev
 ```
+
+## Logging
+
+**openleaf** logs errors, warnings and information from the server and the browser, as structured events. Each event
+is one JSON line on the server's console (Vercel's runtime logs, `pnpm dev`), and, when an OpenTelemetry endpoint is
+set, a log record sent there over OTLP/HTTP JSON, after the response has gone. There is no OpenTelemetry SDK: the
+encoder is [server/log.ts](server/log.ts), and any OTLP backend works.
+
+**Never logged:** document content, IP addresses and tab ids. Slugs are logged, as documents are public.
+
+| Variable | What it does |
+| --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Where records go (`<value>/v1/logs`). Unset, as in `pnpm dev`: only the console |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Its headers: comma-separated `key=value` pairs, values URL-encoded, such as `Authorization=Basic%20<base64 of user:token>` |
+| `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA`, `VERCEL_REGION` | Set by Vercel. They become the labels `deployment.environment.name` (`local` without it), `vcs.ref.head.revision` and `cloud.region` |
+
+Every record also carries `service.name=openleaf` and `service.version`. Everything else is an attribute of the record.
+
+**Server events:**
+
+| Event | Level | When | Fields |
+| --- | --- | --- | --- |
+| `document.save` | info; warn if refused or over 1 s | every save request | `slug`, `status`, `kind`, `bytes_in`, `bytes_stored`, `attempts`, `rcu`, `wcu`, `duration_ms`, `cold_start` |
+| `document.load` | info; warn if over 1 s | every document page that renders | `slug`, `found`, `read_only`, `bytes_stored`, `rcu`, `duration_ms`, `cold_start` |
+| `slug.create` | info; warn if no free slug was found | the home page picking a new slug | `slug`, `attempts`, `fallback`, `rcu` |
+| `legacy-save` | warn | every save from a tab opened on 0.3.0 | `slug`, `result` |
+| `dynamo.error` | error | any DynamoDB error but a failed condition | `op`, `name`, `message`, `slug` |
+| `save.unreadable` | error | stored content that can't be read | `slug` |
+| `save.stale-loop` | error | a document that kept changing while it was saved | `slug`, `attempts` |
+| `request.error` | error | any error the server doesn't handle | `path`, `method`, `route_type`, `name`, `message`, `stack`, `digest` |
+
+A save's `status` is `saved`, `conflict` or `resend` (info), or `invalid`, `too-large`, `read-only`, `forbidden`,
+`unsupported` or `error` (warn). `rcu` and `wcu` are the units DynamoDB reports for the request.
+
+**Browser events**, sent to `/api/log` and logged with the browser's family and major version (`ua`) and its country:
+
+| Event | Level | When | Fields |
+| --- | --- | --- | --- |
+| `client.error` | error | an uncaught error | `message`, `stack`, `source`, `line`, `col`, `slug`, `path` |
+| `client.rejection` | error | an unhandled promise rejection | `message`, `stack`, `slug` |
+| `editor.error` | error | an error inside the editor | `message`, `stack`, `slug` |
+| `save.failed` | warn | each failed save | `slug`, `reason` (`network`, `http-<status>`, `invalid`, `too-large`, `unhandled`), `attempt`, `online` |
+| `save.stuck` | error | saves failing for over 2 minutes, once until they recover | `slug`, `since_ms`, `attempts` |
+| `save.recovered` | info | the first save that lands after failures | `slug`, `outage_ms`, `attempts` |
+
+A tiny inline script in the page keeps errors from the first byte. The code that sends them loads after the page, like
+the analytics, so the first load is unchanged. A tab sends at most 20 events, 10 of any one kind, each error once, with
+strings cut to 1 KB.
+
