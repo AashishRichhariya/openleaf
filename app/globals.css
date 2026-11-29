@@ -257,14 +257,43 @@ body {
   @apply flex-1 resize-none outline-invisible caret-accent min-h-full;
 }
 
-.editor-notice {
+/* Toast: a short message at the bottom of the page (components/ui/Toast) */
+.toast {
   @apply fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3
          w-max max-w-[calc(100vw-2rem)] px-4 py-2 text-sm text-text cursor-default
          bg-surface-dark border border-surface-light rounded-squircle-sm shadow-lg;
 }
 
-.editor-notice-dismiss {
+.toast-dismiss {
   @apply border-0 bg-transparent text-text-secondary text-lg leading-none cursor-pointer;
+}
+
+/* Tooltip: a short label below what it describes, on hover and keyboard focus (components/ui/Tooltip) */
+.tooltip-anchor {
+  @apply relative inline-flex;
+}
+
+.tooltip {
+  @apply absolute top-full mt-2 z-50 px-2 py-1 whitespace-nowrap pointer-events-none
+         text-xs text-text bg-surface-dark border border-surface-light rounded-squircle-xs shadow-lg
+         invisible opacity-0 transition-[opacity,visibility] duration-150;
+}
+
+.tooltip-center {
+  @apply left-1/2 -translate-x-1/2;
+}
+
+.tooltip-start {
+  @apply left-0;
+}
+
+.tooltip-end {
+  @apply right-0;
+}
+
+.tooltip-anchor:hover > .tooltip,
+.tooltip-anchor:has(:focus-visible) > .tooltip {
+  @apply visible opacity-100 delay-200;
 }
 
 .editor-placeholder {

@@ -2,8 +2,10 @@
 
 import { getRow, newSlug, putRow, storedText } from '../support/db';
 import { code, doc, heading, p } from '../support/doc';
-import { Editor, notice } from '../support/editor';
+import { Editor, notice, TOAST_DURATION } from '../support/editor';
 import { expect, test } from '../support/test';
+
+import type { Page } from '@playwright/test';
 
 test('autosave, then reload', async ({ ed }) => {
   await ed.open();
@@ -225,7 +227,7 @@ for (const failure of ['network error', 'server error'] as const) {
     await page.evaluate(() => {
       const seen = window as unknown as { noticeSeen?: string };
       new MutationObserver(() => {
-        const shown = document.querySelector('.editor-notice');
+        const shown = document.querySelector('.toast, [role="status"]');
         if (shown) seen.noticeSeen = shown.textContent ?? '';
       }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
@@ -263,6 +265,37 @@ for (const [name, [response, message]] of Object.entries(SHOWN)) {
     await expect(notice(page)).toContainText(message, { timeout: 8000 });
   });
 }
+
+/** Refuses every save as too large, as for a document over DynamoDB's limit. */
+async function refuseAsTooLarge(page: Page): Promise<void> {
+  await page.route('**/api/documents', (route) =>
+    route.request().method() === 'POST' ? route.fulfill({ status: 413, body: '' }) : route.fallback());
+}
+
+test('the too-large notice stays until it is closed', async ({ ed, page }) => {
+  await ed.open();
+  await refuseAsTooLarge(page);
+  await ed.type('refused');
+  await expect(notice(page)).toContainText(/too large/, { timeout: 8000 });
+  // Edits stay unsaved, so unlike other notices it does not go by itself
+  await page.waitForTimeout(TOAST_DURATION + 1500);
+  await expect(notice(page)).toBeVisible();
+  await notice(page).getByRole('button', { name: 'Dismiss' }).click();
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('a closed too-large notice comes back on the next refused save', async ({ ed, page }) => {
+  await ed.open();
+  await refuseAsTooLarge(page);
+  await ed.type('refused');
+  await expect(notice(page)).toContainText(/too large/, { timeout: 8000 });
+  await notice(page).getByRole('button', { name: 'Dismiss' }).click();
+  await expect(notice(page)).toHaveCount(0);
+  // Clicking the × moved focus to it, in some browsers
+  await ed.caretAfter('refused');
+  await ed.type(' again');
+  await expect(notice(page)).toContainText(/too large/, { timeout: 8000 });
+});
 
 // A failed save keeps the edit in the browser too, so that a crash can't lose it ------------------
 

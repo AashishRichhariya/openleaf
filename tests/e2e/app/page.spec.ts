@@ -7,6 +7,8 @@ import { ENV } from '../support/env';
 import { scenario } from '../support/scenario';
 import { expect, test } from '../support/test';
 
+import type { Page } from '@playwright/test';
+
 test('app: an existing document does not take focus', async ({ ed }) => {
   await ed.open({ content: doc(p('reading')) });
   await expect(ed.root).not.toBeFocused();
@@ -23,6 +25,68 @@ test('app: navbar links', async ({ ed, page }) => {
     expect(rel).toContain('noopener');
   }
 });
+
+const NAV_TOOLTIPS: [string, string][] = [
+  ['nav a[href="/info"]', 'How does it work?'],
+  ['nav a[href*="reddit.com"]', 'Join the community'],
+  ['nav a[href*="github.com"]', 'Star us on GitHub'],
+];
+
+/** Not getByRole: that skips hidden tooltips, so "hidden" would pass without finding one */
+const tip = (page: Page, text: string) => page.locator('[role="tooltip"]', { hasText: text });
+
+test('app: navbar links show their tooltip on hover, one at a time', async ({ ed, page }) => {
+  await ed.open();
+  await expect(page.locator('[role="tooltip"]')).toHaveCount(3);
+  for (const [, text] of NAV_TOOLTIPS) await expect(tip(page, text)).toBeHidden();
+  for (const [selector, text] of NAV_TOOLTIPS) {
+    await page.locator(selector).hover();
+    await expect(tip(page, text)).toBeVisible();
+    for (const [, other] of NAV_TOOLTIPS.filter(([, t]) => t !== text)) {
+      await expect(tip(page, other)).toBeHidden();
+    }
+  }
+  await page.mouse.move(640, 400);
+  for (const [, text] of NAV_TOOLTIPS) await expect(tip(page, text)).toBeHidden();
+});
+
+test('app: navbar links show their tooltip on keyboard focus', async ({ ed, page }) => {
+  await ed.open({ content: doc(p('text')) });
+  for (const [selector, text] of NAV_TOOLTIPS) {
+    await page.locator(selector).focus();
+    await expect(tip(page, text)).toBeVisible();
+  }
+});
+
+// What a screen reader announces: the label, then the tooltip unless it only repeats the label
+const NAV_ANNOUNCED: [string, string, string][] = [
+  ['nav a[href="/info"]', 'How does it work?', ''],
+  ['nav a[href*="reddit.com"]', 'Join the community', ''],
+  ['nav a[href*="github.com"]', 'Star us on GitHub', ''],
+];
+
+test('app: navbar links are labelled, and described by their tooltip', async ({ ed, page }) => {
+  await ed.open();
+  for (const [selector, name, description] of NAV_ANNOUNCED) {
+    await expect(page.locator(selector)).toHaveAccessibleName(name);
+    await expect(page.locator(selector)).toHaveAccessibleDescription(description);
+  }
+});
+
+for (const width of [320, 390, 1280]) {
+  test(`app: navbar tooltips stay on the screen at ${width}px`, async ({ ed, page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await ed.open();
+    for (const [selector, text] of NAV_TOOLTIPS) {
+      await page.locator(selector).hover();
+      const tooltip = tip(page, text);
+      await expect(tooltip).toBeVisible();
+      const box = (await tooltip.boundingBox())!;
+      expect(box.x, text).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, text).toBeLessThanOrEqual(width);
+    }
+  });
+}
 
 test('app: the logo opens a new document in a new tab', async ({ ed, context, page }) => {
   await ed.open();
