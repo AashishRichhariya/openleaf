@@ -4,8 +4,8 @@ import { expectScreenshot } from '../support/baseline';
 import {
   code, doc, equation, heading, hr, li, link, list, p, quote, table, text,
 } from '../support/doc';
-import { Editor } from '../support/editor';
-import { test } from '../support/test';
+import { Editor, notice } from '../support/editor';
+import { expect, test } from '../support/test';
 
 // The navbar logo blinks forever (an SVG <animate>), which Playwright's animations: 'disabled' does
 // not stop. Served without it, the logo shows its first frame in every screenshot.
@@ -82,3 +82,61 @@ for (const [name, [content, open]] of Object.entries(OPENED)) {
     await expectScreenshot(page, `${name}.png`);
   });
 }
+
+/* The navbar's links, hovered and focused, and the notices saving shows. */
+
+const NAV_LINKS: Record<string, string> = {
+  info: 'nav a[href="/info"]',
+  reddit: 'nav a[href*="reddit.com"]',
+  github: 'nav a[href*="github.com"]',
+};
+
+for (const [name, selector] of Object.entries(NAV_LINKS)) {
+  test(`visual: navbar ${name} link hovered`, async ({ ed, page }) => {
+    await page.setViewportSize({ width: 1280, height: 640 });
+    await ed.open();
+    await page.locator(selector).hover();
+    await page.waitForTimeout(350);
+    await expectScreenshot(page, `navbar-${name}-hover.png`);
+  });
+}
+
+// The rightmost link at a phone's width: what it shows must stay on the screen
+test('visual: navbar github link focused at 390px', async ({ ed, page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await ed.open({ content: doc(p('text')) });
+  await page.locator(NAV_LINKS.github).focus();
+  await page.waitForTimeout(350);
+  await expectScreenshot(page, 'navbar-github-focus-390.png');
+});
+
+test('visual: the too-large notice', async ({ ed, page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await ed.open();
+  await page.route('**/api/documents', (route) =>
+    route.request().method() === 'POST' ? route.fulfill({ status: 413, body: '' }) : route.fallback());
+  await ed.type('refused');
+  await expect(notice(page)).toBeVisible({ timeout: 8000 });
+  await page.waitForTimeout(350);
+  await expectScreenshot(page, 'notice-too-large.png');
+});
+
+test('visual: the conflict notice', async ({ ed }) => {
+  await ed.open({ content: doc(p('shared')) });
+  const other = new Editor(await ed.page.context().newPage());
+  await other.page.setViewportSize({ width: 1280, height: 640 });
+  await other.open({ slug: ed.slug });
+  await ed.page.bringToFront();
+  await ed.caretAfter('shared');
+  await ed.type(' by A');
+  await ed.saved();
+  const { page } = other;
+  await page.bringToFront();
+  await other.caretAfter('shared');
+  await other.type(' by B');
+  await expect(notice(page)).toBeVisible({ timeout: 10_000 });
+  // Pointing at a notice keeps it open while it is read
+  await notice(page).locator('span').first().hover();
+  await page.waitForTimeout(350);
+  await expectScreenshot(page, 'notice-conflict.png');
+});
