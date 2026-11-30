@@ -30,6 +30,10 @@ All notable changes to openleaf will be documented in this file.
 ### Security
 
 - The API refuses saves to `info`, in any case, before any database call, as for a locked document
+- Reserved names are never documents, in any case. `info`, `robots.txt`, `sitemap.xml` and `llms.txt` are served by the
+  app, and other spellings redirect to them. `ads.txt`, `app-ads.txt`, `humans.txt`, `security.txt`, `llms-full.txt`,
+  `favicon.ico`, `apple-touch-icon.png`, `apple-touch-icon-precomposed.png`, `browserconfig.xml`, `site.webmanifest`
+  and `manifest.json` answer 404 without a database read. The API refuses saves to all of them, before any database call
 
 ## [0.6.0] - 2026-11-29
 

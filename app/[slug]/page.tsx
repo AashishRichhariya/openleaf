@@ -5,7 +5,7 @@ import { after } from 'next/server';
 import { getDocumentBySlug } from '@/server/document-service';
 import { flushLogs, isColdStart, log, newUnits, since } from '@/server/log';
 import { isValidSlug } from '@/server/request-utils';
-import { isReservedSlug, readDocumentContent } from '@/server/save-document';
+import { isNeverDocumentSlug, isServedSlug, readDocumentContent } from '@/server/save-document';
 
 import EditorContainer from '../components/editor/EditorContainer';
 
@@ -60,8 +60,10 @@ export default async function EditorPage(props: EditorPageProps) {
   const { slug } = await props.params;
   // A slug too long to be stored was never a document
   if (!isValidSlug(slug)) notFound();
-  // Served from the repo (app/info) under its lowercase URL; other spellings would open the row
-  if (isReservedSlug(slug)) permanentRedirect(`/${slug.toLowerCase()}`);
+  // Names that are never documents, before any read: those a route serves (app/info, robots.txt...)
+  // go to their lowercase URL, and the others, which crawlers and browsers ask for, don't exist
+  if (isServedSlug(slug)) permanentRedirect(`/${slug.toLowerCase()}`);
+  if (isNeverDocumentSlug(slug)) notFound();
   const { document, content } = await loadDocument(slug.toLowerCase());
   const pageContent = content?.root.children?.length ? JSON.stringify(content) : null;
 
