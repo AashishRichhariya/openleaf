@@ -58,7 +58,7 @@ Docker results count.
 | `editor/` | Typing, formatting, markdown, lists, links, code, equations, tables, slash menu, clipboard, history, blocks | Any editor change: add tests with it |
 | `saving/` | Autosave, reload, two tabs, read-only documents, empty values, the save log, how documents are stored (compressed since 0.5.0, and the formats before), saves that send only the changed blocks, the notices saving shows (too large stays until closed; a conflict closes by itself) | Changes to saving or the documents API |
 | `server/` | Forged requests (`security`) and crafted requests that must not crash or stall (`hardening`), including crafted change sets | Server changes |
-| `app/` | URLs and slugs, the page around the editor (navbar links and their tooltips), metadata, widths | Page and routing changes |
+| `app/` | URLs and slugs, the page around the editor (navbar links, where they go, and their tooltips), metadata, widths | Page and routing changes |
 | `compat/` | Documents and clipboard contents saved by 0.3.0, which must keep opening and pasting | Only new old-format cases |
 | `logging/` | The logs (0.6.0): server events (`server`), DynamoDB units, call counts and errors (`dynamo`), browser events (`browser`), what `/api/log` accepts (`api`), what logging must never do (`safety`), and the first load (`first-load`) | Logging changes, and any new event |
 | `visual/` | Screenshots of the editor, the navbar's links hovered and focused, and the notices | Intended look changes |

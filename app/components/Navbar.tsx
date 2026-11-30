@@ -30,7 +30,7 @@ export default function Navbar() {
             tooltip="How does it work?"
           />
           <IconLink
-            href="https://www.reddit.com/r/openleafEditor/"
+            href="https://www.reddit.com/r/openleaf_xyz/"
             icon={<RedditIcon />}
             label="Join the community"
             tooltip="Join the community"
