@@ -2,8 +2,8 @@
 
 The suite drives a production build of openleaf in Chromium, Firefox and WebKit, against DynamoDB Local. It proves that
 what users do keeps working: typing, formatting, markdown, lists, links, code, equations, tables, the slash menu, the
-clipboard, history, saving, read-only documents, URLs, the server's defenses, documents saved by 0.3.0, the logs, and
-the look.
+clipboard, history, saving, read-only documents, URLs, the info page, what search engines read, the server's defenses,
+documents saved by 0.3.0, the logs, the local tools, and the look.
 
 **The rule: the baselines are what `main` does today.** A change that alters any recorded behavior fails until it is
 re-recorded on purpose, reviewed, and explained in the PR.
@@ -58,10 +58,11 @@ Docker results count.
 | `editor/` | Typing, formatting, markdown, lists, links, code, equations, tables, slash menu, clipboard, history, blocks | Any editor change: add tests with it |
 | `saving/` | Autosave, reload, two tabs, read-only documents, empty values, the save log, how documents are stored (compressed since 0.5.0, and the formats before), saves that send only the changed blocks, the notices saving shows (too large stays until closed; a conflict closes by itself) | Changes to saving or the documents API |
 | `server/` | Forged requests (`security`) and crafted requests that must not crash or stall (`hardening`), including crafted change sets | Server changes |
-| `app/` | URLs and slugs, the page around the editor (navbar links, where they go, and their tooltips), metadata, widths | Page and routing changes |
+| `app/` | URLs and slugs, the page around the editor (navbar links, where they go, and their tooltips), metadata, widths; the info page (`info`: its HTML holds the whole content, the editor takes over with nothing moving, nothing is ever sent, the API refuses saves to it, other spellings redirect, no database read); what search engines read (`search`: sitemap, llms.txt, metadata, structured data, noindex on documents, icons); reserved names (`reserved-names`: names a route serves redirect to lowercase, names crawlers and browsers ask for answer 404, saves to any of them are refused before any database call) | Page and routing changes |
+| `tools/` | The local tools: `pnpm info:edit` and `pnpm info:save` (the round trip, and their refusal of any database but DynamoDB Local), and the environment `pnpm dev:local` gives the dev server (only local settings, whatever `.env.local` holds) | Changes to `scripts/` |
 | `compat/` | Documents and clipboard contents saved by 0.3.0, which must keep opening and pasting | Only new old-format cases |
 | `logging/` | The logs (0.6.0): server events (`server`), DynamoDB units, call counts and errors (`dynamo`), browser events (`browser`), what `/api/log` accepts (`api`), what logging must never do (`safety`), and the first load (`first-load`) | Logging changes, and any new event |
-| `visual/` | Screenshots of the editor, the navbar's links hovered and focused, and the notices | Intended look changes |
+| `visual/` | Screenshots of the editor, the info page (whole, at 1280 and 390 px), the navbar's links hovered and focused, and the notices | Intended look changes, and every change to `content/info.json` |
 | `support/` | `test.ts` (fixtures), `editor.ts` (`ed`), `doc.ts` (document builders), `db.ts` (rows), `scenario.ts`, `env.ts` (guards), `logs.ts` (what the log receiver got), `servers.ts` (more servers of the build, and a DynamoDB proxy) | Test infrastructure |
 | `expected/<browser>.json` | Scenario baselines | Only `pnpm test:e2e:update` |
 | `screenshots/<browser>/` | Screenshot baselines | Only `pnpm test:e2e:update` |

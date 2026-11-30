@@ -1,7 +1,8 @@
 {
   "name": "openleaf",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": "26.x"
@@ -11,8 +12,11 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:local": "node scripts/dev-local.mjs",
     "build": "next build",
     "start": "next start",
+    "info:edit": "node scripts/info-content.mjs edit",
+    "info:save": "node scripts/info-content.mjs save",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "analyze": "ANALYZE=true next build --webpack",
@@ -59,6 +63,7 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-unused-imports": "^4.4.1",
+    "happy-dom": "^21.0.4",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"

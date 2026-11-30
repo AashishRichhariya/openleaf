@@ -1,18 +1,21 @@
 import { MetadataRoute } from 'next';
 
+import { SITE_URL } from './utils/site';
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: '*',
-        allow: ['/'],  // Allow all paths by default
+        // Pages and the files that draw them (/_next/), so that crawlers can render them
+        allow: ['/'],
         disallow: [
-          '/server/',     // Disallow API routes
-          '/_next/',   // Disallow Next.js system files
-          '/_vercel/',   // Disallow vercel files
+          '/api/', // The documents API and the browser's logs
+          '/_vercel/', // Vercel's own files
         ],
       },
     ],
-    host: 'https://openleaf.xyz',
+    host: SITE_URL,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

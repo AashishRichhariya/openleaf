@@ -16,11 +16,15 @@ export function noBaseline(what: string, browser: string, title: string): string
 }
 
 /** toHaveScreenshot, failing with the update command when screenshots/<browser>/ lacks `name`. */
-export async function expectScreenshot(page: Page, name: string): Promise<void> {
+export async function expectScreenshot(
+  page: Page,
+  name: string,
+  options: { fullPage?: boolean } = {},
+): Promise<void> {
   const info = test.info();
   const file = info.snapshotPath(name, { kind: 'screenshot' });
   if (info.config.updateSnapshots === 'none' && !fs.existsSync(file)) {
     throw new Error(noBaseline(`screenshot ${name}`, info.project.name, info.title));
   }
-  await expect(page).toHaveScreenshot(name);
+  await expect(page).toHaveScreenshot(name, options);
 }

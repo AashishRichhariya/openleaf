@@ -4,6 +4,7 @@ import UmamiAnalytics from './components/analytics/UmamiAnalytics';
 import Navbar from './components/Navbar';
 import { TELEMETRY_STUB } from './components/telemetry/stub';
 import TelemetryLoader from './components/telemetry/TelemetryLoader';
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from './utils/site';
 
 import type { Metadata } from 'next';
 import './globals.css';
@@ -19,33 +20,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'openleaf',
-  description: 'A free, open-source, minimalist browser-based rich text editor with markdown support. No signup required - just visit any URL and start writing instantly.',
-  keywords: [
-    'browser text editor', 
-    'no-signup editor', 
-    'markdown editor', 
-    'minimalist editor', 
-    'instant notes', 
-    'ephemeral documents', 
-    'collaborative editor',
-    'real-time text editor',
-    'open source editor',
-    'temporary notes',
-    'online notepad',
-    'notes',
-    'quick notes',
-    'online notes',
-    'temp notes',
-    'temporary notes',
-    'online scratchpad',
-    'quick notes tool',
-    'browser notepad',
-    'instant document sharing',
-    'web-based editor',
-    'plain text editor',
-    'lexical editor', 
-  ],
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  applicationName: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    locale: 'en_US',
+  },
+  twitter: { card: 'summary' },
   icons: {
     // Modern browsers - SVG favicons
     icon: [
@@ -66,12 +53,12 @@ export const metadata: Metadata = {
     // Other device-specific icons
     other: [
       {
-        url: '/favicon/android-chrome-192x192.png',
+        url: '/favicon/favicon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        url: '/favicon/android-chrome-512x512.png',
+        url: '/favicon/favicon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
       },

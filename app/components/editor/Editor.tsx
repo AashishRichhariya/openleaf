@@ -6,6 +6,7 @@ import { AutoLinkNode, LinkNode } from '@lexical/link';
 import { ListItemNode, ListNode } from '@lexical/list';
 import { AutoFocusPlugin } from '@lexical/react/LexicalAutoFocusPlugin';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
 import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin';
@@ -16,7 +17,7 @@ import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
 import { TabIndentationPlugin } from '@lexical/react/LexicalTabIndentationPlugin';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
-import { ReactElement, useState } from 'react';
+import { CSSProperties, ReactElement, useCallback, useLayoutEffect, useState } from 'react';
 
 import { reportClientEvent } from '../telemetry/report';
 
@@ -39,14 +40,43 @@ import DefaultTheme from './themes/DefaultTheme';
 
 import type { SavedDocument } from './autosave/DocumentSaver';
 
+/** The content as HTML, drawn at build time with the editor's own nodes and theme (app/info) */
+export interface StaticEditorHtml {
+  html: string;
+  /** The inline style Lexical gives its root element */
+  style: CSSProperties;
+}
+
 interface EditorProps {
   initialContent: string | null;
   isReadOnly: boolean;
   savedDocument: SavedDocument;
+  /** Shown until the editor has drawn the same content, so that the page has it without JavaScript */
+  staticHtml?: StaticEditorHtml;
 }
 
 const theme = DefaultTheme;
+const HIDDEN: CSSProperties = { display: 'none' };
 const MAX_INDENT = 7;
+
+/**
+ * Calls onDrawn once the editor has drawn its content, before the browser paints: the HTML drawn at
+ * build time is then swapped for the editor with no visible change.
+ */
+function StaticHtmlSwap({ onDrawn }: { onDrawn: () => void }): null {
+  const [editor] = useLexicalComposerContext();
+  useLayoutEffect(() => {
+    const drawn = () => !!editor.getRootElement()?.childElementCount;
+    if (drawn()) {
+      onDrawn();
+      return undefined;
+    }
+    return editor.registerUpdateListener(() => {
+      if (drawn()) onDrawn();
+    });
+  }, [editor, onDrawn]);
+  return null;
+}
 
 function onError(error: Error) {
   console.error(error);
@@ -57,7 +87,12 @@ export default function Editor({
   initialContent,
   isReadOnly,
   savedDocument,
+  staticHtml,
 }: EditorProps): ReactElement {
+  // Until the editor has drawn the content, the HTML drawn at build time stands in for it
+  const [showStatic, setShowStatic] = useState(!!staticHtml);
+  const onDrawn = useCallback(() => setShowStatic(false), []);
+
   // Create a ref for the floating anchor element
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null);
@@ -100,7 +135,19 @@ export default function Editor({
           <RichTextPlugin
             contentEditable={
               <div ref={onRef} className="editor-wrapper">
-                <ContentEditable className="editor-input" aria-label="Text editor content" role="textbox" />
+                {staticHtml && showStatic && (
+                  <div
+                    className="editor-input"
+                    style={staticHtml.style}
+                    dangerouslySetInnerHTML={{ __html: staticHtml.html }}
+                  />
+                )}
+                <ContentEditable
+                  className="editor-input"
+                  aria-label="Text editor content"
+                  role="textbox"
+                  style={staticHtml && showStatic ? HIDDEN : undefined}
+                />
               </div>
             }
             placeholder={
@@ -122,6 +169,7 @@ export default function Editor({
           <TablePlugin anchorElem={floatingAnchorElem} />
           <EquationPlugin />
           <BehaviorParityPlugin maxIndent={MAX_INDENT} />
+          {staticHtml && showStatic && <StaticHtmlSwap onDrawn={onDrawn} />}
           {/* Last, so that it sees the document as the other plugins set it up */}
           {/* A read-only document can be played with, as on 0.3.0, but is never saved. The server
               refuses to change it anyway. */}

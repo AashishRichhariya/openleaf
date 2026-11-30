@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { SaveLogEntry } from '@/types';
 
 import { SavedDocument } from './autosave/DocumentSaver';
-import Editor from './Editor';
+import Editor, { StaticEditorHtml } from './Editor';
 
 interface EditorContainerProps {
   slug: string;
@@ -14,6 +14,8 @@ interface EditorContainerProps {
   /** When the document was last saved, which identifies what an edit is based on */
   revision?: string | null;
   saveLog?: SaveLogEntry[];
+  /** The content as HTML drawn at build time, shown until the editor has drawn it (app/info) */
+  staticHtml?: StaticEditorHtml;
 }
 
 export default function EditorContainer({
@@ -22,6 +24,7 @@ export default function EditorContainer({
   isReadOnly = false,
   revision = null,
   saveLog,
+  staticHtml,
 }: EditorContainerProps) {
   const savedDocument = useMemo<SavedDocument>(
     () => ({
@@ -38,6 +41,7 @@ export default function EditorContainer({
       initialContent={initialContent}
       isReadOnly={isReadOnly}
       savedDocument={savedDocument}
+      staticHtml={staticHtml}
     />
   );
 }

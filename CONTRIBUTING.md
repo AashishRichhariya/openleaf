@@ -1,6 +1,10 @@
 # Contributing to openleaf
 
-Thanks for your interest in contributing to openleaf!
+Thanks for your interest in openleaf.
+
+**Bug reports and ideas are welcome**, as [GitHub issues](https://github.com/AashishRichhariya/openleaf/issues) or on
+[r/openleaf_xyz](https://www.reddit.com/r/openleaf_xyz/). **Code from others isn't accepted for now**: please don't
+open pull requests. The rest of this file is how the maintainer works.
 
 ## Quick Start
 
@@ -14,13 +18,34 @@ cd openleaf
 # Install dependencies
 pnpm install
 
-# Run the development server
-pnpm dev
+# Run the development server, against a local database (needs Docker)
+pnpm dev:local
 ```
 
-The application will be running at `http://localhost:3000`
+The application will be running at `http://localhost:3000`. `pnpm dev:local` starts DynamoDB Local in Docker (the
+`openleaf-dev-db` container, on 127.0.0.1:8000) if nothing answers there, creates the `openleaf-local-dev` table, and
+runs the development server against it, whatever `.env.local` holds. Never run `pnpm dev` in a checkout whose
+`.env.local` points at production: typing in the editor saves.
 
-## How to Contribute
+## Editing the info page
+
+The info page (`/info`) is built from [`content/info.json`](content/info.json), the editor's own document format, and
+served as static HTML. It is never read from or saved to the database: the API refuses saves to `info`. To change it:
+
+1. `pnpm dev:local`
+2. `pnpm info:edit`: copies `content/info.json` into the local table as the document `info-draft`. It refuses to
+   overwrite a draft holding edits that aren't in the file, unless you add `--force`.
+3. Edit it at `http://localhost:3000/info-draft`, in the editor.
+4. `pnpm info:save`: writes the draft back to `content/info.json`, and prints the block count and the text that
+   changed.
+5. Open a PR. The info page's screenshot tests fail until their baselines are re-recorded
+   (`pnpm test:e2e:update --grep "visual: the info page"`), so that the change is reviewed.
+
+Both commands only use DynamoDB Local (`http://127.0.0.1:*`, tables named `openleaf-local*`), and refuse anything
+else. Equations can't be used on the info page: its HTML is drawn at build time, and equations are drawn in the
+browser.
+
+## Reporting Bugs and Ideas
 
 ### Reporting Bugs
 
@@ -42,8 +67,7 @@ For feature requests:
 
 ### Branch Naming & Pull Requests
 
-1. Fork the repository
-2. Create a new branch following our naming convention:
+1. Create a new branch following our naming convention:
    - All lowercase with hyphens between words
    - For features: `feature/short-description` (e.g., `feature/code-blocks`)
    - For bugfixes: `bugfix/short-description` (e.g., `bugfix/table-alignment`)
@@ -52,8 +76,8 @@ For feature requests:
    - For refactoring: `refactor/short-description` (e.g., `refactor/editor-state`)
    - For testing: `test/short-description` (e.g., `test/table-rendering`)
    - For style changes: `style/short-description` (e.g., `style/button-colors`)
-3. Make your changes, with tests (see [Testing](#testing))
-4. Run `pnpm test:e2e`, then submit a PR to the `develop` branch (not directly to `main`). CI must pass.
+2. Make your changes, with tests (see [Testing](#testing))
+3. Run `pnpm test:e2e`, then submit a PR to the `develop` branch (not directly to `main`). CI must pass.
 
 ## Code Guidelines
 
@@ -89,13 +113,16 @@ pnpm test:e2e --project=chromium --grep "table"   # a subset, while you work
 ```
 openleaf/
 ├── app/                  # Next.js app directory
-│   ├── [slug]/           # Dynamic routes
+│   ├── [slug]/           # Dynamic routes: every document
+│   ├── info/             # The info page, built from content/info.json
 │   ├── components/       # React components
 │   │   ├── editor/       # Editor components
 │   │   ├── analytics/    # Analytics components
 │   │   └── social-links/ # Social link components
 │   ├── hooks/            # Custom React hooks
 │   └── utils/            # Utility functions
+├── content/              # The info page's content (info.json)
+├── scripts/              # pnpm dev:local, info:edit and info:save
 ├── server/               # Server-side code
 ├── public/               # Static assets
 └── types/                # TypeScript types
@@ -105,9 +132,11 @@ openleaf/
 
 - [Lexical](https://lexical.dev/) - Text editor framework
 - [Next.js](https://nextjs.org/) - React framework
+- [KaTeX](https://katex.org/) - Equations
 - [Tailwind CSS](https://tailwindcss.com/) - For styling
 - [DynamoDB](https://aws.amazon.com/dynamodb/) - For storage
 
----
+## License
 
-Happy contributing! 🌱
+openleaf is licensed under the GNU AGPL, version 3 only (see [LICENSE](LICENSE)). The name and the logo are
+trademarks, not covered by it (see [TRADEMARKS.md](TRADEMARKS.md)).

@@ -1,6 +1,9 @@
 {
   "name": "openleaf",
   "short_name": "openleaf",
+  "description": "openleaf is a free, open-source online notepad and rich text editor. Open any URL and write, no account needed: Markdown, tables, code and LaTeX equations.",
+  "start_url": "/",
+  "lang": "en",
   "icons": [
     {
       "src": "/favicon/favicon-192x192.png",
