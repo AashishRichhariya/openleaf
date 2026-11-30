@@ -1,8 +1,8 @@
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
+ * This source code is licensed under the MIT license, whose text is in
+ * THIRD_PARTY_NOTICES.md in the root directory of this source tree.
  *
  * The check list behavior of Lexical 0.31.1. Later versions take the checkbox's 16px for the
  * hit area, which was 20px, and 48px for touch, which is on top of the text.

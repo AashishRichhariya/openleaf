@@ -228,3 +228,23 @@ A tiny inline script in the page keeps errors from the first byte. The code that
 the analytics, so the first load is unchanged. A tab sends at most 20 events, 10 of any one kind, each error once, with
 strings cut to 1 KB.
 
+
+## License
+
+Copyright (C) 2025-2026 Aashish Richhariya
+
+openleaf is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public
+License as published by the Free Software Foundation, version 3 only.
+
+openleaf is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along with openleaf, in [LICENSE](LICENSE). If
+not, see <https://www.gnu.org/licenses/>.
+
+Code adapted from Lexical and Tailwind CSS keeps its own license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Trademarks
+
+"openleaf" and the openleaf logo are trademarks of Aashish Richhariya. They are not licensed under the AGPL: see
+[TRADEMARKS.md](TRADEMARKS.md). Forks must use another name and logo.

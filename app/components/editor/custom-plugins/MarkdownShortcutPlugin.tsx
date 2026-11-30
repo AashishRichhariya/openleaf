@@ -1,8 +1,8 @@
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
+ * This source code is licensed under the MIT license, whose text is in
+ * THIRD_PARTY_NOTICES.md in the root directory of this source tree.
  *
  * The markdown shortcut engine of Lexical 0.31.1. Later versions also convert on Enter, skip
  * formatting after a stray backtick and compare offsets differently, all of which returning
