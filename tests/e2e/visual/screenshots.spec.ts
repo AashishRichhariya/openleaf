@@ -52,6 +52,17 @@ for (const [name, content] of Object.entries(CONTENT)) {
   }
 }
 
+// The info page (app/info), whole, once the editor has taken over
+for (const width of [1280, 390]) {
+  test(`visual: the info page at ${width}px`, async ({ ed, page }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('/info');
+    await ed.ready();
+    await page.waitForTimeout(300);
+    await expectScreenshot(page, `info-${width}.png`, { fullPage: true });
+  });
+}
+
 const OPENED: Record<string, [object | undefined, (ed: Editor) => Promise<void>]> = {
   'empty': [undefined, async () => {}],
   'slash-menu': [undefined, async (ed) => ed.slash('')],

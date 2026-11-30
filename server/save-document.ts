@@ -63,6 +63,16 @@ export function hashTabId(tab: string): string {
 }
 const MAX_ATTEMPTS = 6;
 
+/**
+ * Pages the site serves from the repo, never from the database (app/info). Saves to them are
+ * refused as for a locked document, whatever their case, before the database is read.
+ */
+const RESERVED_SLUGS = new Set(['info']);
+
+export function isReservedSlug(slug: string): boolean {
+  return RESERVED_SLUGS.has(slug.toLowerCase());
+}
+
 type Decision = { content: DocumentContent } | SaveResult;
 
 /** What a save took, for its log event */
@@ -106,6 +116,7 @@ async function save(
   decide: (stored: Document | null, content: DocumentContent | null) => Decision,
   stats: SaveStats = newSaveStats(),
 ): Promise<SaveResult> {
+  if (isReservedSlug(slug)) return { status: 'read-only' };
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     stats.attempts = attempt + 1;
     const stored = await getDocumentBySlug(slug, { units: stats });

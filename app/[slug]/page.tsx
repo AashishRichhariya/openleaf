@@ -1,11 +1,11 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { after } from 'next/server';
 
 import { getDocumentBySlug } from '@/server/document-service';
 import { flushLogs, isColdStart, log, newUnits, since } from '@/server/log';
 import { isValidSlug } from '@/server/request-utils';
-import { readDocumentContent } from '@/server/save-document';
+import { isReservedSlug, readDocumentContent } from '@/server/save-document';
 
 import EditorContainer from '../components/editor/EditorContainer';
 
@@ -58,6 +58,8 @@ export default async function EditorPage(props: EditorPageProps) {
   const { slug } = await props.params;
   // A slug too long to be stored was never a document
   if (!isValidSlug(slug)) notFound();
+  // Served from the repo (app/info) under its lowercase URL; other spellings would open the row
+  if (isReservedSlug(slug)) permanentRedirect(`/${slug.toLowerCase()}`);
   const { document, content } = await loadDocument(slug.toLowerCase());
   const pageContent = content?.root.children?.length ? JSON.stringify(content) : null;
 
