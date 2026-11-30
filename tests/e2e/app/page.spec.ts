@@ -133,6 +133,13 @@ test('app: robots.txt', async ({ request }) => {
   expect(body).not.toContain('/server/');
 });
 
+test('app: a document has one editor and no stand-in HTML before it (only /info has one)', async ({ ed, page }) => {
+  await ed.open({ content: doc(p('one editor')) });
+  await expect(page.locator('.editor-input')).toHaveCount(1);
+  await expect(ed.root).toHaveAttribute('contenteditable', 'true');
+  expect(await ed.root.evaluate((root) => root.style.display)).toBe('');
+});
+
 test('app: the editor is labelled for assistive technology', async ({ ed, page }) => {
   await ed.open();
   await expect(page.getByRole('textbox', { name: 'Text editor content' })).toBeVisible();

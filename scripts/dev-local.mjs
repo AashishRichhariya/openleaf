@@ -11,7 +11,9 @@
 import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
 
-import { DEV_LOCAL, ensureTable, LocalOnlyError, localClient, localSettings, ROOT, sdk } from './local-db.mjs';
+import {
+  DEV_LOCAL, devLocalEnv, ensureTable, LocalOnlyError, localClient, localSettings, ROOT, sdk,
+} from './local-db.mjs';
 
 const CONTAINER = 'openleaf-dev-db';
 const IMAGE = 'amazon/dynamodb-local:3.3.0';
@@ -69,21 +71,7 @@ if (!(await answers())) await startDatabase();
 if (await ensureTable(client, table)) console.log(`dev:local: created the table ${table}`);
 console.log(`dev:local: DynamoDB Local at ${endpoint}, table ${table}`);
 
-const env = {
-  ...process.env,
-  AWS_ENDPOINT_URL_DYNAMODB: endpoint,
-  AWS_ENDPOINT_URL: endpoint,
-  DOCUMENTS_TABLE: table,
-  AWS_REGION: DEV_LOCAL.region,
-  AWS_ACCESS_KEY_ID: 'local',
-  AWS_SECRET_ACCESS_KEY: 'local',
-  AWS_SESSION_TOKEN: '',
-  AWS_PROFILE: '',
-  OTEL_EXPORTER_OTLP_ENDPOINT: '',
-  OTEL_EXPORTER_OTLP_HEADERS: '',
-  NEXT_PUBLIC_UMAMI_WEBSITE_ID: '',
-  NEXT_PUBLIC_UMAMI_SCRIPT_URL: '',
-};
+const env = devLocalEnv(process.env);
 const next = spawn(path.join(ROOT, 'node_modules', '.bin', 'next'), ['dev', ...process.argv.slice(2)], {
   cwd: ROOT,
   env,

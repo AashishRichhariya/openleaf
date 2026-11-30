@@ -1,4 +1,7 @@
-/* The local tools that edit /info: pnpm info:edit and pnpm info:save (scripts/info-content.mjs). */
+/*
+ * The local tools: pnpm info:edit and pnpm info:save (scripts/info-content.mjs), which edit /info, and
+ * the environment pnpm dev:local gives the dev server (scripts/local-db.mjs).
+ */
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -120,4 +123,48 @@ test('tools: info:save refuses a missing draft and writes nothing', async () => 
   expect(save.code).toBe(1);
   expect(save.err).toContain('missing');
   expect(fs.existsSync(out)).toBe(false);
+});
+
+// What a production .env.local could hold, set before dev:local builds next dev's environment
+const PRODUCTION_LIKE = {
+  DOCUMENTS_TABLE: 'documents',
+  AWS_ENDPOINT_URL_DYNAMODB: 'https://dynamodb.ap-south-1.amazonaws.com',
+  AWS_ENDPOINT_URL: 'https://dynamodb.ap-south-1.amazonaws.com',
+  AWS_REGION: 'us-east-1',
+  AWS_ACCESS_KEY_ID: 'AKIAFAKEFAKEFAKEFAKE',
+  AWS_SECRET_ACCESS_KEY: 'fake-secret',
+  AWS_SESSION_TOKEN: 'fake-token',
+  AWS_PROFILE: 'openleaf',
+  OTEL_EXPORTER_OTLP_ENDPOINT: 'https://otlp.example.com',
+  OTEL_EXPORTER_OTLP_HEADERS: 'Authorization=Basic%20ZmFrZTpmYWtl',
+  NEXT_PUBLIC_UMAMI_WEBSITE_ID: 'fake-website',
+  NEXT_PUBLIC_UMAMI_SCRIPT_URL: 'https://umami.example.com/script.js',
+};
+
+test('tools: dev:local gives next dev only local settings, whatever the environment holds', async () => {
+  const result = spawnSync('node', ['--input-type=module', '-e',
+    'import { devLocalEnv } from "./scripts/local-db.mjs";'
+    + 'console.log(JSON.stringify(devLocalEnv(JSON.parse(process.argv[1]))));',
+    JSON.stringify({ ...PRODUCTION_LIKE, KEPT: 'yes' })], { cwd: ENV.appDir, encoding: 'utf8' });
+  expect(result.status, result.stderr).toBe(0);
+  const env = JSON.parse(result.stdout);
+  expect(env).toEqual({
+    KEPT: 'yes',
+    DOCUMENTS_TABLE: 'openleaf-local-dev',
+    AWS_ENDPOINT_URL_DYNAMODB: 'http://127.0.0.1:8000',
+    AWS_ENDPOINT_URL: 'http://127.0.0.1:8000',
+    AWS_REGION: 'ap-south-1',
+    AWS_ACCESS_KEY_ID: 'local',
+    AWS_SECRET_ACCESS_KEY: 'local',
+    AWS_SESSION_TOKEN: '',
+    AWS_PROFILE: '',
+    OTEL_EXPORTER_OTLP_ENDPOINT: '',
+    OTEL_EXPORTER_OTLP_HEADERS: '',
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID: '',
+    NEXT_PUBLIC_UMAMI_SCRIPT_URL: '',
+  });
+  // Every setting the app reads from the environment is pinned (app/, server/ read no others)
+  for (const [name, value] of Object.entries(PRODUCTION_LIKE)) {
+    expect(env[name], name).not.toBe(value);
+  }
 });

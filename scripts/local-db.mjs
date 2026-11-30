@@ -42,6 +42,30 @@ export function settingsFromEnv(env = process.env) {
   });
 }
 
+/**
+ * The environment pnpm dev:local gives next dev: `env` with every setting that could reach a
+ * database, a log backend or analytics replaced by a local or empty value. Next.js never overrides a
+ * variable that is already set, even to '', so .env.local can't change any of them.
+ */
+export function devLocalEnv(env = process.env) {
+  const { endpoint, table, region } = localSettings(DEV_LOCAL);
+  return {
+    ...env,
+    AWS_ENDPOINT_URL_DYNAMODB: endpoint,
+    AWS_ENDPOINT_URL: endpoint,
+    DOCUMENTS_TABLE: table,
+    AWS_REGION: region,
+    AWS_ACCESS_KEY_ID: 'local',
+    AWS_SECRET_ACCESS_KEY: 'local',
+    AWS_SESSION_TOKEN: '',
+    AWS_PROFILE: '',
+    OTEL_EXPORTER_OTLP_ENDPOINT: '',
+    OTEL_EXPORTER_OTLP_HEADERS: '',
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID: '',
+    NEXT_PUBLIC_UMAMI_SCRIPT_URL: '',
+  };
+}
+
 const require = createRequire(path.join(ROOT, 'package.json'));
 
 /** A DynamoDB client for local settings only, with dummy keys: never the ones in the env */
