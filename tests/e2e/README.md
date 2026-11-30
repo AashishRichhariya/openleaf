@@ -72,7 +72,10 @@ Docker results count.
 
 Each area file holds `scenario()`s, which record behavior, and plain `test()`s, which state rules with `expect`.
 The test browser scrolls at once instead of smoothly, as animations are off for screenshots, so captures never catch a
-scroll halfway. Firefox's system font fallback is synchronous, for the same reason.
+scroll halfway. Firefox's system font fallback is synchronous, for the same reason. The navbar logo blinks (an SVG
+`<animate>`, which disabling animations does not stop), so `visual/` serves it without its `<animate>` to every page of
+a screenshot test's browser context, pages the test opens itself included: screenshots always show its first frame.
+The app's own logo still blinks.
 Steps that need platform-specific editing keys use `support/keys.ts` (delete a word, go to the line start...).
 
 A scenario performs a user's steps, then records everything observable: the text, focus, caret, scroll, every element's
