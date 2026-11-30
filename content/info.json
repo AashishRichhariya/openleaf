@@ -1,0 +1,3853 @@
+{
+  "root": {
+    "direction": "ltr",
+    "format": "",
+    "indent": 0,
+    "version": 1,
+    "children": [
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Welcome to openleaf!",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "center",
+        "textStyle": "",
+        "tag": "h1",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "The minimalist web-based editor",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h2",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "openleaf ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "is a minimalist, browser-based rich text editor that lets you ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "start writing instantly",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": " without signup, downloads, or configuration. Just go to any URL and start typing!",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 1
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "How it works",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Visit any link like ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 16,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "openleaf.xyz/anything-you-want",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "rel": "noopener",
+                "target": "_blank",
+                "title": null,
+                "url": "https://www.openleaf.xyz/anything-you-want",
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "link",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 1,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Start typing immediately",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 2,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "The content automatically saves as you type",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 3,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Share the URL with others or return later to continue",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 4,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          }
+        ],
+        "listType": "bullet",
+        "start": 1,
+        "tag": "ul",
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "list",
+        "version": 1
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": null,
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Features",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h2",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "type": "horizontalrule",
+        "version": 1
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Markdown Syntax:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "openleaf",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": " supports markdown shortcuts for quick formatting (type the symbol then press space to activate):",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 1
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "#",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for a large heading",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "##",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for a medium heading",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "###",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for a small heading",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 3,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "-",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for bullet points",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 4,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "1.",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for numbered lists",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 5,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": ">",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for blockquotes",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 6,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "[]",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " or ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "[x]",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for checklist items",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 7,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "[text](url)",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " to create links",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 8,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "`",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " around text  (like ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "`code`",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": ") for inline code formatting",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 9,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "```",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for code blocks",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 10,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "---",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " for a horizontal divider",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 11,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "$",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " around text (like ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "$ equation=inline $",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": ") for inline equations",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 12,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "$$",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " around text (like ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "$$ equation=block $$",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": ") for block equations",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 13,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ul",
+        "type": "list",
+        "version": 1,
+        "listType": "bullet",
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Command Menu",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Press ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 17,
+            "style": "",
+            "detail": 0,
+            "text": "/",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": " to access the command menu with all available formatting options:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Headings (3 levels)",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 1,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Lists (numbered, bulleted, checklist)",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 2,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Tables",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 3,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Quotes",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 4,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Text alignment",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 5,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Code blocks",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 6,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Mathematical expressions",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 7,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 2,
+                "mode": "normal",
+                "style": "",
+                "text": "And more!",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 8,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          }
+        ],
+        "listType": "bullet",
+        "start": 1,
+        "tag": "ul",
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "list",
+        "version": 1
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Tables",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Create tables easily by either:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "/table",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " and select from the menu",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Or type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 17,
+                "style": "",
+                "detail": 0,
+                "text": "/NxM",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": " where N and M are any numbers (like ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 16,
+                "style": "",
+                "detail": 0,
+                "text": "/3x4",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": ", ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 16,
+                "style": "",
+                "detail": 0,
+                "text": "/2x6",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": ", etc.) to instantly create a table with that many rows and columns",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ol",
+        "type": "list",
+        "version": 1,
+        "listType": "number",
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Links",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Create links easily in multiple ways:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Type ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 17,
+                "mode": "normal",
+                "style": "",
+                "text": "[text](url)",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": " using markdown syntax",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 1,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Type any URL, such as ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 16,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "https://openleaf.xyz",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "isUnlinked": false,
+                "rel": null,
+                "target": null,
+                "title": null,
+                "url": "https://openleaf.xyz",
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "autolink",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": " or ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 16,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "www.openleaf.xyz",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "isUnlinked": false,
+                "rel": null,
+                "target": null,
+                "title": null,
+                "url": "https://www.openleaf.xyz",
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "autolink",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": ", to have it automatically detected as a link",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 2,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Select text and paste a URL (Cmd+V or Ctrl+V) to turn the selected text into a link",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 3,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          }
+        ],
+        "listType": "bullet",
+        "start": 1,
+        "tag": "ul",
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "list",
+        "version": 1
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": null,
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Equations",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Create mathematical expressions using ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "mode": "normal",
+                    "format": 0,
+                    "style": "",
+                    "detail": 0,
+                    "text": "LaTeX syntax",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "indent": 0,
+                "format": "",
+                "rel": "noopener",
+                "textStyle": "",
+                "type": "link",
+                "title": null,
+                "version": 1,
+                "url": "https://katex.org/docs/supported.html",
+                "direction": "ltr",
+                "target": "_blank"
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Click or press Enter to select an equation",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Double click or press Enter while in select mode to edit an equation",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 3,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Press Enter or click outside to save the changes",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 4,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ul",
+        "type": "list",
+        "version": 1,
+        "listType": "bullet",
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Checklists",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Keep track of tasks with checkable lists:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Create a minimalist editor",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "checked": true,
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Make it work without signup with a simple url",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "checked": true,
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Add Markdown support",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "checked": true,
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 3,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Add table support",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "checked": true,
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 4,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Open-source it",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "checked": true,
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 5,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Fix bugs",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "checked": false,
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 6,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Add more features!",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "checked": false,
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 7,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ul",
+        "type": "list",
+        "version": 1,
+        "listType": "check",
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": null,
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Philosophy",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h2",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "type": "horizontalrule",
+        "version": 1
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "openleaf",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": " is designed with simplicity in mind:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 1
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "The best tool is the one that gets out of your way. ",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "quote",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "The goal is to provide a writing space that's instantly available when needed, without barriers or complexity. Sometimes all you need is a quick place to jot down thoughts or draft something up.",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Privacy & Security",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "By design, ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "openleaf ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "is open and accessible. This means:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Anyone with the URL can view and edit your content",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Nothing is private by default",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Choose obscure URLs for reduced discoverability",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 3,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Don't store sensitive information",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 4,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "For extra security, clear the editor content after you're done if you don't want others to access it later",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 5,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ul",
+        "type": "list",
+        "version": 1,
+        "listType": "bullet",
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Use Cases",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "Perfect for:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 1
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Quick notes while browsing",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Drafting emails or messages",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Temporary information sharing",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 3,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Collaborative brainstorming",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 4,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Instant document creation",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 5,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ul",
+        "type": "list",
+        "version": 1,
+        "listType": "bullet",
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "Not ideal for:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 1
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Private/confidential information",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "Long-term document storage",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ul",
+        "type": "list",
+        "version": 1,
+        "listType": "bullet",
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": null,
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Project Status",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h2",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "type": "horizontalrule",
+        "version": 1
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "openleaf",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": " is currently in beta with known bugs and limitations. Development continues as time permits, with priority given to critical issues and frequently requested features. Please use the GitHub repository to report any bugs you encounter.",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 1
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Contribute to openleaf",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "This project is open source under the MIT license. Contributions and feedback are welcome on ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "GitHub",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "rel": "noopener",
+            "textStyle": "",
+            "type": "link",
+            "title": null,
+            "version": 1,
+            "url": "https://github.com/AashishRichhariya/openleaf",
+            "direction": "ltr",
+            "target": "_blank"
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "!",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "🐛 Found a bug? ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "mode": "normal",
+                    "format": 0,
+                    "style": "",
+                    "detail": 0,
+                    "text": "Open an issue",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "indent": 0,
+                "format": "",
+                "rel": "noopener",
+                "textStyle": "",
+                "type": "link",
+                "title": null,
+                "version": 1,
+                "url": "https://github.com/AashishRichhariya/openleaf/issues",
+                "direction": "ltr",
+                "target": "_blank"
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 1,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "💡 Have a feature idea? ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "mode": "normal",
+                    "format": 0,
+                    "style": "",
+                    "detail": 0,
+                    "text": "Share it with us",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "indent": 0,
+                "format": "",
+                "rel": "noopener",
+                "textStyle": "",
+                "type": "link",
+                "title": null,
+                "version": 1,
+                "url": " https://github.com/AashishRichhariya/openleaf/issues",
+                "direction": "ltr",
+                "target": "_blank"
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 2,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "💻 Want to contribute code? ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "mode": "normal",
+                    "format": 0,
+                    "style": "",
+                    "detail": 0,
+                    "text": "Check out our guidelines",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "indent": 0,
+                "format": "",
+                "rel": null,
+                "textStyle": "",
+                "type": "link",
+                "title": null,
+                "version": 1,
+                "url": "https://github.com/AashishRichhariya/openleaf/blob/develop/CONTRIBUTING.md",
+                "direction": "ltr",
+                "target": null
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 3,
+            "direction": "ltr"
+          },
+          {
+            "children": [
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "⭐ Enjoying openleaf? Spread the word or star us on ",
+                "type": "text",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "mode": "normal",
+                    "format": 0,
+                    "style": "",
+                    "detail": 0,
+                    "text": "GitHub",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "indent": 0,
+                "format": "",
+                "rel": "noopener",
+                "textStyle": "",
+                "type": "link",
+                "title": null,
+                "version": 1,
+                "url": "https://github.com/AashishRichhariya/openleaf",
+                "direction": "ltr",
+                "target": "_blank"
+              },
+              {
+                "mode": "normal",
+                "format": 0,
+                "style": "",
+                "detail": 0,
+                "text": "!",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "format": "",
+            "textStyle": "",
+            "type": "listitem",
+            "version": 1,
+            "value": 4,
+            "direction": "ltr"
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "start": 1,
+        "textStyle": "",
+        "tag": "ul",
+        "type": "list",
+        "version": 1,
+        "listType": "bullet",
+        "direction": "ltr"
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Technical Details",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 1,
+            "style": "",
+            "detail": 0,
+            "text": "openleaf",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": " is built with:",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 1
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 1,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "Lexical",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "rel": "noopener",
+                "target": "_blank",
+                "title": null,
+                "url": "https://lexical.dev/",
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "link",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": " - Meta's open-sourced text editor framework",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 1,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 1,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "Next.js",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "rel": "noopener",
+                "target": "_blank",
+                "title": null,
+                "url": "https://nextjs.org/",
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "link",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": " - Full stack React framework with TypeScript",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 2,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 1,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "Tailwind CSS",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "rel": "noopener",
+                "target": "_blank",
+                "title": null,
+                "url": "https://tailwindcss.com/",
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "link",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": " - For styling",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 3,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 1,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "DynamoDB",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "rel": "noopener",
+                "target": "_blank",
+                "title": null,
+                "url": "https://aws.amazon.com/dynamodb/",
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "link",
+                "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": " - For storage",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "indent": 0,
+            "value": 4,
+            "direction": "ltr",
+            "format": "",
+            "type": "listitem",
+            "version": 1
+          }
+        ],
+        "listType": "bullet",
+        "start": 1,
+        "tag": "ul",
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "textFormat": 1,
+        "type": "list",
+        "version": 1
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": null,
+        "textFormat": 0
+      },
+      {
+        "children": [
+          {
+            "mode": "normal",
+            "format": 0,
+            "style": "",
+            "detail": 0,
+            "text": "Feature Roadmap",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "tag": "h3",
+        "type": "heading",
+        "version": 1,
+        "direction": "ltr"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Feature",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 1,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Status",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 1,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Enhanced UI",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Developing",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Advanced Formatting Options",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Developing",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Private Notes",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Planned",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Media Support",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Planned",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Encrypted Notes",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Exploring",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Real-time Collaboration",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Exploring",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Document History",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Exploring",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Self-Hosting",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Exploring",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Export Options",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Considering",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "CMS Integration",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Considering",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 16,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "table",
+        "version": 1
+      },
+      {
+        "children": [],
+        "indent": 0,
+        "format": "",
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1,
+        "direction": "ltr",
+        "textFormat": 0
+      },
+      {
+        "children": [],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "textFormat": 0,
+        "textStyle": "",
+        "type": "paragraph",
+        "version": 1
+      }
+    ],
+    "textStyle": "",
+    "type": "root"
+  }
+}

@@ -11,8 +11,11 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:local": "node scripts/dev-local.mjs",
     "build": "next build",
     "start": "next start",
+    "info:edit": "node scripts/info-content.mjs edit",
+    "info:save": "node scripts/info-content.mjs save",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "analyze": "ANALYZE=true next build --webpack",
