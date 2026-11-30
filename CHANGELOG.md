@@ -4,6 +4,33 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+### Added
+
+- The info page (`/info`) is built from the repo (`content/info.json`) as static HTML that holds its whole content, so
+  search engines and AI assistants can read it without running JavaScript. It looks and behaves exactly as before:
+  visitors can type and play in it, nothing is ever sent or saved, and a reload restores it. It is served without a
+  database read. `/Info` and other spellings redirect to `/info`
+- Search basics: a sitemap listing `/info`, `robots.txt` that lets crawlers load the page's files and names the sitemap,
+  an `llms.txt` summary for AI agents, a description and Open Graph tags, a canonical URL and schema.org data on
+  `/info`, and `noindex` on every document, which keeps user documents out of search results
+- `pnpm dev:local` runs the app against a local database in Docker, whatever `.env.local` holds. `pnpm info:edit` and
+  `pnpm info:save` edit the info page in the local editor. They refuse any database but the local one
+- `TRADEMARKS.md` and `THIRD_PARTY_NOTICES.md`
+
+### Changed
+
+- New copy on the info page and in the README: plainer wording, the Markdown shortcuts as a table, a short FAQ, and
+  feature names in the words people search for. The roadmap and the "PRs welcome" badge are gone
+- openleaf is licensed under the GNU AGPL v3 (AGPL-3.0-only). The name "openleaf" and its logo are trademarks
+- Bug reports and ideas are welcome; code from others isn't accepted for now (see `CONTRIBUTING.md`)
+- The two Android icon links pointed to files that don't exist; they now point to the existing icons
+
+### Security
+
+- The API refuses saves to `info`, in any case, before any database call, as for a locked document
+
 ## [0.6.0] - 2026-11-29
 
 ### Added

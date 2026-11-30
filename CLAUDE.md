@@ -12,18 +12,26 @@ Read first: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [tests/e
   playground code. Keep them on upgrades, unless a test proves stock Lexical now does exactly the same.
 - `/api/legacy-save` is temporary; its removal steps are in its `route.ts`. Read-only pages staying editable and silent
   is deliberate.
+- `/info` is built from `content/info.json` as static HTML (`app/info`), never from the database. The API refuses saves
+  to `info` (any case) before any database call, and other spellings redirect to `/info`. Edit it with
+  `pnpm info:edit` / `pnpm info:save` (CONTRIBUTING.md, "Editing the info page").
 
 ## Commands
 
 ```bash
 pnpm install          # dependencies
-pnpm dev              # dev server: only with a local database (see Safety)
+pnpm dev:local        # dev server against DynamoDB Local (starts it in Docker), whatever .env.local holds
+pnpm info:edit        # content/info.json -> local document info-draft (localhost:3000/info-draft)
+pnpm info:save        # info-draft -> content/info.json
 pnpm build            # production build, typecheck included
 pnpm lint
 pnpm test:e2e         # end-to-end tests in Docker, all 3 browsers; Playwright args pass through
 pnpm test:e2e:update --grep "<name>"   # re-record chosen baselines (intended changes only)
 pnpm test:perf        # perf against origin/main, for upgrades and editor-core changes
 ```
+
+Never run `pnpm dev`, `next dev` or `next start` yourself: they load `.env.local`, which may hold the production keys.
+Use `pnpm dev:local`, or the e2e Docker runner.
 
 ## Safety
 
