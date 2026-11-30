@@ -109,8 +109,9 @@ test('app: the logo opens a new document in a new tab', async ({ ed, context, pa
 
 test('app: metadata and icons', async ({ ed, page, request }) => {
   await ed.open();
-  await expect(page.locator('meta[name="description"]'))
-    .toHaveAttribute('content', /minimalist browser-based rich text editor/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'openleaf is a free, '
+    + 'open-source online notepad and rich text editor. Open any URL and write, no account needed: '
+    + 'Markdown, tables, code and LaTeX equations.');
   await expect(page.locator('link[rel="manifest"]'))
     .toHaveAttribute('href', '/favicon/manifest.json');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -123,10 +124,13 @@ test('app: metadata and icons', async ({ ed, page, request }) => {
 
 test('app: robots.txt', async ({ request }) => {
   const body = await (await request.get('/robots.txt')).text();
-  for (const line of ['Allow: /', 'Disallow: /server/', 'Disallow: /_next/', 'Disallow: /_vercel/',
-    'Host: https://openleaf.xyz']) {
-    expect(body).toContain(line);
+  for (const line of ['Allow: /', 'Disallow: /api/', 'Disallow: /_vercel/',
+    'Host: https://www.openleaf.xyz', 'Sitemap: https://www.openleaf.xyz/sitemap.xml']) {
+    expect(body.split('\n')).toContain(line);
   }
+  // Crawlers need /_next/ to draw pages; /server/ was never a URL
+  expect(body).not.toContain('/_next/');
+  expect(body).not.toContain('/server/');
 });
 
 test('app: the editor is labelled for assistive technology', async ({ ed, page }) => {

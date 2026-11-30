@@ -1,6 +1,17 @@
 import content from '@/content/info.json';
 
 import EditorContainer from '../components/editor/EditorContainer';
+import {
+  FEATURES,
+  GITHUB_URL,
+  INFO_TITLE,
+  INFO_URL,
+  LICENSE_URL,
+  REDDIT_URL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from '../utils/site';
 
 import { renderEditorHtml } from './editor-html';
 
@@ -16,18 +27,51 @@ import type { Metadata } from 'next';
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
-  title: 'openleaf | info',
+  title: INFO_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: INFO_URL },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: INFO_TITLE,
+    description: SITE_DESCRIPTION,
+    url: INFO_URL,
+    locale: 'en_US',
+  },
 };
+
+/** What search engines read about openleaf: schema.org's WebApplication */
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  description: SITE_DESCRIPTION,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript and a modern web browser',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  license: LICENSE_URL,
+  featureList: FEATURES,
+  sameAs: [GITHUB_URL, REDDIT_URL],
+};
+
+// Inside a script, "<" could end it early
+const STRUCTURED_DATA_JSON = JSON.stringify(STRUCTURED_DATA).replace(/</g, '\\u003c');
 
 const INFO = content as unknown as SerializedEditorState;
 
 export default function InfoPage() {
   return (
-    <EditorContainer
-      slug="info"
-      initialContent={JSON.stringify(INFO)}
-      isReadOnly
-      staticHtml={renderEditorHtml(INFO)}
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA_JSON }} />
+      <EditorContainer
+        slug="info"
+        initialContent={JSON.stringify(INFO)}
+        isReadOnly
+        staticHtml={renderEditorHtml(INFO)}
+      />
+    </>
   );
 }

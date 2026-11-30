@@ -24,6 +24,8 @@ export async function generateMetadata(
   
   return {
     title: `openleaf | ${slug}`,
+    // Documents belong to whoever writes them: kept out of search results (only /info is listed)
+    robots: { index: false, follow: false },
   };
 }
 
