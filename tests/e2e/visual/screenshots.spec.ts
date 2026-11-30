@@ -98,7 +98,6 @@ for (const [name, [content, open]] of Object.entries(OPENED)) {
 
 const NAV_LINKS: Record<string, string> = {
   info: 'nav a[href="/info"]',
-  reddit: 'nav a[href*="reddit.com"]',
   github: 'nav a[href*="github.com"]',
 };
 

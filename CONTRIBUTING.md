@@ -2,9 +2,8 @@
 
 Thanks for your interest in openleaf.
 
-**Bug reports and ideas are welcome**, as [GitHub issues](https://github.com/AashishRichhariya/openleaf/issues) or on
-[r/openleaf_xyz](https://www.reddit.com/r/openleaf_xyz/). **Code from others isn't accepted for now**: please don't
-open pull requests. The rest of this file is how the maintainer works.
+**Bug reports and ideas are welcome**, as [GitHub issues](https://github.com/AashishRichhariya/openleaf/issues). **Code
+from others isn't accepted for now**: please don't open pull requests. The rest of this file is how the maintainer works.
 
 ## Quick Start
 

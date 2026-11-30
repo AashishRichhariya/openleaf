@@ -1,7 +1,6 @@
 import {
   GITHUB_URL,
   INFO_URL,
-  REDDIT_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
@@ -37,7 +36,6 @@ openleaf is open source under the GNU AGPL v3.
 
 - [About openleaf](${INFO_URL}): how it works and the features
 - [Source code](${GITHUB_URL}): the GitHub repository, with issues for bug reports and feature requests
-- [Community](${REDDIT_URL}): r/openleaf_xyz on Reddit
 `;
 
 export function GET(): Response {

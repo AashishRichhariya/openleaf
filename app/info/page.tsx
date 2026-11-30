@@ -7,7 +7,6 @@ import {
   INFO_TITLE,
   INFO_URL,
   LICENSE_URL,
-  REDDIT_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
@@ -54,7 +53,7 @@ const STRUCTURED_DATA = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   license: LICENSE_URL,
   featureList: FEATURES,
-  sameAs: [GITHUB_URL, REDDIT_URL],
+  sameAs: [GITHUB_URL],
 };
 
 // Inside a script, "<" could end it early

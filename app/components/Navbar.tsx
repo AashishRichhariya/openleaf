@@ -3,7 +3,6 @@ import Link from 'next/link';
 
 import { GitHubIcon } from './icons/social-links/github';
 import { InfoIcon } from './icons/social-links/info';
-import { RedditIcon } from './icons/social-links/reddit';
 import { IconLink } from './ui';
 
 export default function Navbar() {
@@ -29,18 +28,12 @@ export default function Navbar() {
             label="How does it work?"
             tooltip="How does it work?"
           />
-          <IconLink
-            href="https://www.reddit.com/r/openleaf_xyz/"
-            icon={<RedditIcon />}
-            label="Join the community"
-            tooltip="Join the community"
-          />
           {/* The last link, by the right edge: its tooltip lines up with that edge to stay on screen */}
           <IconLink
             href="https://github.com/AashishRichhariya/openleaf"
             icon={<GitHubIcon />}
-            label="Star us on GitHub"
-            tooltip="Star us on GitHub"
+            label="openleaf on GitHub"
+            tooltip="openleaf on GitHub"
             tooltipAlign="end"
           />
         </div>

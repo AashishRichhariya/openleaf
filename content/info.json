@@ -2778,6 +2778,37 @@
             "format": 0,
             "mode": "normal",
             "style": "",
+            "text": ". To report a bug or request a feature, open a ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "GitHub issue",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "link",
+            "version": 1,
+            "rel": "noopener",
+            "target": "_blank",
+            "title": null,
+            "url": "https://github.com/AashishRichhariya/openleaf/issues"
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
             "text": ".",
             "type": "text",
             "version": 1
@@ -2790,100 +2821,6 @@
         "version": 1,
         "textFormat": 1,
         "textStyle": ""
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "detail": 0,
-                "format": 0,
-                "mode": "normal",
-                "style": "",
-                "text": "Report a bug or request a feature: ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "detail": 0,
-                    "format": 0,
-                    "mode": "normal",
-                    "style": "",
-                    "text": "GitHub issues",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "link",
-                "version": 1,
-                "rel": "noopener",
-                "target": "_blank",
-                "title": null,
-                "url": "https://github.com/AashishRichhariya/openleaf/issues"
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "listitem",
-            "version": 1,
-            "value": 1
-          },
-          {
-            "children": [
-              {
-                "detail": 0,
-                "format": 0,
-                "mode": "normal",
-                "style": "",
-                "text": "Discuss openleaf: ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "detail": 0,
-                    "format": 0,
-                    "mode": "normal",
-                    "style": "",
-                    "text": "r/openleaf_xyz",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "link",
-                "version": 1,
-                "rel": "noopener",
-                "target": "_blank",
-                "title": null,
-                "url": "https://www.reddit.com/r/openleaf_xyz/"
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "listitem",
-            "version": 1,
-            "value": 2
-          }
-        ],
-        "direction": "ltr",
-        "format": "",
-        "indent": 0,
-        "type": "list",
-        "version": 1,
-        "listType": "bullet",
-        "start": 1,
-        "tag": "ul"
       },
       {
         "children": [

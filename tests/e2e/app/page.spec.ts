@@ -18,7 +18,7 @@ test('app: navbar links', async ({ ed, page }) => {
   await ed.open();
   const links = await page.locator('nav a').evaluateAll((anchors) =>
     anchors.map((a) => [a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')]));
-  expect(links).toHaveLength(4);
+  expect(links).toHaveLength(3);
   expect(links[0]).toEqual(['/', '_blank', 'noopener noreferrer']);
   for (const [, target, rel] of links) {
     expect(target).toBe('_blank');
@@ -26,21 +26,19 @@ test('app: navbar links', async ({ ed, page }) => {
   }
 });
 
-test('app: navbar links go to the info page, the subreddit and the GitHub repository', async ({ ed, page }) => {
+test('app: navbar links go to the info page and the GitHub repository', async ({ ed, page }) => {
   await ed.open();
   const hrefs = await page.locator('.navbar-links a').evaluateAll((anchors) =>
     anchors.map((a) => a.getAttribute('href')));
   expect(hrefs).toEqual([
     '/info',
-    'https://www.reddit.com/r/openleaf_xyz/',
     'https://github.com/AashishRichhariya/openleaf',
   ]);
 });
 
 const NAV_TOOLTIPS: [string, string][] = [
   ['nav a[href="/info"]', 'How does it work?'],
-  ['nav a[href*="reddit.com"]', 'Join the community'],
-  ['nav a[href*="github.com"]', 'Star us on GitHub'],
+  ['nav a[href*="github.com"]', 'openleaf on GitHub'],
 ];
 
 /** Not getByRole: that skips hidden tooltips, so "hidden" would pass without finding one */
@@ -48,7 +46,7 @@ const tip = (page: Page, text: string) => page.locator('[role="tooltip"]', { has
 
 test('app: navbar links show their tooltip on hover, one at a time', async ({ ed, page }) => {
   await ed.open();
-  await expect(page.locator('[role="tooltip"]')).toHaveCount(3);
+  await expect(page.locator('[role="tooltip"]')).toHaveCount(2);
   for (const [, text] of NAV_TOOLTIPS) await expect(tip(page, text)).toBeHidden();
   for (const [selector, text] of NAV_TOOLTIPS) {
     await page.locator(selector).hover();
@@ -72,8 +70,7 @@ test('app: navbar links show their tooltip on keyboard focus', async ({ ed, page
 // What a screen reader announces: the label, then the tooltip unless it only repeats the label
 const NAV_ANNOUNCED: [string, string, string][] = [
   ['nav a[href="/info"]', 'How does it work?', ''],
-  ['nav a[href*="reddit.com"]', 'Join the community', ''],
-  ['nav a[href*="github.com"]', 'Star us on GitHub', ''],
+  ['nav a[href*="github.com"]', 'openleaf on GitHub', ''],
 ];
 
 test('app: navbar links are labelled, and described by their tooltip', async ({ ed, page }) => {
@@ -96,6 +93,26 @@ for (const width of [320, 390, 1280]) {
       expect(box.x, text).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, text).toBeLessThanOrEqual(width);
     }
+  });
+}
+
+// 9% of the screen's width, from 20px up to 32px: full size from 356px, smaller on narrower screens
+const ICON_SIZES = [[200, 20], [250, 22.5], [320, 28.8], [356, 32], [390, 32], [1280, 32]];
+for (const [width, size] of ICON_SIZES) {
+  test(`app: navbar icons are ${size}px at ${width}px, and stay on the screen`, async ({ ed, page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await ed.open();
+    const icons = page.locator('.navbar-links svg');
+    await expect(icons).toHaveCount(2);
+    const boxes = await icons.evaluateAll((svgs) =>
+      svgs.map((svg) => svg.getBoundingClientRect().toJSON()));
+    for (const box of boxes) {
+      expect(box.width).toBeCloseTo(size, 1);
+      expect(box.height).toBeCloseTo(size, 1);
+      expect(box.right).toBeLessThanOrEqual(width);
+    }
+    const logo = (await page.locator('.navbar-logo img').boundingBox())!;
+    expect(logo.x + logo.width).toBeLessThanOrEqual((await icons.first().boundingBox())!.x);
   });
 }
 

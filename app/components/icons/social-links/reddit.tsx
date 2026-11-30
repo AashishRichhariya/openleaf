@@ -2,6 +2,14 @@ import React from 'react';
 
 import { IconProps } from '@/types';
 
+/*
+ * Unused for now: the Reddit link is hidden. To bring it back, add it to the navbar
+ * (app/components/Navbar.tsx, an IconLink to REDDIT_URL from app/utils/site.ts, "Join the community")
+ * and restore:
+ * - the README, CONTRIBUTING.md and /info text (content/info.json)
+ * - the /llms.txt link (app/llms.txt/route.ts)
+ * - the search-engine sameAs entry (app/info/page.tsx)
+ */
 export const RedditIcon: React.FC<IconProps> = ({ size = 32 }) => {
   return (
     <svg 
