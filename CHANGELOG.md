@@ -4,6 +4,8 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-01
+
 ### Changed
 
 - The navbar shows two links, "How does it work?" and "openleaf on GitHub" (it said "Star us on GitHub"). The
