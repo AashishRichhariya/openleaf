@@ -12,7 +12,6 @@ const DESCRIPTION = 'openleaf is a free, open-source online notepad and rich tex
   + 'write, no account needed: Markdown, tables, code and LaTeX equations.';
 const INFO_TITLE = 'openleaf: free online notepad and rich text editor, no signup';
 const GITHUB = 'https://github.com/AashishRichhariya/openleaf';
-const REDDIT = 'https://www.reddit.com/r/openleaf_xyz/';
 const KEYWORDS = [
   'online notepad', 'online text editor', 'browser notepad', 'no signup notepad', 'markdown editor',
   'rich text editor', 'minimalist editor', 'online scratchpad', 'quick notes', 'temporary notes',
@@ -37,7 +36,7 @@ test('search: llms.txt says what openleaf is, as plain text in the llms.txt form
   expect(body.startsWith(`# openleaf\n\n> ${DESCRIPTION}\n`)).toBe(true);
   expect(body.match(/^## .*/gm)).toEqual(['## How it works', '## Features', '## Links']);
   expect(body).toContain('open source under the GNU AGPL v3');
-  for (const url of [`${SITE}/info`, GITHUB, REDDIT]) expect(body).toContain(`](${url})`);
+  for (const url of [`${SITE}/info`, GITHUB]) expect(body).toContain(`](${url})`);
 });
 
 test('search: the site metadata names openleaf, with Open Graph and Twitter tags', async ({ ed, page }) => {
@@ -97,7 +96,7 @@ test('search: the info page describes openleaf as a WebApplication (schema.org)'
       'Markdown shortcuts', 'Tables', 'Code blocks with syntax highlighting', 'LaTeX equations',
       'Checklists', 'Links',
     ],
-    sameAs: [GITHUB, REDDIT],
+    sameAs: [GITHUB],
   });
 });
 

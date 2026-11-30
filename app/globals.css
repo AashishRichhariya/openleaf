@@ -232,6 +232,9 @@ body {
 /* Adjustments to ensure icons align properly with text */
 .social-link svg {
   @apply shrink-0;
+  /* Full size from 356px wide; narrower screens shrink the icons with the logo, down to 20px */
+  width: clamp(1.25rem, 9vw, 2rem);
+  height: clamp(1.25rem, 9vw, 2rem);
 }
 
 /* Base editor components */
