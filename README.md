@@ -141,6 +141,7 @@ This project is open source under the MIT license. Contributions and feedback ar
 - 🐛 Found a bug? [Open an issue](https://github.com/AashishRichhariya/openleaf/issues)
 - 💡 Have a feature idea? [Share it with us](https://github.com/AashishRichhariya/openleaf/issues)
 - 💻 Want to contribute code? [Check out our guidelines](CONTRIBUTING.md)
+- 💬 Want to chat? Join the community on [Reddit](https://www.reddit.com/r/openleaf_xyz/)
 - ⭐ Enjoying openleaf? Spread the word or star us on [GitHub](https://github.com/AashishRichhariya/openleaf)!
 
 ## Technical Details

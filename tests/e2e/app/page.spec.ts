@@ -26,6 +26,17 @@ test('app: navbar links', async ({ ed, page }) => {
   }
 });
 
+test('app: navbar links go to the info page, the subreddit and the GitHub repository', async ({ ed, page }) => {
+  await ed.open();
+  const hrefs = await page.locator('.navbar-links a').evaluateAll((anchors) =>
+    anchors.map((a) => a.getAttribute('href')));
+  expect(hrefs).toEqual([
+    '/info',
+    'https://www.reddit.com/r/openleaf_xyz/',
+    'https://github.com/AashishRichhariya/openleaf',
+  ]);
+});
+
 const NAV_TOOLTIPS: [string, string][] = [
   ['nav a[href="/info"]', 'How does it work?'],
   ['nav a[href*="reddit.com"]', 'Join the community'],
