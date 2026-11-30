@@ -21,8 +21,8 @@ All notable changes to openleaf will be documented in this file.
 
 ### Changed
 
-- New copy on the info page and in the README: plainer wording, the Markdown shortcuts as a table, a short FAQ, and
-  feature names in the words people search for. The roadmap and the "PRs welcome" badge are gone
+- New copy on the info page and in the README: plainer wording, the Markdown shortcuts as a table, and feature
+  names in the words people search for. The roadmap and the "PRs welcome" badge are gone
 - openleaf is licensed under the GNU AGPL v3 (AGPL-3.0-only). The name "openleaf" and its logo are trademarks
 - Bug reports and ideas are welcome; code from others isn't accepted for now (see `CONTRIBUTING.md`)
 - The two Android icon links pointed to files that don't exist; they now point to the existing icons

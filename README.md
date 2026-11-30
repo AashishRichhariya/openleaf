@@ -35,10 +35,9 @@ Type a shortcut, then press space:
 | `---` | Divider |
 | `[text](url)` | Link |
 | `` `code` `` | Inline code |
+| ` ``` ` | Code block (on the third backtick) |
 | `$x$` | Inline equation |
 | `$$x$$` | Block equation |
-
-A code block (` ``` `) appears on the third backtick.
 
 ### Command Menu
 
@@ -125,17 +124,6 @@ By design, **openleaf** is open and accessible. This means:
 
 - Private/confidential information
 - Long-term document storage
-
-## FAQ
-
-**Is openleaf free?** Yes. It is free and open source (GNU AGPL v3).
-
-**Do I need an account?** No. Open any URL and start writing.
-
-**Who can see my document?** Anyone with its URL can read and edit it. Don't store private information.
-
-**Does it support Markdown, tables and equations?** Yes: Markdown shortcuts, tables up to 1000 cells, code blocks with
-highlighting, and LaTeX equations.
 
 ## Project Status
 

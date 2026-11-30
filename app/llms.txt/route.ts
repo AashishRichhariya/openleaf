@@ -35,7 +35,7 @@ openleaf is open source under the GNU AGPL v3.
 
 ## Links
 
-- [About openleaf](${INFO_URL}): how it works, the features and answers to common questions
+- [About openleaf](${INFO_URL}): how it works and the features
 - [Source code](${GITHUB_URL}): the GitHub repository, with issues for bug reports and feature requests
 - [Community](${REDDIT_URL}): r/openleaf_xyz on Reddit
 `;
