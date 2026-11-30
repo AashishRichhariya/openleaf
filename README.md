@@ -125,20 +125,16 @@ By design, **openleaf** is open and accessible. This means:
 - Private/confidential information
 - Long-term document storage
 
-## Project Status
+## The project
 
 **openleaf** is in beta and released regularly; each release is listed on
-[GitHub Releases](https://github.com/AashishRichhariya/openleaf/releases). Bug reports and feature requests are tracked in
-[GitHub issues](https://github.com/AashishRichhariya/openleaf/issues).
-
-## Contribute to openleaf
-
-**openleaf** is open source under the [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html).
+[GitHub Releases](https://github.com/AashishRichhariya/openleaf/releases).
 
 - Report a bug or request a feature: [GitHub issues](https://github.com/AashishRichhariya/openleaf/issues)
 - Discuss openleaf: [r/openleaf_xyz](https://www.reddit.com/r/openleaf_xyz/)
 
-Bug reports and ideas are welcome. Code from others isn't accepted for now (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+**openleaf** is open source under the [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html). Bug reports and ideas
+are welcome; code from others isn't accepted for now (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Technical Details
 
