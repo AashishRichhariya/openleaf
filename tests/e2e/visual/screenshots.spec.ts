@@ -10,9 +10,10 @@ import { expect, test } from '../support/test';
 import type { Response } from '@playwright/test';
 
 // The navbar logo blinks forever (an SVG <animate>), which Playwright's animations: 'disabled' does
-// not stop. Served without it, the logo shows its first frame in every screenshot.
-test.beforeEach(async ({ page }) => {
-  await page.route('**/logo/animated-logo-minified.svg', async (route) => {
+// not stop. Served without it, the logo shows its first frame in every screenshot. The route is the
+// browser context's, so it covers every page of the test: the fixture's, and any the test opens.
+test.beforeEach(async ({ context }) => {
+  await context.route('**/logo/animated-logo-minified.svg', async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(/<animate\b[^>]*\/>/g, '');
     await route.fulfill({ response, body });
