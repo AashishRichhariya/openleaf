@@ -4,6 +4,13 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The navbar shows two links, "How does it work?" and "openleaf on GitHub" (it said "Star us on GitHub"). The
+  Reddit link is hidden, and the README, CONTRIBUTING.md, `/info`, `llms.txt` and the schema.org data no longer mention
+  Reddit
+- The navbar's icons shrink with the logo on narrow screens: full size (32 px) from 356 px wide, down to 20 px
+
 ## [0.7.0] - 2026-11-30
 
 ### Added

@@ -32,8 +32,8 @@ export default function Navbar() {
           <IconLink
             href="https://github.com/AashishRichhariya/openleaf"
             icon={<GitHubIcon />}
-            label="Star us on GitHub"
-            tooltip="Star us on GitHub"
+            label="openleaf on GitHub"
+            tooltip="openleaf on GitHub"
             tooltipAlign="end"
           />
         </div>

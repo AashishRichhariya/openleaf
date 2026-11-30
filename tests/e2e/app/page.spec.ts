@@ -38,7 +38,7 @@ test('app: navbar links go to the info page and the GitHub repository', async ({
 
 const NAV_TOOLTIPS: [string, string][] = [
   ['nav a[href="/info"]', 'How does it work?'],
-  ['nav a[href*="github.com"]', 'Star us on GitHub'],
+  ['nav a[href*="github.com"]', 'openleaf on GitHub'],
 ];
 
 /** Not getByRole: that skips hidden tooltips, so "hidden" would pass without finding one */
@@ -70,7 +70,7 @@ test('app: navbar links show their tooltip on keyboard focus', async ({ ed, page
 // What a screen reader announces: the label, then the tooltip unless it only repeats the label
 const NAV_ANNOUNCED: [string, string, string][] = [
   ['nav a[href="/info"]', 'How does it work?', ''],
-  ['nav a[href*="github.com"]', 'Star us on GitHub', ''],
+  ['nav a[href*="github.com"]', 'openleaf on GitHub', ''],
 ];
 
 test('app: navbar links are labelled, and described by their tooltip', async ({ ed, page }) => {
