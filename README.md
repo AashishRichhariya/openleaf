@@ -1,44 +1,44 @@
 # openleaf
 
-[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Beta Status](https://img.shields.io/badge/Status-Beta-yellow.svg)](https://github.com/AashishRichhariya/openleaf)
 [![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen.svg)](https://openleaf.xyz/info)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/AashishRichhariya/openleaf/pulls)
 
-## The minimalist web-based editor
+## A minimalist online editor
 
-**openleaf** is a minimalist, browser-based rich text editor that lets you start writing instantly without signup, downloads, or configuration. Just go to any URL and start typing!
+**openleaf** is a free, minimalist online notepad and rich text editor. Open any URL and start writing: no account,
+download or setup.
 
 ![image](https://github.com/user-attachments/assets/ed490943-4bbf-4513-8ff3-2a60ec40a143)
 
-Check it out: [openleaf.xyz/info](https://openleaf.xyz/info)
+**Try it out:** [openleaf.xyz](https://openleaf.xyz)
 
 ## How It Works
 
-- Visit any link like `openleaf.xyz/anything-you-want`
-- Start typing immediately
-- The content automatically saves as you type
-- Share the URL with others or return later to continue
+- Open any address, such as `openleaf.xyz/anything-you-want`.
+- Start typing. Your writing saves automatically.
+- Share the URL, or come back to it later.
 
 ## Features
 
-### Markdown Syntax
+### Markdown shortcuts
 
-**openleaf** supports markdown shortcuts for quick formatting (type the symbol then press space to activate):
+Type a shortcut, then press space:
 
-- Type `#` for a large heading
-- Type `##` for a medium heading
-- Type `###` for a small heading
-- Type `-` for bullet points
-- Type `1.` for numbered lists
-- Type `>` for blockquotes
-- Type `[]` or `[x]` for checklist items
-- Type `[text](url)` to create links
-- Type `` ` `` around text (like `` `code` ``) for inline code formatting
-- Type ` ``` ` for a code block
-- Type `---` for a horizontal divider
-- Type `$` around text (like `$ equation=inline $`) for inline equations
-- Type `$$` around text (like `$$ equation=block $$`) for block equations
+| Shortcut | Result |
+| --- | --- |
+| `#`, `##`, `###` | Large, medium and small headings |
+| `-` | Bulleted list |
+| `1.` | Numbered list |
+| `[]` or `[x]` | Checklist item |
+| `>` | Quote |
+| `---` | Divider |
+| `[text](url)` | Link |
+| `` `code` `` | Inline code |
+| `$x$` | Inline equation |
+| `$$x$$` | Block equation |
+
+A code block (` ``` `) appears on the third backtick.
 
 ### Command Menu
 
@@ -51,7 +51,7 @@ Press `/` to access the command menu with all available formatting options:
 - Text alignment
 - Code blocks
 - Mathematical expressions
-- And more!
+- And more
 
 ### Tables
 
@@ -68,7 +68,7 @@ Create links easily in multiple ways:
 - Type any URL, such as `https://openleaf.xyz` or `www.openleaf.xyz`, to have it automatically detected as a link
 - Select text and paste a URL (Cmd+V or Ctrl+V) to turn the selected text into a link
 
-### Code Blocks
+### Code blocks with syntax highlighting
 
 Format code with syntax highlighting:
 
@@ -76,7 +76,7 @@ Format code with syntax highlighting:
 - Access code blocks via the command menu
 - View line numbers for easier reference
 
-### Equations
+### LaTeX equations
 
 Create mathematical expressions using LaTeX syntax:
 
@@ -89,13 +89,9 @@ Create mathematical expressions using LaTeX syntax:
 
 Keep track of tasks with checkable lists:
 
-- [x] Create a minimalist editor
-- [x] Make it work without signup with a simple url
-- [x] Add Markdown support
-- [x] Add table support
-- [x] Open-source it
-- [ ] Fix bugs
-- [ ] Add more features!
+- [x] Open a URL
+- [x] Write
+- [ ] Share the link
 
 ## Philosophy
 
@@ -117,7 +113,7 @@ By design, **openleaf** is open and accessible. This means:
 
 ## Use Cases
 
-### Perfect for:
+### Good for:
 
 - Quick notes while browsing
 - Drafting emails or messages
@@ -125,48 +121,42 @@ By design, **openleaf** is open and accessible. This means:
 - Collaborative brainstorming
 - Instant document creation
 
-### Not ideal for:
+### Not suited to:
 
 - Private/confidential information
 - Long-term document storage
 
+## FAQ
+
+**Is openleaf free?** Yes. It is free and open source (GNU AGPL v3).
+
+**Do I need an account?** No. Open any URL and start writing.
+
+**Who can see my document?** Anyone with its URL can read and edit it. Don't store private information.
+
+**Does it support Markdown, tables and equations?** Yes: Markdown shortcuts, tables up to 1000 cells, code blocks with
+highlighting, and LaTeX equations.
+
 ## Project Status
 
-**openleaf** is currently in beta with known bugs and limitations. Development continues as time permits, with priority given to critical issues and frequently requested features. Please use the GitHub repository to report any bugs you encounter.
+**openleaf** is in beta and released regularly; each release is listed on
+[GitHub Releases](https://github.com/AashishRichhariya/openleaf/releases). Bug reports and feature requests are tracked in
+[GitHub issues](https://github.com/AashishRichhariya/openleaf/issues).
 
 ## Contribute to openleaf
 
-This project is open source under the MIT license. Contributions and feedback are welcome on [GitHub](https://github.com/AashishRichhariya/openleaf)!
+**openleaf** is open source under the [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html).
 
-- 🐛 Found a bug? [Open an issue](https://github.com/AashishRichhariya/openleaf/issues)
-- 💡 Have a feature idea? [Share it with us](https://github.com/AashishRichhariya/openleaf/issues)
-- 💻 Want to contribute code? [Check out our guidelines](CONTRIBUTING.md)
-- 💬 Want to chat? Join the community on [Reddit](https://www.reddit.com/r/openleaf_xyz/)
-- ⭐ Enjoying openleaf? Spread the word or star us on [GitHub](https://github.com/AashishRichhariya/openleaf)!
+- Report a bug or request a feature: [GitHub issues](https://github.com/AashishRichhariya/openleaf/issues)
+- Discuss openleaf: [r/openleaf_xyz](https://www.reddit.com/r/openleaf_xyz/)
+
+Bug reports and ideas are welcome. Code from others isn't accepted for now (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Technical Details
 
-**openleaf** is built with:
-
-- [Lexical](https://lexical.dev/) - Meta's open-sourced text editor framework
-- [Next.js](https://nextjs.org/) - Full stack React framework with TypeScript
-- [Tailwind CSS](https://tailwindcss.com/) - For styling
-- [DynamoDB](https://aws.amazon.com/dynamodb/) - For storage
-
-## Feature Roadmap
-
-| Feature                     | Status      |
-| --------------------------- | ----------- |
-| Enhanced UI                 | Developing  |
-| Advanced Formatting Options | Developing  |
-| Private Notes               | Planned     |
-| Media Support               | Planned     |
-| Encrypted Notes             | Exploring   |
-| Real-time Collaboration     | Exploring   |
-| Document History            | Exploring   |
-| Self-Hosting                | Exploring   |
-| Export Options              | Considering |
-| CMS Integration             | Considering |
+**openleaf** is built with [Lexical](https://lexical.dev/) (editor framework), [Next.js](https://nextjs.org/) and React,
+[KaTeX](https://katex.org/) (equations), [Tailwind CSS](https://tailwindcss.com/) and
+[DynamoDB](https://aws.amazon.com/dynamodb/) (storage).
 
 ## Installation
 
@@ -180,9 +170,12 @@ cd openleaf
 # Install dependencies
 pnpm install
 
-# Run the development server
-pnpm dev
+# Run the development server, against a local database (needs Docker)
+pnpm dev:local
 ```
+
+`pnpm dev:local` starts DynamoDB Local in Docker if it isn't running, and runs the development server against it,
+whatever `.env.local` holds.
 
 ## Logging
 

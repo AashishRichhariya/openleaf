@@ -12,7 +12,7 @@
             "format": 0,
             "style": "",
             "detail": 0,
-            "text": "Welcome to openleaf!",
+            "text": "Welcome to openleaf",
             "type": "text",
             "version": 1
           }
@@ -42,7 +42,7 @@
             "format": 0,
             "style": "",
             "detail": 0,
-            "text": "The minimalist web-based editor",
+            "text": "A minimalist online editor",
             "type": "text",
             "version": 1
           }
@@ -58,49 +58,82 @@
       {
         "children": [
           {
-            "mode": "normal",
+            "detail": 0,
             "format": 1,
+            "mode": "normal",
             "style": "",
-            "detail": 0,
-            "text": "openleaf ",
+            "text": "openleaf",
             "type": "text",
             "version": 1
           },
           {
-            "mode": "normal",
+            "detail": 0,
             "format": 0,
-            "style": "",
-            "detail": 0,
-            "text": "is a minimalist, browser-based rich text editor that lets you ",
-            "type": "text",
-            "version": 1
-          },
-          {
             "mode": "normal",
-            "format": 1,
             "style": "",
-            "detail": 0,
-            "text": "start writing instantly",
-            "type": "text",
-            "version": 1
-          },
-          {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
-            "detail": 0,
-            "text": " without signup, downloads, or configuration. Just go to any URL and start typing!",
+            "text": " is a free, minimalist online notepad and rich text editor. Open any URL and start writing: no account, download or setup.",
             "type": "text",
             "version": 1
           }
         ],
-        "indent": 0,
+        "direction": "ltr",
         "format": "",
-        "textStyle": "",
+        "indent": 0,
         "type": "paragraph",
         "version": 1,
+        "textFormat": 1,
+        "textStyle": ""
+      },
+      {
+        "children": [
+          {
+            "detail": 0,
+            "format": 1,
+            "mode": "normal",
+            "style": "",
+            "text": "Try it out:",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": " ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "openleaf.xyz",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "link",
+            "version": 1,
+            "rel": "noopener",
+            "target": "_blank",
+            "title": null,
+            "url": "https://openleaf.xyz"
+          }
+        ],
         "direction": "ltr",
-        "textFormat": 1
+        "format": "",
+        "indent": 0,
+        "type": "paragraph",
+        "version": 1,
+        "textFormat": 1,
+        "textStyle": ""
       },
       {
         "children": [],
@@ -141,7 +174,7 @@
                 "format": 0,
                 "mode": "normal",
                 "style": "",
-                "text": "Visit any link like ",
+                "text": "Open any address, such as ",
                 "type": "text",
                 "version": 1
               },
@@ -166,14 +199,23 @@
                 "indent": 0,
                 "type": "link",
                 "version": 1
+              },
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": ".",
+                "type": "text",
+                "version": 1
               }
             ],
-            "indent": 0,
-            "value": 1,
             "direction": "ltr",
             "format": "",
+            "indent": 0,
             "type": "listitem",
-            "version": 1
+            "version": 1,
+            "value": 1
           },
           {
             "children": [
@@ -182,17 +224,17 @@
                 "format": 0,
                 "mode": "normal",
                 "style": "",
-                "text": "Start typing immediately",
+                "text": "Start typing. Your writing saves automatically.",
                 "type": "text",
                 "version": 1
               }
             ],
-            "indent": 0,
-            "value": 2,
             "direction": "ltr",
             "format": "",
+            "indent": 0,
             "type": "listitem",
-            "version": 1
+            "version": 1,
+            "value": 2
           },
           {
             "children": [
@@ -201,46 +243,27 @@
                 "format": 0,
                 "mode": "normal",
                 "style": "",
-                "text": "The content automatically saves as you type",
+                "text": "Share the URL, or come back to it later.",
                 "type": "text",
                 "version": 1
               }
             ],
-            "indent": 0,
-            "value": 3,
             "direction": "ltr",
             "format": "",
-            "type": "listitem",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "detail": 0,
-                "format": 0,
-                "mode": "normal",
-                "style": "",
-                "text": "Share the URL with others or return later to continue",
-                "type": "text",
-                "version": 1
-              }
-            ],
             "indent": 0,
-            "value": 4,
-            "direction": "ltr",
-            "format": "",
             "type": "listitem",
-            "version": 1
+            "version": 1,
+            "value": 3
           }
         ],
-        "listType": "bullet",
-        "start": 1,
-        "tag": "ul",
         "direction": "ltr",
         "format": "",
         "indent": 0,
         "type": "list",
-        "version": 1
+        "version": 1,
+        "listType": "bullet",
+        "start": 1,
+        "tag": "ul"
       },
       {
         "children": [],
@@ -283,7 +306,7 @@
             "format": 0,
             "style": "",
             "detail": 0,
-            "text": "Markdown Syntax:",
+            "text": "Markdown shortcuts",
             "type": "text",
             "version": 1
           }
@@ -299,610 +322,948 @@
       {
         "children": [
           {
-            "mode": "normal",
-            "format": 1,
-            "style": "",
             "detail": 0,
-            "text": "openleaf",
-            "type": "text",
-            "version": 1
-          },
-          {
-            "mode": "normal",
             "format": 0,
+            "mode": "normal",
             "style": "",
-            "detail": 0,
-            "text": " supports markdown shortcuts for quick formatting (type the symbol then press space to activate):",
+            "text": "Type a shortcut, then press space:",
             "type": "text",
             "version": 1
           }
         ],
-        "indent": 0,
+        "direction": "ltr",
         "format": "",
-        "textStyle": "",
+        "indent": 0,
         "type": "paragraph",
         "version": 1,
-        "direction": "ltr",
-        "textFormat": 1
+        "textFormat": 0,
+        "textStyle": ""
       },
       {
         "children": [
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Shortcut",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 1,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "#",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for a large heading",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Result",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 1,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 1,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "#",
+                        "type": "text",
+                        "version": 1
+                      },
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": ", ",
+                        "type": "text",
+                        "version": 1
+                      },
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "##",
+                        "type": "text",
+                        "version": 1
+                      },
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": ", ",
+                        "type": "text",
+                        "version": 1
+                      },
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "###",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "##",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for a medium heading",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Large, medium and small headings",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 2,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "-",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "###",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for a small heading",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Bulleted list",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 3,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "1.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "-",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for bullet points",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Numbered list",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 4,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "[]",
+                        "type": "text",
+                        "version": 1
+                      },
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": " or ",
+                        "type": "text",
+                        "version": 1
+                      },
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "[x]",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "1.",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for numbered lists",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Checklist item",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 5,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": ">",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": ">",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for blockquotes",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Quote",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 6,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "---",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "[]",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " or ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "[x]",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for checklist items",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Divider",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 7,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "[text](url)",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "[text](url)",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " to create links",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Link",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 8,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "`code`",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "`",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " around text  (like ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "`code`",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": ") for inline code formatting",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Inline code",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 9,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "$x$",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "```",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for code blocks",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Inline equation",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 10,
-            "direction": "ltr"
+            "indent": 0,
+            "type": "tablerow",
+            "version": 1
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 16,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "$$x$$",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 16,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               },
               {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "---",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " for a horizontal divider",
-                "type": "text",
-                "version": 1
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Block equation",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "paragraph",
+                    "version": 1,
+                    "textFormat": 0,
+                    "textStyle": ""
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "tablecell",
+                "version": 1,
+                "backgroundColor": null,
+                "colSpan": 1,
+                "headerState": 0,
+                "rowSpan": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 11,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "$",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " around text (like ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "$ equation=inline $",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": ") for inline equations",
-                "type": "text",
-                "version": 1
-              }
-            ],
             "indent": 0,
-            "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 12,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Type ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "$$",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": " around text (like ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 17,
-                "style": "",
-                "detail": 0,
-                "text": "$$ equation=block $$",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": ") for block equations",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 13,
-            "direction": "ltr"
+            "type": "tablerow",
+            "version": 1
           }
         ],
-        "indent": 0,
+        "direction": "ltr",
         "format": "",
-        "start": 1,
-        "textStyle": "",
-        "tag": "ul",
-        "type": "list",
+        "indent": 0,
+        "type": "table",
+        "version": 1
+      },
+      {
+        "children": [
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": "A code block (",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "detail": 0,
+            "format": 16,
+            "mode": "normal",
+            "style": "",
+            "text": "```",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": ") appears on the third backtick.",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "paragraph",
         "version": 1,
-        "listType": "bullet",
-        "direction": "ltr"
+        "textFormat": 0,
+        "textStyle": ""
       },
       {
         "children": [],
@@ -1114,7 +1475,7 @@
                 "format": 2,
                 "mode": "normal",
                 "style": "",
-                "text": "And more!",
+                "text": "And more",
                 "type": "text",
                 "version": 1
               }
@@ -1529,7 +1890,7 @@
             "format": 0,
             "style": "",
             "detail": 0,
-            "text": "Equations",
+            "text": "LaTeX equations",
             "type": "text",
             "version": 1
           }
@@ -1713,160 +2074,72 @@
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
                 "detail": 0,
-                "text": "Create a minimalist editor",
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Open a URL",
                 "type": "text",
                 "version": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "checked": true,
-            "textStyle": "",
+            "indent": 0,
             "type": "listitem",
             "version": 1,
             "value": 1,
-            "direction": "ltr"
+            "checked": true
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
                 "detail": 0,
-                "text": "Make it work without signup with a simple url",
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Write",
                 "type": "text",
                 "version": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "checked": true,
-            "textStyle": "",
+            "indent": 0,
             "type": "listitem",
             "version": 1,
             "value": 2,
-            "direction": "ltr"
+            "checked": true
           },
           {
             "children": [
               {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
                 "detail": 0,
-                "text": "Add Markdown support",
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "Share the link",
                 "type": "text",
                 "version": 1
               }
             ],
-            "indent": 0,
+            "direction": "ltr",
             "format": "",
-            "checked": true,
-            "textStyle": "",
+            "indent": 0,
             "type": "listitem",
             "version": 1,
             "value": 3,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Add table support",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "checked": true,
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 4,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Open-source it",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "checked": true,
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 5,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Fix bugs",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "checked": false,
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 6,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "Add more features!",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "checked": false,
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 7,
-            "direction": "ltr"
+            "checked": false
           }
         ],
-        "indent": 0,
+        "direction": "ltr",
         "format": "",
-        "start": 1,
-        "textStyle": "",
-        "tag": "ul",
+        "indent": 0,
         "type": "list",
         "version": 1,
         "listType": "check",
-        "direction": "ltr"
+        "start": 1,
+        "tag": "ul"
       },
       {
         "children": [],
@@ -2188,7 +2461,7 @@
             "format": 1,
             "style": "",
             "detail": 0,
-            "text": "Perfect for:",
+            "text": "Good for:",
             "type": "text",
             "version": 1
           }
@@ -2321,7 +2594,7 @@
             "format": 1,
             "style": "",
             "detail": 0,
-            "text": "Not ideal for:",
+            "text": "Not suited to:",
             "type": "text",
             "version": 1
           }
@@ -2400,6 +2673,155 @@
       {
         "children": [
           {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": "FAQ",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "heading",
+        "version": 1,
+        "tag": "h2"
+      },
+      {
+        "type": "horizontalrule",
+        "version": 1
+      },
+      {
+        "children": [
+          {
+            "detail": 0,
+            "format": 1,
+            "mode": "normal",
+            "style": "",
+            "text": "Is openleaf free?",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": " Yes. It is free and open source (GNU AGPL v3).",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "paragraph",
+        "version": 1,
+        "textFormat": 1,
+        "textStyle": ""
+      },
+      {
+        "children": [
+          {
+            "detail": 0,
+            "format": 1,
+            "mode": "normal",
+            "style": "",
+            "text": "Do I need an account?",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": " No. Open any URL and start writing.",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "paragraph",
+        "version": 1,
+        "textFormat": 1,
+        "textStyle": ""
+      },
+      {
+        "children": [
+          {
+            "detail": 0,
+            "format": 1,
+            "mode": "normal",
+            "style": "",
+            "text": "Who can see my document?",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": " Anyone with its URL can read and edit it. Don't store private information.",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "paragraph",
+        "version": 1,
+        "textFormat": 1,
+        "textStyle": ""
+      },
+      {
+        "children": [
+          {
+            "detail": 0,
+            "format": 1,
+            "mode": "normal",
+            "style": "",
+            "text": "Does it support Markdown, tables and equations?",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": " Yes: Markdown shortcuts, tables up to 1000 cells, code blocks with highlighting, and LaTeX equations.",
+            "type": "text",
+            "version": 1
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "paragraph",
+        "version": 1,
+        "textFormat": 1,
+        "textStyle": ""
+      },
+      {
+        "children": [],
+        "direction": null,
+        "format": "",
+        "indent": 0,
+        "type": "paragraph",
+        "version": 1,
+        "textFormat": 0,
+        "textStyle": ""
+      },
+      {
+        "children": [
+          {
             "mode": "normal",
             "format": 0,
             "style": "",
@@ -2424,31 +2846,93 @@
       {
         "children": [
           {
-            "mode": "normal",
-            "format": 1,
-            "style": "",
             "detail": 0,
+            "format": 1,
+            "mode": "normal",
+            "style": "",
             "text": "openleaf",
             "type": "text",
             "version": 1
           },
           {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
             "detail": 0,
-            "text": " is currently in beta with known bugs and limitations. Development continues as time permits, with priority given to critical issues and frequently requested features. Please use the GitHub repository to report any bugs you encounter.",
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": " is in beta and released regularly; each release is listed on ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "GitHub Releases",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "link",
+            "version": 1,
+            "rel": "noopener",
+            "target": "_blank",
+            "title": null,
+            "url": "https://github.com/AashishRichhariya/openleaf/releases"
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": ". Bug reports and feature requests are tracked in ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "GitHub issues",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "link",
+            "version": 1,
+            "rel": "noopener",
+            "target": "_blank",
+            "title": null,
+            "url": "https://github.com/AashishRichhariya/openleaf/issues"
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": ".",
             "type": "text",
             "version": 1
           }
         ],
-        "indent": 0,
+        "direction": "ltr",
         "format": "",
-        "textStyle": "",
+        "indent": 0,
         "type": "paragraph",
         "version": 1,
-        "direction": "ltr",
-        "textFormat": 1
+        "textFormat": 1,
+        "textStyle": ""
       },
       {
         "children": [],
@@ -2483,1358 +2967,156 @@
       {
         "children": [
           {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
             "detail": 0,
-            "text": "This project is open source under the MIT license. Contributions and feedback are welcome on ",
-            "type": "text",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "GitHub",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "rel": "noopener",
-            "textStyle": "",
-            "type": "link",
-            "title": null,
-            "version": 1,
-            "url": "https://github.com/AashishRichhariya/openleaf",
-            "direction": "ltr",
-            "target": "_blank"
-          },
-          {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
-            "detail": 0,
-            "text": "!",
-            "type": "text",
-            "version": 1
-          }
-        ],
-        "indent": 0,
-        "format": "",
-        "textStyle": "",
-        "type": "paragraph",
-        "version": 1,
-        "direction": "ltr",
-        "textFormat": 0
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "🐛 Found a bug? ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "mode": "normal",
-                    "format": 0,
-                    "style": "",
-                    "detail": 0,
-                    "text": "Open an issue",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "indent": 0,
-                "format": "",
-                "rel": "noopener",
-                "textStyle": "",
-                "type": "link",
-                "title": null,
-                "version": 1,
-                "url": "https://github.com/AashishRichhariya/openleaf/issues",
-                "direction": "ltr",
-                "target": "_blank"
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 1,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "💡 Have a feature idea? ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "mode": "normal",
-                    "format": 0,
-                    "style": "",
-                    "detail": 0,
-                    "text": "Share it with us",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "indent": 0,
-                "format": "",
-                "rel": "noopener",
-                "textStyle": "",
-                "type": "link",
-                "title": null,
-                "version": 1,
-                "url": " https://github.com/AashishRichhariya/openleaf/issues",
-                "direction": "ltr",
-                "target": "_blank"
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 2,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "💻 Want to contribute code? ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "mode": "normal",
-                    "format": 0,
-                    "style": "",
-                    "detail": 0,
-                    "text": "Check out our guidelines",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "indent": 0,
-                "format": "",
-                "rel": null,
-                "textStyle": "",
-                "type": "link",
-                "title": null,
-                "version": 1,
-                "url": "https://github.com/AashishRichhariya/openleaf/blob/develop/CONTRIBUTING.md",
-                "direction": "ltr",
-                "target": null
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 3,
-            "direction": "ltr"
-          },
-          {
-            "children": [
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "⭐ Enjoying openleaf? Spread the word or star us on ",
-                "type": "text",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "mode": "normal",
-                    "format": 0,
-                    "style": "",
-                    "detail": 0,
-                    "text": "GitHub",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "indent": 0,
-                "format": "",
-                "rel": "noopener",
-                "textStyle": "",
-                "type": "link",
-                "title": null,
-                "version": 1,
-                "url": "https://github.com/AashishRichhariya/openleaf",
-                "direction": "ltr",
-                "target": "_blank"
-              },
-              {
-                "mode": "normal",
-                "format": 0,
-                "style": "",
-                "detail": 0,
-                "text": "!",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "format": "",
-            "textStyle": "",
-            "type": "listitem",
-            "version": 1,
-            "value": 4,
-            "direction": "ltr"
-          }
-        ],
-        "indent": 0,
-        "format": "",
-        "start": 1,
-        "textStyle": "",
-        "tag": "ul",
-        "type": "list",
-        "version": 1,
-        "listType": "bullet",
-        "direction": "ltr"
-      },
-      {
-        "children": [],
-        "indent": 0,
-        "format": "",
-        "textStyle": "",
-        "type": "paragraph",
-        "version": 1,
-        "direction": "ltr",
-        "textFormat": 0
-      },
-      {
-        "children": [
-          {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
-            "detail": 0,
-            "text": "Technical Details",
-            "type": "text",
-            "version": 1
-          }
-        ],
-        "indent": 0,
-        "format": "",
-        "textStyle": "",
-        "tag": "h3",
-        "type": "heading",
-        "version": 1,
-        "direction": "ltr"
-      },
-      {
-        "children": [
-          {
-            "mode": "normal",
             "format": 1,
+            "mode": "normal",
             "style": "",
-            "detail": 0,
             "text": "openleaf",
             "type": "text",
             "version": 1
           },
           {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
             "detail": 0,
-            "text": " is built with:",
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": " is open source under the ",
+            "type": "text",
+            "version": 1
+          },
+          {
+            "children": [
+              {
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": "",
+                "text": "GNU AGPL v3",
+                "type": "text",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "type": "link",
+            "version": 1,
+            "rel": "noopener",
+            "target": "_blank",
+            "title": null,
+            "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+          },
+          {
+            "detail": 0,
+            "format": 0,
+            "mode": "normal",
+            "style": "",
+            "text": ".",
             "type": "text",
             "version": 1
           }
         ],
-        "indent": 0,
+        "direction": "ltr",
         "format": "",
-        "textStyle": "",
+        "indent": 0,
         "type": "paragraph",
         "version": 1,
-        "direction": "ltr",
-        "textFormat": 1
+        "textFormat": 1,
+        "textStyle": ""
       },
       {
         "children": [
           {
             "children": [
               {
-                "children": [
-                  {
-                    "detail": 0,
-                    "format": 1,
-                    "mode": "normal",
-                    "style": "",
-                    "text": "Lexical",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "rel": "noopener",
-                "target": "_blank",
-                "title": null,
-                "url": "https://lexical.dev/",
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "link",
-                "version": 1
-              },
-              {
                 "detail": 0,
                 "format": 0,
                 "mode": "normal",
                 "style": "",
-                "text": " - Meta's open-sourced text editor framework",
+                "text": "Report a bug or request a feature: ",
                 "type": "text",
                 "version": 1
+              },
+              {
+                "children": [
+                  {
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "text": "GitHub issues",
+                    "type": "text",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "link",
+                "version": 1,
+                "rel": "noopener",
+                "target": "_blank",
+                "title": null,
+                "url": "https://github.com/AashishRichhariya/openleaf/issues"
               }
             ],
-            "indent": 0,
-            "value": 1,
             "direction": "ltr",
             "format": "",
+            "indent": 0,
             "type": "listitem",
-            "version": 1
+            "version": 1,
+            "value": 1
           },
           {
             "children": [
               {
-                "children": [
-                  {
-                    "detail": 0,
-                    "format": 1,
-                    "mode": "normal",
-                    "style": "",
-                    "text": "Next.js",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
-                "rel": "noopener",
-                "target": "_blank",
-                "title": null,
-                "url": "https://nextjs.org/",
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "link",
-                "version": 1
-              },
-              {
                 "detail": 0,
                 "format": 0,
                 "mode": "normal",
                 "style": "",
-                "text": " - Full stack React framework with TypeScript",
+                "text": "Discuss openleaf: ",
                 "type": "text",
                 "version": 1
-              }
-            ],
-            "indent": 0,
-            "value": 2,
-            "direction": "ltr",
-            "format": "",
-            "type": "listitem",
-            "version": 1
-          },
-          {
-            "children": [
+              },
               {
                 "children": [
                   {
                     "detail": 0,
-                    "format": 1,
+                    "format": 0,
                     "mode": "normal",
                     "style": "",
-                    "text": "Tailwind CSS",
+                    "text": "r/openleaf_xyz",
                     "type": "text",
                     "version": 1
                   }
                 ],
-                "rel": "noopener",
-                "target": "_blank",
-                "title": null,
-                "url": "https://tailwindcss.com/",
                 "direction": "ltr",
                 "format": "",
                 "indent": 0,
                 "type": "link",
-                "version": 1
-              },
-              {
-                "detail": 0,
-                "format": 0,
-                "mode": "normal",
-                "style": "",
-                "text": " - For styling",
-                "type": "text",
-                "version": 1
-              }
-            ],
-            "indent": 0,
-            "value": 3,
-            "direction": "ltr",
-            "format": "",
-            "type": "listitem",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "detail": 0,
-                    "format": 1,
-                    "mode": "normal",
-                    "style": "",
-                    "text": "DynamoDB",
-                    "type": "text",
-                    "version": 1
-                  }
-                ],
+                "version": 1,
                 "rel": "noopener",
                 "target": "_blank",
                 "title": null,
-                "url": "https://aws.amazon.com/dynamodb/",
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "link",
-                "version": 1
-              },
-              {
-                "detail": 0,
-                "format": 0,
-                "mode": "normal",
-                "style": "",
-                "text": " - For storage",
-                "type": "text",
-                "version": 1
+                "url": "https://www.reddit.com/r/openleaf_xyz/"
               }
             ],
-            "indent": 0,
-            "value": 4,
             "direction": "ltr",
             "format": "",
+            "indent": 0,
             "type": "listitem",
-            "version": 1
+            "version": 1,
+            "value": 2
           }
         ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "type": "list",
+        "version": 1,
         "listType": "bullet",
         "start": 1,
-        "tag": "ul",
-        "direction": "ltr",
-        "format": "",
-        "indent": 0,
-        "textFormat": 1,
-        "type": "list",
-        "version": 1
-      },
-      {
-        "children": [],
-        "indent": 0,
-        "format": "",
-        "textStyle": "",
-        "type": "paragraph",
-        "version": 1,
-        "direction": null,
-        "textFormat": 0
-      },
-      {
-        "children": [
-          {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
-            "detail": 0,
-            "text": "Feature Roadmap",
-            "type": "text",
-            "version": 1
-          }
-        ],
-        "indent": 0,
-        "format": "",
-        "textStyle": "",
-        "tag": "h3",
-        "type": "heading",
-        "version": 1,
-        "direction": "ltr"
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Feature",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 1,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Status",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 1,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Enhanced UI",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Developing",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Advanced Formatting Options",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Developing",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Private Notes",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Planned",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Media Support",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Planned",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Encrypted Notes",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Exploring",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Real-time Collaboration",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Exploring",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Document History",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Exploring",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Self-Hosting",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Exploring",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Export Options",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Considering",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 0,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "CMS Integration",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 0,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "detail": 0,
-                        "format": 16,
-                        "mode": "normal",
-                        "style": "",
-                        "text": "Considering",
-                        "type": "text",
-                        "version": 1
-                      }
-                    ],
-                    "direction": "ltr",
-                    "format": "",
-                    "indent": 0,
-                    "textFormat": 16,
-                    "textStyle": "",
-                    "type": "paragraph",
-                    "version": 1
-                  }
-                ],
-                "backgroundColor": null,
-                "colSpan": 1,
-                "headerState": 0,
-                "rowSpan": 1,
-                "direction": "ltr",
-                "format": "",
-                "indent": 0,
-                "type": "tablecell",
-                "version": 1
-              }
-            ],
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "type": "tablerow",
-            "version": 1
-          }
-        ],
-        "direction": "ltr",
-        "format": "",
-        "indent": 0,
-        "type": "table",
-        "version": 1
-      },
-      {
-        "children": [],
-        "indent": 0,
-        "format": "",
-        "textStyle": "",
-        "type": "paragraph",
-        "version": 1,
-        "direction": "ltr",
-        "textFormat": 0
+        "tag": "ul"
       },
       {
         "children": [],
