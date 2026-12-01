@@ -1,7 +1,8 @@
 /*
  * The 404 page (app/not-found): names that are never documents (reserved, too long) and paths no
  * route serves. It says the page isn't available, offers another address (openleaf.xyz/[name] →,
- * with a random suggestion as the placeholder), a blank page and the info page.
+ * with a random suggestion as the placeholder), a blank page and the info page. Pages open
+ * /humans.txt, not /favicon.ico: browsers abort their own requests for /favicon.ico.
  */
 
 import { newSlug } from '../support/db';
@@ -14,7 +15,7 @@ const TOO_LONG = 'a'.repeat(2049);
 
 /** One URL of each kind that answers 404 */
 const NOT_FOUND = {
-  reserved: '/favicon.ico',
+  reserved: '/humans.txt',
   'reserved, uppercase': '/ADS.TXT',
   'too long': `/${TOO_LONG}`,
   'no route': '/a/b',
@@ -24,7 +25,7 @@ const input = (page: Page) => page.locator('.not-found-input');
 const go = (page: Page) => page.getByRole('button', { name: 'Open' });
 const hint = (page: Page) => page.locator('.not-found-hint');
 
-async function openNotFound(page: Page, path = '/favicon.ico'): Promise<void> {
+async function openNotFound(page: Page, path = '/humans.txt'): Promise<void> {
   await page.goto(path);
   await expect(input(page)).toBeVisible();
 }
@@ -59,7 +60,7 @@ for (const [kind, path] of Object.entries(NOT_FOUND)) {
 }
 
 test('not found: the suggestion is a random name, new on every load', async ({ page }) => {
-  for (const path of ['/a/b', '/favicon.ico']) {
+  for (const path of ['/a/b', '/humans.txt']) {
     const seen = new Set<string>();
     for (let i = 0; i < 4; i += 1) {
       await openNotFound(page, path);
@@ -117,8 +118,8 @@ test('not found: Tab with a name typed, and Shift+Tab, move focus as usual', asy
 });
 
 const REFUSED: [string, string][] = [
-  ['ads.txt', 'That name is reserved. Try another one.'],
-  ['INFO', 'That name is reserved. Try another one.'],
+  ['ads.txt', 'This name is not available. Try another one.'],
+  ['INFO', 'This name is not available. Try another one.'],
   ['notes/today', 'A name can\'t contain "/".'],
   ['..', 'Pick a name with letters or numbers.'],
   [TOO_LONG, 'That name is too long.'],
@@ -133,7 +134,7 @@ for (const [name, says] of REFUSED) {
     await expect(go(page)).toBeDisabled();
     await input(page).press('Enter');
     await page.waitForTimeout(300);
-    expect(new URL(page.url()).pathname).toBe('/favicon.ico');
+    expect(new URL(page.url()).pathname).toBe('/humans.txt');
   });
 }
 

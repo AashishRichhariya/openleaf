@@ -285,30 +285,36 @@ body {
 }
 
 .not-found-form {
-  /* About as wide as the heading and the links */
-  @apply w-full max-w-88 mt-10;
+  /* A little wider than the heading, so that most suggestions show whole */
+  @apply w-full max-w-100 mt-10;
 }
 
 .not-found-label {
   @apply block mb-3 text-text-secondary;
 }
 
+/* One field, like a browser's address bar: the fixed openleaf.xyz/ segment, then the name */
 .not-found-row {
-  @apply flex items-center gap-2 w-full;
-}
-
-.not-found-prefix {
-  @apply shrink-0 text-text select-none;
-}
-
-.not-found-field {
-  @apply flex items-center min-w-0 flex-1 bg-input-bg border border-input-border rounded-squircle-sm
+  @apply flex items-stretch w-full overflow-hidden bg-input-bg border border-input-border rounded-squircle-sm
          transition-[border-color,box-shadow] duration-150;
 }
 
-.not-found-field:focus-within {
+.not-found-row:focus-within {
   @apply border-input-focus-border;
   box-shadow: 0 0 0 3px var(--input-focus-shadow);
+}
+
+.not-found-prefix {
+  @apply shrink-0 flex items-center px-2.5 font-mono text-[0.9375rem] text-text-secondary
+         bg-surface-medium-darker border-r border-input-border select-none;
+}
+
+.not-found-site {
+  @apply font-semibold text-primary;
+}
+
+.not-found-field {
+  @apply flex items-center min-w-0 flex-1;
 }
 
 .not-found-input {

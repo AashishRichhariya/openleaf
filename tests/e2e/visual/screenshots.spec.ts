@@ -66,7 +66,7 @@ for (const [state, steps] of Object.entries(NOT_FOUND_STATES)) {
   for (const width of [1280, 390]) {
     test(`visual: the 404 page ${state} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 640 });
-      await page.goto('/favicon.ico');
+      await page.goto('/humans.txt');
       const input = page.locator('.not-found-input');
       await input.evaluate((element) => element.setAttribute('placeholder', 'curious-green-otter'));
       await steps(page);

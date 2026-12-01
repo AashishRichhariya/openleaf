@@ -10,7 +10,7 @@ function problemWith(name: string): string | null {
   if (name.includes('/')) return 'A name can\'t contain "/".';
   // The browser would resolve them to another address
   if (/^\.+$/.test(name)) return 'Pick a name with letters or numbers.';
-  if (isReservedSlug(name)) return 'That name is reserved. Try another one.';
+  if (isReservedSlug(name)) return 'This name is not available. Try another one.';
   if (!fitsSlugLimit(name)) return 'That name is too long.';
   return null;
 }
@@ -44,7 +44,7 @@ export default function AddressForm({ suggestion }: { suggestion: string }) {
     <form className="not-found-form" onSubmit={onSubmit}>
       <label htmlFor={id} className="not-found-label">Choose your own address</label>
       <div className="not-found-row">
-        <span className="not-found-prefix">openleaf.xyz/</span>
+        <span className="not-found-prefix"><span className="not-found-site">openleaf</span>.xyz/</span>
         <div className="not-found-field">
           <input
             id={id}
