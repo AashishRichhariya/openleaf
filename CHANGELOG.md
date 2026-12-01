@@ -4,6 +4,13 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-02
+
+### Changed
+
+- The info page's "Try it out: openleaf.xyz" link and the README's Live Demo badge point at `www.openleaf.xyz`, where
+  openleaf is served, so a click no longer goes through the redirect from `openleaf.xyz` first
+
 ## [0.7.4] - 2026-12-01
 
 ### Changed

@@ -75,6 +75,34 @@ test('info: the HTML holds every heading, paragraph, list item and table cell of
   expect(BLOCKS.filter((block) => !text.includes(block))).toEqual([]);
 });
 
+// The site is served from www: a link to openleaf.xyz would go through one more redirect (308) first.
+// A link whose text is an address (the autolink examples) goes where its text says, as the editor makes it.
+test('info: its links to openleaf go straight to www.openleaf.xyz', async ({ ed, page, request }) => {
+  const wrong = (links: { href: string; text: string }[]) => {
+    const ours = links.filter((link) => new URL(link.href, 'https://www.openleaf.xyz').hostname.endsWith('openleaf.xyz'));
+    expect(ours.length).toBeGreaterThanOrEqual(3);
+    return ours.filter(({ href, text }) => {
+      const url = new URL(href, 'https://www.openleaf.xyz');
+      if (/^(https?:\/\/|www\.)/.test(text)) return url.href !== new URL(text.startsWith('www.') ? `https://${text}` : text).href;
+      return url.hostname !== 'www.openleaf.xyz';
+    });
+  };
+  // In the HTML, as crawlers and the first paint have it (the navbar's links included)
+  const html = await (await request.get('/info')).text();
+  const inHtml = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+    .map((match) => ({ href: match[1], text: match[2].replace(/<[^>]+>/g, '') }));
+  expect(wrong(inHtml)).toEqual([]);
+  // Once the editor has taken over
+  await page.goto('/info');
+  await ed.ready();
+  const inEditor = await page.locator('.editor-input a[href]').evaluateAll(
+    (links) => links.map((link) => ({ href: link.getAttribute('href') ?? '', text: link.textContent ?? '' })),
+  );
+  expect(wrong(inEditor)).toEqual([]);
+  // The call to try it out is one of them
+  expect(inEditor).toContainEqual({ href: 'https://www.openleaf.xyz', text: 'openleaf.xyz' });
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
