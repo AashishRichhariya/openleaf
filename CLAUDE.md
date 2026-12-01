@@ -46,7 +46,7 @@ Use `pnpm dev:local`, or the e2e Docker runner.
 
 The e2e suite in `tests/e2e/` is the regression suite: [tests/e2e/README.md](tests/e2e/README.md) says how to run it,
 where each area lives, and how to add tests. It runs in Docker (`pnpm test:e2e`, any Playwright argument passes
-through), and in CI on every PR. Its baselines are what `main` does today.
+through). Its baselines are what `main` does today.
 
 - **Every new feature and every bug fix comes with tests**, as the README describes:
   - **A new feature:** scenarios (`scenario()`) in its area file for what users do, plain `test()`s with explicit
@@ -58,8 +58,9 @@ through), and in CI on every PR. Its baselines are what `main` does today.
   shows. When features or tests change, update `tests/e2e/README.md` too.
 - **Run the related subset while working:** `pnpm test:e2e --grep "<title>"`, a file (`tests/e2e/editor/code.spec.ts`), a
   tag (`--grep "@B8\b"`) or a browser (`--project=chromium`). Run **the full suite locally before opening or updating a
-  PR.** CI must also pass: its checks `lint`, `e2e (chromium)`, `e2e (firefox)` and `e2e (webkit)` are required to
-  merge into `develop` or `main`, and must be green on `develop` before `main` is fast-forwarded.
+  PR**, and `pnpm lint`. **CI is paused for now** (the `CI` workflow is disabled on GitHub, and no check is
+  required): local runs are the only gate. Report their results in the PR, and run the full suite and lint on
+  `develop` before `main` is fast-forwarded. Do not wait for or rely on GitHub checks.
 - **Never skip, delete or weaken a test, add retries or raise a tolerance to get green.** A test for a fixed bug is
   ordinary expected behavior: it is never deleted because "it is fixed".
 - **Baselines** (`tests/e2e/expected/`, `tests/e2e/screenshots/`) are re-recorded only for an intended change, explained

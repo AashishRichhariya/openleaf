@@ -1,6 +1,6 @@
 # Lint and the e2e suite (tests/e2e/README.md) on every pull request and push to develop and main.
-# The four job checks are required by the "required-checks" ruleset. No secrets are used, and the
-# suite runs in Docker against DynamoDB Local only.
+# Paused for now: this workflow is disabled on GitHub and the "required-checks" ruleset is disabled
+# (tests/e2e/README.md, "CI"). No secrets are used, and the suite runs in Docker against DynamoDB Local only.
 name: CI
 
 on:

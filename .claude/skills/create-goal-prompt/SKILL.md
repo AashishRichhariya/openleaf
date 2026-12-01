@@ -56,7 +56,7 @@ The goal runs later, in a fresh chat, without this conversation. So **everything
    - **Measure the block:** `awk '/^```text$/{f=1;next} /^```$/{if(f)exit} f' "<path to goal_prompt.md>" | wc -c`.
      If it's over, shorten wording or move detail into the brief. Never drop a hard rule or a DONE item to make it fit.
 7. **Always include these,** even if the chat did not mention them:
-   - **DONE items:** the tests pass locally and in CI (with new tests for new behavior, per `CLAUDE.md`); a proof video
+   - **DONE items:** the tests pass locally (with new tests for new behavior, per `CLAUDE.md`); a proof video
      made with `/proof-video`; a final report; `STATUS: DONE` in progress.md and the keeper unwatched.
    - **Hard rules:** never production data, previews or analytics; never print or copy env files; never skip, weaken or
      re-record tests to get a pass; nothing in `[META]` committed or depended on; stage files by explicit path; the

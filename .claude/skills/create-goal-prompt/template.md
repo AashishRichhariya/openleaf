@@ -36,7 +36,7 @@ DONE only when ALL are true, with evidence printed in this conversation (command
 1. Preconditions hold (section <n+2>), the keeper is watching this session, and progress.md exists.
 2. Starting point: <the checks that prove the current state before any change, for example the full suite green>.
 <3 to N-4. One checkable line each, in the order of work. Point to the brief section for details ("section 4 holds") instead of restating it.>
-N-3. The full test suite passes locally and in CI, and new behavior has new tests as CLAUDE.md requires.
+N-3. The full test suite and lint pass locally, and new behavior has new tests as CLAUDE.md requires.
 N-2. A proof video made with the /proof-video skill. Print its path and the skill's checks: ffprobe, the transcript match, and a frame-by-narration review.
 N-1. "<[META]/task>/REPORT.md" covers what changed, evidence, known limits, the owner's steps, and commands.
 N. Only after 1 to N-1: progress.md says STATUS: DONE, the keeper no longer watches this session, and keeper status proves it.
