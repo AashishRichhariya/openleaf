@@ -250,6 +250,32 @@ test('slug.create logs how many slugs were tried, and the slug', async ({ page }
   expect(typeof record.attributes.rcu).toBe('number');
 });
 
+test('page.not_found logs a reserved name, lowercase, and why', async ({ request }) => {
+  const filter = { slug: 'humans.txt', event: 'page.not_found' };
+  // Other tests open it too: this one waits for one more record
+  const before = (await records(filter)).length;
+  expect((await request.get('/HUMANS.txt')).status()).toBe(404);
+  const found = await waitForRecords(filter, { count: before + 1 });
+  const record = found[found.length - 1];
+  expect(record.level).toBe('INFO');
+  expect(record.attributes).toMatchObject({ slug: 'humans.txt', reason: 'reserved', bytes: 10 });
+});
+
+test('page.not_found logs the start of a name too long to be a document, and its size', async ({ request }) => {
+  const slug = `${newSlug()}${'a'.repeat(2100)}`;
+  expect((await request.get(`/${slug}`)).status()).toBe(404);
+  const [record] = await waitForRecords({ slug: slug.slice(0, 200), event: 'page.not_found' });
+  expect(record.attributes).toMatchObject({ reason: 'too_long', bytes: slug.length });
+});
+
+test('page.not_found is not logged for a path no route serves, nor for a document', async ({ ed, request }) => {
+  const slug = newSlug();
+  expect((await request.get(`/${slug}/more`)).status()).toBe(404);
+  await ed.open({ slug });
+  await waitForRecords({ slug, event: 'document.load' });
+  expect(await records({ slug, event: 'page.not_found' })).toEqual([]);
+});
+
 test.describe('legacy-save', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/robots.txt');

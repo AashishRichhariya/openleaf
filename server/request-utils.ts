@@ -1,10 +1,10 @@
 import 'server-only';
 
+import { fitsSlugLimit } from '@/app/utils/slugs';
+
 // Enough for the whole of the largest document that can be stored compressed. Vercel accepts
 // 4.5 MB
 export const MAX_BODY_BYTES = 4 * 1024 * 1024;
-// DynamoDB's limit for a partition key
-const MAX_SLUG_BYTES = 2048;
 
 /**
  * The body as text, or null if it is larger than a save can be (or than `limit`). Stops reading
@@ -49,9 +49,5 @@ export function isCrossSite(request: Request): boolean {
  * Whether a value can be used as a document's slug
  */
 export function isValidSlug(value: unknown): value is string {
-  // Documents are stored under the lowercase slug, which can take more bytes
-  return typeof value === 'string'
-    && value.length > 0
-    && Buffer.byteLength(value) <= MAX_SLUG_BYTES
-    && Buffer.byteLength(value.toLowerCase()) <= MAX_SLUG_BYTES;
+  return typeof value === 'string' && value.length > 0 && fitsSlugLimit(value);
 }

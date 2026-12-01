@@ -7,7 +7,7 @@ import {
 import { Editor, notice } from '../support/editor';
 import { expect, test } from '../support/test';
 
-import type { Response } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 
 // The navbar logo blinks forever (an SVG <animate>), which Playwright's animations: 'disabled' does
 // not stop. Served without it, the logo shows its first frame in every screenshot. The route is the
@@ -51,6 +51,28 @@ for (const [name, content] of Object.entries(CONTENT)) {
       await ed.open({ content });
       await page.waitForTimeout(300);
       await expectScreenshot(page, `${name}-${width}.png`);
+    });
+  }
+}
+
+// The 404 page (app/not-found). Its suggestion is random, so screenshots show a fixed one
+const NOT_FOUND_STATES: Record<string, (page: Page) => Promise<void>> = {
+  'empty': async () => {},
+  'focused': async (page) => page.locator('.not-found-input').focus(),
+  'reserved': async (page) => page.locator('.not-found-input').fill('ads.txt'),
+};
+
+for (const [state, steps] of Object.entries(NOT_FOUND_STATES)) {
+  for (const width of [1280, 390]) {
+    test(`visual: the 404 page ${state} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto('/humans.txt');
+      const input = page.locator('.not-found-input');
+      await input.evaluate((element) => element.setAttribute('placeholder', 'curious-green-otter'));
+      await steps(page);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await page.waitForTimeout(300);
+      await expectScreenshot(page, `not-found-${state}-${width}.png`);
     });
   }
 }
