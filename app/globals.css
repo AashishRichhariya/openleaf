@@ -366,7 +366,7 @@ body {
 }
 
 .not-found-links {
-  @apply flex flex-wrap justify-center items-center gap-x-3 gap-y-1 mt-8 text-base;
+  @apply flex flex-wrap justify-center items-center gap-x-3 gap-y-1 mt-4 text-base;
 }
 
 .not-found-link {
