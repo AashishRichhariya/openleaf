@@ -7,10 +7,13 @@ import {
 import { Editor, notice } from '../support/editor';
 import { expect, test } from '../support/test';
 
+import type { Response } from '@playwright/test';
+
 // The navbar logo blinks forever (an SVG <animate>), which Playwright's animations: 'disabled' does
-// not stop. Served without it, the logo shows its first frame in every screenshot.
-test.beforeEach(async ({ page }) => {
-  await page.route('**/logo/animated-logo-minified.svg', async (route) => {
+// not stop. Served without it, the logo shows its first frame in every screenshot. The route is the
+// browser context's, so it covers every page of the test: the fixture's, and any the test opens.
+test.beforeEach(async ({ context }) => {
+  await context.route('**/logo/animated-logo-minified.svg', async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(/<animate\b[^>]*\/>/g, '');
     await route.fulfill({ response, body });
@@ -149,4 +152,25 @@ test('visual: the conflict notice', async ({ ed }) => {
   await notice(page).locator('span').first().hover();
   await page.waitForTimeout(350);
   await expectScreenshot(page, 'notice-conflict.png');
+});
+
+// Screenshots must not depend on when the logo's blink is caught, on any page of the test: the
+// fixture's page and every page the test opens itself (as the conflict notice does).
+test('visual: the logo is still on every page a test opens', async ({ ed }) => {
+  const isLogo = (response: Response) => response.url().endsWith('/logo/animated-logo-minified.svg');
+  const first = ed.page.waitForResponse(isLogo);
+  await ed.open({ content: doc(p('first page')) });
+  const page = await ed.page.context().newPage();
+  const second = page.waitForResponse(isLogo);
+  await new Editor(page).open({ content: doc(p('second page')) });
+  for (const [name, response] of [['first page', await first], ['second page', await second]] as const) {
+    const svg = await response.text();
+    expect(svg.startsWith('<svg'), `the ${name} gets the logo`).toBe(true);
+    expect(svg.match(/<animate\b/g) ?? [], `<animate> in the logo of the ${name}`).toEqual([]);
+  }
+  // It blinks every 2 s: a still logo looks the same 1.1 s later.
+  const logo = page.locator('.navbar-logo img');
+  const before = await logo.screenshot();
+  await page.waitForTimeout(1100);
+  expect((await logo.screenshot()).equals(before), 'the logo, 1.1 s apart').toBe(true);
 });
