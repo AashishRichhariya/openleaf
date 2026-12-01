@@ -4,6 +4,16 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-01
+
+### Fixed
+
+- Opening `/` (a new blank page) keeps an ad link's campaign tags on the new document's address, so analytics can tell
+  which ad or post a visit came from. The redirect used to drop the whole query string. It now keeps the UTM tags
+  (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`) and the ad click IDs (`gclid`, `fbclid`,
+  `msclkid`, `ttclid`, `li_fat_id`, `twclid`, `rdt_cid`), and drops every other parameter. Plain `/` still opens a
+  bare address
+
 ## [0.7.2] - 2026-12-01
 
 0.7.1 was never released on its own: its changes are part of 0.7.2.
