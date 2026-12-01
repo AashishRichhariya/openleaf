@@ -4,7 +4,21 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
-## [0.7.1] - 2026-12-01
+## [0.7.2] - 2026-12-01
+
+0.7.1 was never released on its own: its changes are part of 0.7.2.
+
+### Added
+
+- openleaf's own 404 page, instead of the framework's default. It shows for names that can never be documents (reserved
+  names such as `favicon.ico`, and names over 2048 bytes) and for paths no route serves (such as `/a/b`). It keeps the
+  navbar and says "This page isn't available.", then offers:
+  - "Choose your own address": `openleaf.xyz/` and a box for the name, with a random name as a suggestion (new on
+    every load; Tab or → puts it in). Names that can never be documents are refused with a one-line reason
+  - "Give me a blank page", which opens a new empty document in the same tab
+  - "What is openleaf?", which opens `/info`
+- It still answers 404, is kept out of search results, and costs no database read
+- Reserved and too-long names are logged as `page.not_found`, with the reason
 
 ### Changed
 
@@ -12,6 +26,16 @@ All notable changes to openleaf will be documented in this file.
   Reddit link is hidden, and the README, CONTRIBUTING.md, `/info`, `llms.txt` and the schema.org data no longer mention
   Reddit
 - The navbar's icons shrink with the logo on narrow screens: full size (32 px) from 356 px wide, down to 20 px
+
+### Security
+
+- cross-spawn 7.1.2, a development dependency (through ESLint), for GHSA-ghv9-86vm-4v8m, a command injection on
+  Windows. It is not part of the app
+
+### Development
+
+- Screenshot tests show a still navbar logo on every page they open, which fixed a screenshot that depended on timing
+- CI is paused: the end-to-end suite and lint run locally before every pull request and release
 
 ## [0.7.0] - 2026-11-30
 
