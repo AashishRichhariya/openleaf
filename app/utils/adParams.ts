@@ -1,7 +1,7 @@
 /*
  * The query parameters an ad link carries that analytics reads: the campaign tags, and the click IDs
- * ad platforms add. / keeps them on its redirect to a new document (app/page.tsx), and the page
- * then takes them out of the address bar once analytics has them (components/analytics/AdUrlCleanup).
+ * ad platforms add. / keeps them on its redirect to a new document (app/page.tsx); the page then
+ * takes them out of the address bar and gives them to Umami's first pageview (components/analytics/AdUrlCleanup).
  */
 export const AD_PARAMS: ReadonlySet<string> = new Set([
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
