@@ -9,6 +9,7 @@ const config = [
       "tests/e2e/test-results/**",
       "tests/e2e/.recording/**",
       "tests/e2e/playwright-report/**",
+      "tests/e2e/fixtures/umami-script.js",
     ],
   },
   {
