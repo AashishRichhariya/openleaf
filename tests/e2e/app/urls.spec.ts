@@ -77,12 +77,12 @@ test('app: / keeps a repeated tag, in order', async ({ request }) => {
   expect(url.searchParams.getAll('utm_content')).toEqual(['a', 'b']);
 });
 
-test('app: an ad link opens a working editor with its tags in the address bar', async ({ ed, page }) => {
+// The tags then leave the address bar once the page is up (ad-urls.spec.ts: Umami still gets them)
+test('app: an ad link opens a working editor at a clean address', async ({ ed, page }) => {
   await page.goto('/?utm_source=reddit&utm_campaign=launch-1&gclid=g1&foo=1');
   await ed.ready();
-  const url = new URL(page.url());
-  expect(url.pathname).toMatch(/^\/[a-z]+(-[a-z]+)+$/);
-  expect(url.search).toBe('?utm_source=reddit&utm_campaign=launch-1&gclid=g1');
+  await expect.poll(() => page.url()).not.toContain('?');
+  expect(new URL(page.url()).pathname).toMatch(/^\/[a-z]+(-[a-z]+)+$/);
   await expect(ed.root).toBeFocused();
   await ed.type('hello');
   await expect(ed.root).toHaveText('hello');
