@@ -5,6 +5,8 @@ import { doc, p } from '../support/doc';
 import { expect, test } from '../support/test';
 import { plainText } from '../support/tree';
 
+import type { APIRequestContext } from '@playwright/test';
+
 test('app: / redirects to a new random document', async ({ ed, page }) => {
   await page.goto('/');
   await ed.ready();
@@ -22,6 +24,68 @@ test('app: / gives a different slug each time', async ({ request }) => {
     seen.add(response.headers().location);
   }
   expect(seen.size).toBeGreaterThan(4);
+});
+
+// Ad links land on /: the campaign tags and ad click IDs must reach the new document's URL, where Umami reads them
+async function redirectOf(request: APIRequestContext, query: string): Promise<URL> {
+  const response = await request.get(`/${query}`, { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  const url = new URL(response.headers().location, 'http://localhost');
+  expect(url.pathname).toMatch(/^\/[a-z]+(-[a-z]+)+$/);
+  return url;
+}
+
+test('app: / with no query redirects to a bare document URL', async ({ request }) => {
+  const location = (await request.get('/', { maxRedirects: 0 })).headers().location;
+  expect(location).toMatch(/^\/[a-z]+(-[a-z]+)+$/);
+  expect(location).not.toContain('?');
+});
+
+test('app: / keeps the UTM tags on the new document URL', async ({ request }) => {
+  const query =
+    'utm_source=reddit&utm_medium=paid&utm_campaign=launch-1&utm_content=math-students&utm_term=latex-editor';
+  const url = await redirectOf(request, `?${query}`);
+  expect(url.search).toBe(`?${query}`);
+});
+
+test('app: / keeps the ad click IDs on the new document URL', async ({ request }) => {
+  const query = 'gclid=g1&fbclid=f1&msclkid=m1&ttclid=t1&li_fat_id=l1&twclid=x1&rdt_cid=r1';
+  const url = await redirectOf(request, `?${query}`);
+  expect(url.search).toBe(`?${query}`);
+});
+
+test('app: / drops every other query parameter', async ({ request }) => {
+  const url = await redirectOf(
+    request,
+    '?foo=1&utm_source=x&redirect=https%3A%2F%2Fevil.example&gclid=g&utm_x=1&UTM_SOURCE=y',
+  );
+  expect([...url.searchParams.keys()]).toEqual(['utm_source', 'gclid']);
+  expect(url.search).toBe('?utm_source=x&gclid=g');
+  // Only unknown parameters: no query at all
+  const bare = await redirectOf(request, '?foo=1&bar=2');
+  expect(bare.search).toBe('');
+});
+
+test('app: / keeps tag values that need encoding intact', async ({ request }) => {
+  const values = { utm_campaign: 'spring sale & more', utm_content: 'équation ∑ 数学', utm_term: 'a=b?c#d+e' };
+  const url = await redirectOf(request, `?${new URLSearchParams(values)}`);
+  expect(Object.fromEntries(url.searchParams)).toEqual(values);
+});
+
+test('app: / keeps a repeated tag, in order', async ({ request }) => {
+  const url = await redirectOf(request, '?utm_content=a&utm_content=b');
+  expect(url.searchParams.getAll('utm_content')).toEqual(['a', 'b']);
+});
+
+test('app: an ad link opens a working editor with its tags in the address bar', async ({ ed, page }) => {
+  await page.goto('/?utm_source=reddit&utm_campaign=launch-1&gclid=g1&foo=1');
+  await ed.ready();
+  const url = new URL(page.url());
+  expect(url.pathname).toMatch(/^\/[a-z]+(-[a-z]+)+$/);
+  expect(url.search).toBe('?utm_source=reddit&utm_campaign=launch-1&gclid=g1');
+  await expect(ed.root).toBeFocused();
+  await ed.type('hello');
+  await expect(ed.root).toHaveText('hello');
 });
 
 test('app: an uppercase URL opens the lowercase document', async ({ ed }) => {
