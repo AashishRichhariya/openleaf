@@ -76,7 +76,8 @@ For feature requests:
    - For testing: `test/short-description` (e.g., `test/table-rendering`)
    - For style changes: `style/short-description` (e.g., `style/button-colors`)
 2. Make your changes, with tests (see [Testing](#testing))
-3. Run `pnpm test:e2e`, then submit a PR to the `develop` branch (not directly to `main`). CI must pass.
+3. Run `pnpm test:e2e`, then submit a PR to the `develop` branch (not directly to `main`). CI is paused for now, so say in the PR
+   that the suite passed locally.
 
 ## Code Guidelines
 
@@ -103,7 +104,7 @@ pnpm test:e2e --project=chromium --grep "table"   # a subset, while you work
 ```
 
 - Run the full suite before you open or update a pull request.
-- CI runs it on every pull request, and its checks must pass before anything is merged.
+- CI is paused for now: the local run is the only check before anything is merged.
 - [tests/e2e/README.md](tests/e2e/README.md) explains how to add tests for a feature or a fix, and how to update a
   baseline when you change behavior on purpose.
 

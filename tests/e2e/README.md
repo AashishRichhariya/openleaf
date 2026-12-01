@@ -156,9 +156,13 @@ baselines are the same on every machine and in CI.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and push to `develop` and `main`. Its 4 checks, `lint`,
-`e2e (chromium)`, `e2e (firefox)` and `e2e (webkit)`, are required by the `required-checks` ruleset before anything
-merges into `develop` or `main`, and before `main` is fast-forwarded: wait for the `develop` push run to be green.
+**CI is paused for now.** The `CI` workflow (`.github/workflows/ci.yml`) is disabled on GitHub, and the
+`required-checks` ruleset is disabled, so nothing runs on pull requests or pushes and no check is required. Run the
+full suite and `pnpm lint` locally before opening or updating a PR, and on `develop` before `main` is fast-forwarded.
+
+To turn it back on: `gh workflow enable CI`, set the `required-checks` ruleset to Active, and update this section,
+`CLAUDE.md` and `CONTRIBUTING.md`. When it runs, its 4 checks are `lint`, `e2e (chromium)`, `e2e (firefox)` and
+`e2e (webkit)`.
 
 - **A failure:** open the run, download the `e2e-report-<browser>` artifact, unzip it, and run
   `npx playwright show-report <folder>/playwright-report`.
@@ -203,7 +207,7 @@ logs to it too, so that perf measures logging as production runs it.
 
 - Linux Chromium, Firefox and WebKit, not macOS Safari or Chrome, and no real mobile IME or touch keyboard.
 - Baselines are ARM64 Linux (Apple Silicon Docker and GitHub's `ubuntu-24.04-arm`). On an x86 machine, Docker
-  emulates ARM slowly; rely on CI there.
+  emulates ARM slowly.
 - Timing tests (autosave, B12's under-a-second) assume an unloaded machine.
 
 ## Bug history
