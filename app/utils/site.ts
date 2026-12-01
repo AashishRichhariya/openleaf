@@ -24,6 +24,9 @@ export const SITE_KEYWORDS = [
   'open source editor',
 ];
 
+/** The 404 page's title (app/not-found, and app/[slug] for names that are never documents) */
+export const NOT_FOUND_TITLE = `${SITE_NAME} | not available`;
+
 export const INFO_URL = `${SITE_URL}/info`;
 export const INFO_TITLE = 'openleaf: free online notepad and rich text editor, no signup';
 

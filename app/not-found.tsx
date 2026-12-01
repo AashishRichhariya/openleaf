@@ -4,11 +4,12 @@ import { connection } from 'next/server';
 import { generateRandomSlug } from '@/server/document-utils';
 
 import AddressForm from './components/not-found/AddressForm';
+import { NOT_FOUND_TITLE } from './utils/site';
 
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'openleaf | not available',
+  title: NOT_FOUND_TITLE,
   robots: { index: false, follow: false },
 };
 

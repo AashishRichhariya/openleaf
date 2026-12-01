@@ -8,6 +8,7 @@ import { isValidSlug } from '@/server/request-utils';
 import { readDocumentContent } from '@/server/save-document';
 
 import EditorContainer from '../components/editor/EditorContainer';
+import { NOT_FOUND_TITLE } from '../utils/site';
 import { isNeverDocumentSlug, isServedSlug } from '../utils/slugs';
 
 interface EditorPageProps {
@@ -22,9 +23,11 @@ export async function generateMetadata(
   { params }: MetadataProps,
 ): Promise<Metadata> {
   const { slug } = await params;
-  
+  // A name that is never a document shows the 404 page (app/not-found), under its title
+  const notADocument = !isValidSlug(slug) || isNeverDocumentSlug(slug);
+
   return {
-    title: `openleaf | ${slug}`,
+    title: notADocument ? NOT_FOUND_TITLE : `openleaf | ${slug}`,
     // Documents belong to whoever writes them: kept out of search results (only /info is listed)
     robots: { index: false, follow: false },
   };
