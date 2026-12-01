@@ -4,6 +4,19 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-01
+
+### Changed
+
+- An ad link's campaign tags and click IDs leave the address bar once the page is up (no reload, no new history
+  entry), so a shared link is clean and doesn't count for the same ad again. Analytics still gets them, once, on the
+  visit's first pageview. Other parameters and the `#` part of the address stay. A reload is counted as a plain visit
+
+### Development
+
+- End-to-end tests for ad links run a copy of Umami's real tracker (MIT, in THIRD_PARTY_NOTICES.md) and catch what it
+  sends: nothing leaves the machine
+
 ## [0.7.3] - 2026-12-01
 
 ### Fixed
