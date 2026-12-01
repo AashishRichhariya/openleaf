@@ -271,6 +271,105 @@ body {
   @apply border-0 bg-transparent text-text-secondary text-lg leading-none cursor-pointer;
 }
 
+/* The 404 page (app/not-found): centred on the page, not a sheet to write on */
+.not-found-root {
+  @apply grow w-full flex items-center justify-center px-6 pb-24 bg-background max-sm:pb-16;
+}
+
+.not-found-content {
+  @apply w-full max-w-lg flex flex-col items-center text-center;
+}
+
+.not-found-title {
+  @apply text-3xl font-semibold text-text max-sm:text-2xl;
+}
+
+.not-found-form {
+  @apply w-full mt-10;
+}
+
+.not-found-label {
+  @apply block mb-3 text-text-secondary;
+}
+
+.not-found-row {
+  @apply flex items-center gap-2 w-full;
+}
+
+.not-found-prefix {
+  @apply shrink-0 text-lg text-text select-none max-sm:text-base;
+}
+
+.not-found-field {
+  @apply flex items-center min-w-0 flex-1 bg-input-bg border border-input-border rounded-squircle-sm
+         transition-[border-color,box-shadow] duration-150;
+}
+
+.not-found-field:focus-within {
+  @apply border-input-focus-border;
+  box-shadow: 0 0 0 3px var(--input-focus-shadow);
+}
+
+.not-found-input {
+  @apply min-w-0 flex-1 pl-3 py-2.5 text-lg bg-transparent text-input-text max-sm:text-base placeholder:text-input-placeholder
+         outline-invisible caret-accent;
+}
+
+.not-found-go {
+  @apply shrink-0 flex items-center justify-center m-1 size-9 rounded-squircle-xs border-0
+         bg-primary text-text cursor-pointer transition-[background-color,color] duration-150;
+}
+
+.not-found-go:hover:not(:disabled) {
+  @apply bg-primary-80;
+}
+
+.not-found-go:focus-visible {
+  @apply outline-2 outline-offset-2 outline-input-focus-border;
+}
+
+.not-found-go:disabled {
+  @apply bg-transparent text-text-disabled cursor-default;
+}
+
+.not-found-go svg {
+  @apply size-5 fill-none stroke-current;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.not-found-hint {
+  @apply min-h-5 mt-3 text-sm;
+}
+
+.not-found-problem {
+  @apply text-orange-300;
+}
+
+/* With a keyboard, while the empty box is focused */
+.not-found-tip {
+  @apply invisible text-text-tertiary;
+}
+
+@media (pointer: fine) {
+  .not-found-form:focus-within .not-found-tip {
+    @apply visible;
+  }
+}
+
+.not-found-links {
+  @apply flex flex-wrap justify-center items-center gap-x-3 gap-y-1 mt-8 text-base;
+}
+
+.not-found-link {
+  @apply text-link transition-colors duration-200 hover:text-link-hover hover:underline;
+}
+
+.not-found-dot {
+  @apply text-text-tertiary;
+}
+
 /* Tooltip: a short label below what it describes, on hover and keyboard focus (components/ui/Tooltip) */
 .tooltip-anchor {
   @apply relative inline-flex;
