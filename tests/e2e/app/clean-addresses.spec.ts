@@ -1,6 +1,7 @@
 /*
- * Ad links: the campaign tags and click IDs leave the address bar once the page is up, and
- * Umami still gets them, once, on the visit's first pageview (components/analytics/AdUrlCleanup).
+ * Clean addresses: once a page is up, every query parameter not in KEPT_PARAMS (none today) leaves the
+ * address bar, ad tags included, and Umami still gets the address as it arrived, once, on the visit's
+ * first pageview (components/analytics/AddressCleanup).
  *
  * The e2e build has no Umami, so these tests add the real tracker to the page themselves (a copy in
  * fixtures/umami-script.js), with the attributes app/layout.tsx gives it, and catch what it sends.
@@ -10,7 +11,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { BEFORE_SEND } from '../../../app/utils/adParams';
+import { BEFORE_SEND } from '../../../app/components/analytics/umami';
+import { cleanAddress, KEPT_PARAMS } from '../../../app/utils/queryParams';
 import { newSlug } from '../support/db';
 import { expect, test } from '../support/test';
 
@@ -119,26 +121,38 @@ test('app: a link from / arrives with a clean address, and Umami gets the tags',
   expect(sent.search).toBe(`?${TAGS}`);
 });
 
-test('app: a link without ad tags is left as it is', async ({ ed, page }) => {
+test('app: a link without a query is left as it is', async ({ ed, page }) => {
   const tracker = await withTracker(page);
   const slug = newSlug();
-  await page.goto(`/${slug}?keep=1#part`);
+  await page.goto(`/${slug}#part`);
   await ed.ready();
   await settled(tracker, 1);
-  expect(page.url()).toBe(new URL(`/${slug}?keep=1#part`, page.url()).href);
+  expect(page.url()).toBe(new URL(`/${slug}#part`, page.url()).href);
   expect(tracker.pageviews.map((view) => view.url)).toEqual([page.url()]);
 });
 
-test('app: only the ad tags leave the address: other parameters and the hash stay', async ({ ed, page }) => {
-  const tracker = await withTracker(page);
-  const slug = newSlug();
-  await page.goto(`/${slug}?keep=1&utm_source=x&gclid=g#part`);
-  await ed.ready();
-  await expect.poll(() => page.url()).not.toContain('utm_source');
-  expect(page.url()).toBe(new URL(`/${slug}?keep=1#part`, page.url()).href);
-  await settled(tracker, 1);
-  expect(tracker.pageviews.map((view) => view.url))
-    .toEqual([new URL(`/${slug}?keep=1&utm_source=x&gclid=g#part`, page.url()).href]);
+test('app: every parameter leaves the address, not only ad tags; the hash stays, and Umami gets them all',
+  async ({ ed, page }) => {
+    const tracker = await withTracker(page);
+    const slug = newSlug();
+    const query = '?ref=producthunt&utm_source=x&si=abc&gclid=g';
+    await page.goto(`/${slug}${query}#part`);
+    await ed.ready();
+    await expect.poll(() => page.url()).not.toContain('?');
+    expect(page.url()).toBe(new URL(`/${slug}#part`, page.url()).href);
+    await settled(tracker, 1);
+    expect(tracker.pageviews.map((view) => view.url)).toEqual([new URL(`/${slug}${query}#part`, page.url()).href]);
+  });
+
+test('app: the address keeps no query parameter today', () => {
+  expect([...KEPT_PARAMS]).toEqual([]);
+});
+
+test('app: a parameter in the kept list stays in the address, in its place; the others go', () => {
+  const url = new URL('https://www.openleaf.xyz/a-page?ref=1&keep=yes&utm_source=x&keep=2#part');
+  expect(cleanAddress(url, new Set(['keep'])).href).toBe('https://www.openleaf.xyz/a-page?keep=yes&keep=2#part');
+  expect(cleanAddress(url).href).toBe('https://www.openleaf.xyz/a-page#part');
+  expect(cleanAddress(new URL('https://www.openleaf.xyz/a-page?')).href).toBe('https://www.openleaf.xyz/a-page');
 });
 
 test('app: after the cleanup, later pageviews are counted as usual', async ({ ed, page }) => {
@@ -186,7 +200,7 @@ test('app: the cleanup adds no history entry: Back leaves the page', async ({ ed
   expect(new URL(page.url()).pathname).toBe(before);
 });
 
-test('app: the info page loses ad tags too', async ({ page }) => {
+test('app: the info page loses its query too', async ({ page }) => {
   const tracker = await withTracker(page);
   await page.goto(`/info?${TAGS}`);
   await expect.poll(() => page.url()).not.toContain('?');

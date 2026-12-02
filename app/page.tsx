@@ -4,7 +4,7 @@ export const revalidate = 0;
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 
-import { AD_PARAMS } from '@/app/utils/adParams';
+import { AD_PARAMS } from '@/app/utils/queryParams';
 import { findAvailableSlug } from '@/server/document-service';
 import { flushLogs, log, newUnits } from '@/server/log';
 

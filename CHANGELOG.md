@@ -4,6 +4,16 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-02
+
+### Changed
+
+- Once a page is up, every query parameter leaves the address bar, not only ad tags: other sites' tracking parameters
+  (`?ref=`, `?si=`, ...) go too, so an address is always just the page's name. Analytics still gets the address as it
+  arrived, once, on the first pageview. The `#` part stays. A parameter a future feature reads can be kept by adding
+  it to `KEPT_PARAMS` (`app/utils/queryParams.ts`, empty today)
+- An address that ends in a bare `?` loses it too
+
 ## [0.7.5] - 2026-12-02
 
 ### Changed

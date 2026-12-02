@@ -77,7 +77,7 @@ test('app: / keeps a repeated tag, in order', async ({ request }) => {
   expect(url.searchParams.getAll('utm_content')).toEqual(['a', 'b']);
 });
 
-// The tags then leave the address bar once the page is up (ad-urls.spec.ts: Umami still gets them)
+// The tags then leave the address bar once the page is up (clean-addresses.spec.ts: Umami still gets them)
 test('app: an ad link opens a working editor at a clean address', async ({ ed, page }) => {
   await page.goto('/?utm_source=reddit&utm_campaign=launch-1&gclid=g1&foo=1');
   await ed.ready();
