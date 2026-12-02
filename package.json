@@ -1,6 +1,6 @@
 {
   "name": "openleaf",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "private": true,
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@12.21.0",

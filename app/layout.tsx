@@ -1,6 +1,6 @@
 import { Geist, Geist_Mono } from 'next/font/google';
 
-import AdUrlCleanup from './components/analytics/AdUrlCleanup';
+import AddressCleanup from './components/analytics/AddressCleanup';
 import UmamiAnalytics from './components/analytics/UmamiAnalytics';
 import Navbar from './components/Navbar';
 import { TELEMETRY_STUB } from './components/telemetry/stub';
@@ -83,7 +83,7 @@ export default function RootLayout({
         <Navbar />
         <main className="editor-main">
           {children}
-          <AdUrlCleanup />
+          <AddressCleanup />
           <UmamiAnalytics 
             websiteId={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || ''}
             scriptUrl={process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || ''}

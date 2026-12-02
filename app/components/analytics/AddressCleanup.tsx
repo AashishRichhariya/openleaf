@@ -2,20 +2,25 @@
 
 import { useEffect } from 'react';
 
-import { BEFORE_SEND, withoutAdParams } from '@/app/utils/adParams';
+import { cleanAddress } from '@/app/utils/queryParams';
+
+import { BEFORE_SEND } from './umami';
 
 /*
- * An ad link arrives with its campaign tags and click IDs in the address (app/page.tsx keeps them on
- * the redirect). Analytics needs them once, on the visit's first pageview, and the visitor never
- * does: left in the address bar, they would count every shared copy of the link for the same ad.
+ * openleaf's addresses carry no query: a page reads none, and minimal addresses are part of what it
+ * is. But links arrive with them: an ad link's campaign tags and click IDs (app/page.tsx keeps them
+ * on the redirect from /), and other sites' tracking parameters (?ref=..., ?si=...). Analytics needs
+ * them once, on the visit's first pageview; the visitor never does, and a shared copy of the link
+ * would count for the same ad again.
  *
- * So once the page is up, the address loses its ad parameters (history.replaceState, no reload),
- * and Umami's tracker, which calls BEFORE_SEND before each request (data-before-send), still gets
- * them on the first pageview, whichever of the two happens first:
+ * So once the page is up, every parameter not in KEPT_PARAMS leaves the address (history.replaceState,
+ * no reload), and Umami's tracker, which calls BEFORE_SEND before each request (data-before-send),
+ * still gets the address as it arrived on the first pageview, whichever of the two happens first:
  * - the address is cleaned before Umami loads (the usual order, Umami loads after the page): the
- *   first pageview has the clean address, and gets the tagged one back;
- * - Umami loaded first: its first pageview already had the tags, and the pageview it sends because
- *   the address changed (it follows replaceState) is dropped, as it would count the visit twice.
+ *   first pageview has the clean address, and gets the original one back;
+ * - Umami loaded first: its first pageview already had the original address, and the pageview it
+ *   sends because the address changed (it follows replaceState) is dropped, as it would count the
+ *   visit twice.
  */
 
 interface UmamiPayload {
@@ -26,7 +31,7 @@ interface UmamiPayload {
   [key: string]: unknown;
 }
 
-/** The address before and after the cleanup, until Umami has sent the visit's first pageview */
+/** The address as it arrived, and as the cleanup left it, until Umami has sent the visit's first pageview */
 let cleaned: { tagged: string; clean: string } | null = null;
 
 function absolute(url: string | undefined): string | null {
@@ -42,7 +47,7 @@ export function beforeSend(type: string, payload: UmamiPayload): UmamiPayload | 
   if (!cleaned || type !== 'event' || payload.name !== undefined) return payload;
   const { tagged, clean } = cleaned;
   const url = absolute(payload.url);
-  // Umami read the address before it was cleaned: the pageview has the tags already
+  // Umami read the address before it was cleaned: the pageview has it as it arrived
   if (url === tagged) {
     cleaned = null;
     return payload;
@@ -58,10 +63,10 @@ if (typeof window !== 'undefined') {
   (window as unknown as Record<string, unknown>)[BEFORE_SEND] = beforeSend;
 }
 
-export default function AdUrlCleanup(): null {
+export default function AddressCleanup(): null {
   useEffect(() => {
     const here = new URL(window.location.href);
-    const clean = withoutAdParams(here);
+    const clean = cleanAddress(here);
     if (clean.href === here.href) return;
     cleaned = { tagged: here.href, clean: clean.href };
     // A null state lets Next.js's router follow the new address (its documented way)

@@ -1,6 +1,6 @@
 import Script from 'next/script';
 
-import { BEFORE_SEND } from '@/app/utils/adParams';
+import { BEFORE_SEND } from './umami';
 
 interface UmamiAnalyticsProps {
   websiteId: string;
@@ -14,7 +14,7 @@ export default function UmamiAnalytics({ websiteId, scriptUrl }: UmamiAnalyticsP
       strategy="afterInteractive"
       src={scriptUrl}
       data-website-id={websiteId}
-      // Puts an ad link's tags, taken out of the address bar, back on the first pageview (AdUrlCleanup)
+      // Gives the first pageview the address as it arrived, before AddressCleanup cleaned it
       data-before-send={BEFORE_SEND}
       defer
     />
