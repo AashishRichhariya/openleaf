@@ -2,8 +2,8 @@
  * The address form (app/components/address-form, 0.8.0): openleaf.xyz/[name] →, under "Welcome to
  * openleaf" on the info page and on the 404 page. Example names type themselves into the empty box
  * in a loop, with a caret, the box empties when focused, and an empty box opens a new document with
- * a random name. On the info page it opens in a new tab, on the 404 page in the same tab. What only
- * the 404 page does is in not-found.spec.ts.
+ * a random name, in the same tab on both pages (0.8.1; 0.8.0 opened a new tab from the info page).
+ * What only the 404 page does is in not-found.spec.ts.
  */
 
 import { EXAMPLE_NAMES, TYPING } from '../../../app/components/address-form/examples';
@@ -28,10 +28,10 @@ const TIP = 'Type any name, or press Enter for a random page.';
 const RANDOM_NAME = /^\/[a-z]+(-[a-z]+)+$/;
 const [FIRST, SECOND] = EXAMPLE_NAMES;
 
-/** The pages with the form, and whether it opens a new tab there */
+/** The pages with the form */
 const PAGES = {
-  info: { path: '/info', newTab: true },
-  '404': { path: '/humans.txt', newTab: false },
+  info: { path: '/info' },
+  '404': { path: '/humans.txt' },
 };
 
 type Where = keyof typeof PAGES;
@@ -44,26 +44,22 @@ async function openForm(page: Page, where: Where, { still = false } = {}): Promi
   if (!still) await expect(example(page)).toBeVisible();
 }
 
-/** The document `act` opens: in a new tab on the info page, in this one on the 404 page */
-async function opened(page: Page, where: Where, act: () => Promise<void>): Promise<Editor> {
-  let tab = page;
-  if (PAGES[where].newTab) {
-    [tab] = await Promise.all([page.context().waitForEvent('page'), act()]);
-  } else {
-    const from = page.url();
-    await act();
-    await page.waitForURL((url) => url.href !== from);
-  }
-  const ed = new Editor(tab);
+/** The document `act` opens, in this tab (no other tab opens) */
+async function opened(page: Page, act: () => Promise<void>): Promise<Editor> {
+  const from = page.url();
+  await act();
+  await page.waitForURL((url) => url.href !== from);
+  const ed = new Editor(page);
   await ed.ready();
   // The document's name, as Editor.open sets it
-  ed.slug = decodeURIComponent(new URL(tab.url()).pathname.slice(1));
+  ed.slug = decodeURIComponent(new URL(page.url()).pathname.slice(1));
+  expect(page.context().pages()).toHaveLength(1);
   return ed;
 }
 
 // Scenario: what a user does ----------------------------------------------------------------------
 
-scenario('info: a name typed in the address box opens its document in a new tab, which saves', async (ed) => {
+scenario('info: a name typed in the address box opens its document in the same tab, which saves', async (ed) => {
   const { page } = ed;
   // Still, so that what is recorded doesn't depend on where the example names are
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -71,18 +67,14 @@ scenario('info: a name typed in the address box opens its document in a new tab,
   const name = newSlug();
   await input(page).click();
   await page.keyboard.type(name);
-  const mine = await opened(page, 'info', () => page.keyboard.press('Enter'));
-  await mine.root.click();
-  await mine.type('written after the info page');
-  await mine.saved();
-  const where = new URL(mine.page.url()).pathname === `/${name}` ? 'the name typed' : mine.page.url();
-  await mine.page.close();
-  await page.bringToFront();
-  // The name is new on every run: the box is recorded empty
-  await expect(input(page)).toHaveValue(name);
-  await input(page).fill('');
-  return `new tab: ${where}; this tab: ${new URL(page.url()).pathname}`;
-}, { persist: false });
+  await opened(page, () => page.keyboard.press('Enter'));
+  const where = new URL(page.url()).pathname === `/${name}` ? 'the name typed' : page.url();
+  // The scenario records, saves and reloads this document
+  ed.slug = name;
+  await ed.root.click();
+  await ed.type('written after the info page');
+  return `opened in this tab: ${where}`;
+});
 
 // The names ---------------------------------------------------------------------------------------
 
@@ -150,7 +142,7 @@ test('info: the HTML has the title, then the address box showing give-it-a-try, 
 
 for (const where of Object.keys(PAGES) as Where[]) {
   const label = where === 'info' ? 'info' : 'not found';
-  const tab = PAGES[where].newTab ? 'in a new tab' : 'in the same tab';
+  const tab = 'in the same tab';
 
   test(`${label}: the example names type themselves into the box, letter by letter, with a caret`, async ({ page }) => {
     // Every text the moving example shows, noted in the page as it changes
@@ -267,28 +259,31 @@ for (const where of Object.keys(PAGES) as Where[]) {
     await openForm(page, where);
     await expect(go(page)).toBeEnabled();
     await input(page).focus();
-    const mine = await opened(page, where, () => page.keyboard.press('Enter'));
+    const mine = await opened(page, () => page.keyboard.press('Enter'));
     const name = new URL(mine.page.url()).pathname;
     expect(name).toMatch(RANDOM_NAME);
     expect(EXAMPLE_NAMES).not.toContain(name.slice(1));
     await expect(mine.root).toHaveText('');
-    if (PAGES[where].newTab) expect(new URL(page.url()).pathname).toBe(PAGES[where].path);
-    else expect(context.pages()).toHaveLength(1);
+    expect(context.pages()).toHaveLength(1);
   });
 
   test(`${label}: → opens the name typed ${tab}, trimmed and encoded`, async ({ context, page }) => {
     const name = `My notes ${newSlug()}`;
     await openForm(page, where);
     await input(page).fill(`  ${name} `);
-    const mine = await opened(page, where, () => go(page).click());
+    const mine = await opened(page, () => go(page).click());
     expect(new URL(mine.page.url()).pathname).toBe(`/${encodeURIComponent(name)}`);
     await expect(mine.page).toHaveTitle(`openleaf | ${name}`);
-    if (PAGES[where].newTab) {
-      expect(new URL(page.url()).pathname).toBe(PAGES[where].path);
-      await expect(input(page)).toHaveValue(`  ${name} `);
-    } else {
-      expect(context.pages()).toHaveLength(1);
-    }
+    expect(context.pages()).toHaveLength(1);
+  });
+
+  test(`${label}: Back, after the box opened a document, comes back to the page`, async ({ page }) => {
+    await openForm(page, where);
+    await input(page).fill(newSlug());
+    await opened(page, () => input(page).press('Enter'));
+    await page.goBack();
+    await page.waitForURL((url) => url.pathname === PAGES[where].path);
+    await expect(input(page)).toBeVisible();
   });
 
   test(`${label}: Tab and → in the empty box put nothing in, and Tab moves on`, async ({ page }) => {
@@ -325,7 +320,7 @@ for (const where of Object.keys(PAGES) as Where[]) {
     await input(page).fill('Info');
     await expect(input(page)).toHaveAttribute('aria-invalid', 'false');
     await expect(go(page)).toBeEnabled();
-    const info = await opened(page, where, () => input(page).press('Enter'));
+    const info = await opened(page, () => input(page).press('Enter'));
     expect(new URL(info.page.url()).pathname).toBe('/info');
   });
 }

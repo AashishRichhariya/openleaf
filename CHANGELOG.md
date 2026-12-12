@@ -4,6 +4,12 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-12
+
+### Changed
+
+- The info page's address box opens the document in the same tab, as on the 404 page, instead of a new tab
+
 ## [0.8.0] - 2026-12-12
 
 ### Added
