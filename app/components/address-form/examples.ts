@@ -37,6 +37,6 @@ export const TYPING = {
   holdTyped: 650,
   /** The box empty, before the next name */
   holdErased: 350,
-  /** The box empty after the last name, before the first comes round again */
-  holdBeforeLoop: 800,
+  /** The last name fully shown, before it is erased and the first comes round again */
+  holdLastTyped: 800,
 } as const;

@@ -21,10 +21,10 @@ export function typewriterStart(words: readonly string[]): TypewriterAt {
 
 /** How long the typing stays at `at` before its next step, in milliseconds */
 export function typewriterWait({ index, phase }: TypewriterAt, words: readonly string[]): number {
-  if (phase === 'shown') return TYPING.holdTyped;
+  if (phase === 'shown') return index === words.length - 1 ? TYPING.holdLastTyped : TYPING.holdTyped;
   if (phase === 'erasing') return TYPING.erasePerChar;
   if (phase === 'typing') return TYPING.typePerChar;
-  return index === words.length - 1 ? TYPING.holdBeforeLoop : TYPING.holdErased;
+  return TYPING.holdErased;
 }
 
 /** The step after `at`: one letter less, or one more, and after the last word the first again */

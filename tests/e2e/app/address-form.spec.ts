@@ -115,11 +115,14 @@ test('address form: the typing erases and types every name in order, letter by l
     expect(wait('shown give-it-a-try')).toBe(TYPING.holdTyped);
     expect(wait('erasing give-it-a-tr')).toBe(TYPING.erasePerChar);
     expect(wait('typing grocery-lis')).toBe(TYPING.typePerChar);
-    // The box empty: a short gap between names, a longer one before the loop starts again
+    // Every name shown for holdTyped, but the last one, shown longer before the loop starts again
+    const holds = waits.filter(([what]) => what.startsWith('shown ')).map(([, ms]) => ms);
+    const others = Array(words.length - 1).fill(TYPING.holdTyped);
+    expect(holds).toEqual([...others, TYPING.holdLastTyped]);
+    expect(TYPING.holdLastTyped).toBeGreaterThan(TYPING.holdTyped);
+    // The box empty for holdErased between every two names, the last and the first included
     const empties = waits.filter(([what]) => what === 'empty ').map(([, ms]) => ms);
-    const between = Array(words.length - 1).fill(TYPING.holdErased);
-    expect(empties).toEqual([...between, TYPING.holdBeforeLoop]);
-    expect(TYPING.holdBeforeLoop).toBeGreaterThan(TYPING.holdErased);
+    expect(empties).toEqual(Array(words.length).fill(TYPING.holdErased));
     expect(TYPING.holdTyped).toBeGreaterThan(TYPING.holdErased);
   });
 
