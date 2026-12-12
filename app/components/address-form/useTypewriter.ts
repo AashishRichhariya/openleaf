@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { TYPING } from './examples';
 
@@ -38,17 +38,36 @@ export function typewriterStep(at: TypewriterAt, words: readonly string[]): Type
   return { index, length, phase: length === words[index].length ? 'shown' : 'typing' };
 }
 
+/** The cursor after the letters, while they move */
+export const TYPEWRITER_CURSOR = '|';
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function prefersReducedMotion(): boolean {
+  return matchMedia(REDUCED_MOTION).matches;
+}
+
+function onMotionChange(changed: () => void): () => void {
+  const query = matchMedia(REDUCED_MOTION);
+  query.addEventListener('change', changed);
+  return () => query.removeEventListener('change', changed);
+}
+
 /**
- * The words, typed letter by letter, erased, then the next, in a loop. It starts with the first word
- * whole, as the server drew it, and moves only while `running`: paused, it stays where it was and
- * goes on from there. Visitors who prefer reduced motion get the first word, still.
+ * The words, typed letter by letter with a cursor after them, erased, then the next, in a loop. It
+ * starts with the first word whole and no cursor, as the server drew it, and moves only while
+ * `running`: paused, it stays where it was and goes on from there. Visitors who prefer reduced
+ * motion get the first word, still, without a cursor.
  */
 export function useTypewriter(words: readonly string[], running: boolean): string {
   const [text, setText] = useState(words[0]);
   const at = useRef(typewriterStart(words));
+  // On the server and while hydrating, as reduced motion: still, and no cursor
+  const still = useSyncExternalStore(onMotionChange, prefersReducedMotion, () => true);
+  const moving = running && !still;
 
   useEffect(() => {
-    if (!running || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!moving) return;
     const step = () => {
       at.current = typewriterStep(at.current, words);
       setText(words[at.current.index].slice(0, at.current.length));
@@ -56,7 +75,7 @@ export function useTypewriter(words: readonly string[], running: boolean): strin
     };
     let timer = window.setTimeout(step, typewriterWait(at.current, words));
     return () => window.clearTimeout(timer);
-  }, [running, words]);
+  }, [moving, words]);
 
-  return text;
+  return moving ? `${text}${TYPEWRITER_CURSOR}` : text;
 }

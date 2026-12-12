@@ -368,21 +368,6 @@ body {
   @apply text-text-tertiary;
 }
 
-/* The 404 page's Tab tip: with a keyboard, while the form is focused, instead of the Enter tip */
-.address-form-tip-tab {
-  @apply hidden;
-}
-
-@media (pointer: fine) {
-  .address-form:focus-within .address-form-tip-tab {
-    @apply inline;
-  }
-
-  .address-form:focus-within .address-form-tip-tab + .address-form-tip-enter {
-    @apply hidden;
-  }
-}
-
 .not-found-links {
   @apply flex flex-wrap justify-center items-center gap-x-3 gap-y-1 mt-4 text-base;
 }
