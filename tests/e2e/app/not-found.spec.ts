@@ -29,8 +29,8 @@ const hint = (page: Page) => page.locator('.address-form-hint');
 async function openNotFound(page: Page, path = '/humans.txt'): Promise<void> {
   await page.goto(path);
   await expect(input(page)).toBeVisible();
-  // React has the form once the example names move (a cursor after them)
-  await expect(input(page)).toHaveAttribute('placeholder', /\|$/);
+  // React has the form once the example names move
+  await expect(page.locator('.address-form-example')).toBeVisible();
 }
 
 // Scenario: what a user does ----------------------------------------------------------------------

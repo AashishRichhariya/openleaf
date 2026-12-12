@@ -1,14 +1,14 @@
 /*
  * The address form (app/components/address-form, 0.8.0): openleaf.xyz/[name] →, under "Welcome to
  * openleaf" on the info page and on the 404 page. Example names type themselves into the empty box
- * in a loop, with a cursor, the box empties when focused, and an empty box opens a new document with
+ * in a loop, with a caret, the box empties when focused, and an empty box opens a new document with
  * a random name. On the info page it opens in a new tab, on the 404 page in the same tab. What only
  * the 404 page does is in not-found.spec.ts.
  */
 
 import { EXAMPLE_NAMES, TYPING } from '../../../app/components/address-form/examples';
 import {
-  TYPEWRITER_CURSOR, typewriterStart, typewriterStep, typewriterWait,
+  typewriterStart, typewriterStep, typewriterWait,
 } from '../../../app/components/address-form/useTypewriter';
 import { newSlug } from '../support/db';
 import { Editor } from '../support/editor';
@@ -20,11 +20,13 @@ import type { Page } from '@playwright/test';
 const input = (page: Page) => page.locator('.address-form-input');
 const go = (page: Page) => page.getByRole('button', { name: 'Open' });
 const hint = (page: Page) => page.locator('.address-form-hint');
+/** The example names while they move, drawn over the empty box, and their caret */
+const example = (page: Page) => page.locator('.address-form-example');
+const caret = (page: Page) => page.locator('.address-form-caret');
 
 const TIP = 'Type any name, or press Enter for a random page.';
 const RANDOM_NAME = /^\/[a-z]+(-[a-z]+)+$/;
 const [FIRST, SECOND] = EXAMPLE_NAMES;
-const withCursor = (text: string) => `${text}${TYPEWRITER_CURSOR}`;
 
 /** The pages with the form, and whether it opens a new tab there */
 const PAGES = {
@@ -34,12 +36,12 @@ const PAGES = {
 
 type Where = keyof typeof PAGES;
 
-/** Opens the page once React has the form (the cursor shows then, unless motion is reduced) */
+/** Opens the page once React has the form (the names move then, unless motion is reduced) */
 async function openForm(page: Page, where: Where, { still = false } = {}): Promise<void> {
   await page.goto(PAGES[where].path);
   if (where === 'info') await new Editor(page).ready();
   await expect(input(page)).toBeVisible();
-  if (!still) await expect(input(page)).toHaveAttribute('placeholder', /\|$/);
+  if (!still) await expect(example(page)).toBeVisible();
 }
 
 /** The document `act` opens: in a new tab on the info page, in this one on the 404 page */
@@ -144,35 +146,62 @@ for (const where of Object.keys(PAGES) as Where[]) {
   const label = where === 'info' ? 'info' : 'not found';
   const tab = PAGES[where].newTab ? 'in a new tab' : 'in the same tab';
 
-  test(`${label}: the example names type themselves into the box, letter by letter, with a cursor`, async ({ page }) => {
-    // Every placeholder the box shows, noted in the page as it changes
+  test(`${label}: the example names type themselves into the box, letter by letter, with a caret`, async ({ page }) => {
+    // Every text the moving example shows, noted in the page as it changes
     await page.addInitScript(() => {
       const seen: string[] = [];
-      (window as any).__placeholders = seen;
-      new MutationObserver((changes) => {
-        for (const change of changes) {
-          const target = change.target as HTMLElement;
-          if (!target.classList?.contains('address-form-input')) continue;
-          seen.push(target.getAttribute('placeholder') ?? '');
-        }
-      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['placeholder'] });
+      (window as any).__examples = seen;
+      new MutationObserver(() => {
+        const shown = document.querySelector('.address-form-example');
+        const text = shown?.textContent;
+        if (shown && text !== seen.at(-1)) seen.push(text!);
+      }).observe(document, { subtree: true, childList: true, characterData: true });
     });
     await openForm(page, where);
     await expect(input(page)).toHaveValue('');
     await expect(input(page)).not.toBeFocused();
-    const seen = () => page.evaluate(() => (window as any).__placeholders as string[]);
-    const reachedSecond = async () => (await seen()).includes(withCursor(SECOND));
-    await expect.poll(reachedSecond, { timeout: 10_000 }).toBe(true);
+    // While the names move, the placeholder is empty: they are drawn over the box instead
+    await expect(input(page)).toHaveAttribute('placeholder', '');
+    await expect(caret(page)).toBeVisible();
+    const seen = () => page.evaluate(() => (window as any).__examples as string[]);
+    await expect.poll(async () => (await seen()).includes(SECOND), { timeout: 10_000 }).toBe(true);
 
-    // The first name with the cursor (the info page's HTML has it without, until the page runs; the
-    // 404 page is drawn in the browser, with it), erased letter by letter down to the cursor alone,
-    // then the second typed letter by letter
+    // The first name, erased letter by letter down to the caret alone, then the second typed letter
+    // by letter
     const expected = [
+      FIRST,
       ...Array.from({ length: FIRST.length }, (_, index) => FIRST.slice(0, -1 - index)),
       ...Array.from({ length: SECOND.length }, (_, index) => SECOND.slice(0, index + 1)),
-    ].map(withCursor);
-    const shown = (await seen()).filter((text, index) => index > 0 || text !== withCursor(FIRST));
-    expect(shown.slice(0, shown.indexOf(withCursor(SECOND)) + 1)).toEqual(expected);
+    ];
+    const shown = await seen();
+    expect(shown.slice(0, shown.indexOf(SECOND) + 1)).toEqual(expected);
+  });
+
+  test(`${label}: the caret is drawn right after the last letter, as the box's own caret`, async ({ page }) => {
+    await openForm(page, where);
+    const box = await page.evaluate(() => {
+      const shown = document.querySelector('.address-form-example')!;
+      const caretBox = shown.querySelector('.address-form-caret')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(shown.firstChild ?? shown);
+      const text = range.getBoundingClientRect();
+      const input = document.querySelector('.address-form-input')!.getBoundingClientRect();
+      return {
+        gap: caretBox.left - text.right,
+        width: caretBox.width,
+        height: caretBox.height,
+        fontSize: parseFloat(getComputedStyle(shown).fontSize),
+        color: getComputedStyle(shown.querySelector('.address-form-caret')!).backgroundColor,
+        caretColor: getComputedStyle(document.querySelector('.address-form-input')!).caretColor,
+        inInput: caretBox.top >= input.top && caretBox.bottom <= input.bottom,
+      };
+    });
+    expect(box.gap).toBeGreaterThanOrEqual(0);
+    expect(box.gap).toBeLessThanOrEqual(0.5);
+    expect(box.width).toBe(1);
+    expect(box.height).toBeCloseTo(box.fontSize * 1.3125, 0);
+    expect(box.color).toBe(box.caretColor);
+    expect(box.inInput).toBe(true);
   });
 
   test(`${label}: focusing the box empties it and stops the typing, and leaving it empty starts it again`,
@@ -187,20 +216,23 @@ for (const where of Object.keys(PAGES) as Where[]) {
       await expect(go(page)).toBeFocused();
       await expect(input(page)).toHaveAttribute('placeholder', '');
 
+      await expect(example(page)).toHaveCount(0);
+
       await page.locator('h1').click();
-      await expect(input(page)).toHaveAttribute('placeholder', /\|$/);
-      const after = await input(page).getAttribute('placeholder');
-      const now = () => input(page).getAttribute('placeholder');
+      await expect(example(page)).toBeVisible();
+      const after = await example(page).textContent();
+      const now = () => example(page).textContent();
       await expect.poll(now, { timeout: 5000 }).not.toBe(after);
     });
 
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
 
-    test(`${label}: with reduced motion, the box shows give-it-a-try, still, without a cursor`, async ({ page }) => {
+    test(`${label}: with reduced motion, the box shows give-it-a-try, still, without a caret`, async ({ page }) => {
       await openForm(page, where, { still: true });
       for (let i = 0; i < 6; i += 1) {
         await expect(input(page)).toHaveAttribute('placeholder', FIRST);
+        await expect(example(page)).toHaveCount(0);
         await page.waitForTimeout(400);
       }
     });

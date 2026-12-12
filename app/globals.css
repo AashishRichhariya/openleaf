@@ -324,7 +324,19 @@ body {
 }
 
 .address-form-field {
-  @apply flex items-center min-w-0 flex-1;
+  @apply relative flex items-center min-w-0 flex-1;
+}
+
+/* The example names while they move, drawn where the placeholder is, with a caret after them */
+.address-form-example {
+  @apply absolute inset-y-0 left-0 right-11 flex items-center pl-3 overflow-hidden whitespace-pre
+         text-input-placeholder pointer-events-none select-none;
+}
+
+/* A text caret drawn with CSS, the same on every device: no font has to have it */
+.address-form-caret {
+  /* As the box's own caret (caret-accent), right after the last letter: 1px wide, 21px tall at 16px (as Chrome draws it) */
+  @apply inline-block shrink-0 w-px h-[1.3125em] -translate-y-px bg-accent;
 }
 
 .address-form-input {

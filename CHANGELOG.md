@@ -15,7 +15,7 @@ All notable changes to openleaf will be documented in this file.
 ### Changed
 
 - The address box, on the info and 404 pages: example names (`give-it-a-try`, `grocery-list`, ...) type themselves
-  in a loop, with a cursor, while it is empty and not focused (still, for visitors who prefer reduced motion), and it
+  in a loop, with a caret, while it is empty and not focused (still, for visitors who prefer reduced motion), and it
   empties when focused. Its hint always shows: "Type any name, or press Enter for a random page"
 - The 404 page: the box's example names replace the random suggestion drawn on every request, so the page is built
   once. An empty box opens a new document with a random name (→ is no longer disabled), and Tab no longer puts a name

@@ -38,7 +38,7 @@ export default function AddressForm({ newTab = false }: AddressFormProps) {
   const id = useId();
   const name = value.trim();
   const problem = name ? problemWith(name) : null;
-  const typed = useTypewriter(EXAMPLE_NAMES, !focused && !value);
+  const example = useTypewriter(EXAMPLE_NAMES, !focused && !value);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -59,12 +59,21 @@ export default function AddressForm({ newTab = false }: AddressFormProps) {
       <div className="address-form-row">
         <span className="address-form-prefix"><span className="address-form-site">openleaf</span>.xyz/</span>
         <div className="address-form-field">
+          {/*
+            * While the example names move, they are drawn over the empty box with a caret after them
+            * (a placeholder can't hold a caret); still, they are the placeholder, as the server drew it
+            */}
+          {example.moving && (
+            <span className="address-form-example" aria-hidden="true">
+              {example.text}<span className="address-form-caret" />
+            </span>
+          )}
           <input
             id={id}
             className="address-form-input"
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder={focused ? '' : typed}
+            placeholder={focused || example.moving ? '' : example.text}
             aria-describedby={`${id}-hint`}
             aria-invalid={!!problem}
             autoComplete="off"

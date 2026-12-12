@@ -38,9 +38,6 @@ export function typewriterStep(at: TypewriterAt, words: readonly string[]): Type
   return { index, length, phase: length === words[index].length ? 'shown' : 'typing' };
 }
 
-/** The cursor after the letters, while they move */
-export const TYPEWRITER_CURSOR = '|';
-
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 function prefersReducedMotion(): boolean {
@@ -54,15 +51,18 @@ function onMotionChange(changed: () => void): () => void {
 }
 
 /**
- * The words, typed letter by letter with a cursor after them, erased, then the next, in a loop. It
- * starts with the first word whole and no cursor, as the server drew it, and moves only while
- * `running`: paused, it stays where it was and goes on from there. Visitors who prefer reduced
- * motion get the first word, still, without a cursor.
+ * The words, typed letter by letter, erased, then the next, in a loop. It starts with the first word
+ * whole, as the server drew it, and moves only while `running`: paused, it stays where it was and
+ * goes on from there. `moving` is false on the server, while hydrating and for visitors who prefer
+ * reduced motion, who get the first word, still.
  */
-export function useTypewriter(words: readonly string[], running: boolean): string {
+export function useTypewriter(
+  words: readonly string[],
+  running: boolean,
+): { text: string; moving: boolean } {
   const [text, setText] = useState(words[0]);
   const at = useRef(typewriterStart(words));
-  // On the server and while hydrating, as reduced motion: still, and no cursor
+  // On the server and while hydrating, as reduced motion: still
   const still = useSyncExternalStore(onMotionChange, prefersReducedMotion, () => true);
   const moving = running && !still;
 
@@ -77,5 +77,5 @@ export function useTypewriter(words: readonly string[], running: boolean): strin
     return () => window.clearTimeout(timer);
   }, [moving, words]);
 
-  return moving ? `${text}${TYPEWRITER_CURSOR}` : text;
+  return { text, moving };
 }
