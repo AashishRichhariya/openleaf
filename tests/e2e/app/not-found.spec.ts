@@ -1,7 +1,8 @@
 /*
  * The 404 page (app/not-found): names that are never documents (reserved, too long) and paths no
  * route serves. It says the page isn't available, offers another address (openleaf.xyz/[name] →,
- * with a random suggestion as the placeholder), a blank page and the info page. Pages open
+ * with a random suggestion as the placeholder: the shared address form, see address-form.spec.ts),
+ * a blank page and the info page. Pages open
  * /humans.txt, not /favicon.ico: browsers abort their own requests for /favicon.ico.
  */
 
@@ -21,9 +22,9 @@ const NOT_FOUND = {
   'no route': '/a/b',
 };
 
-const input = (page: Page) => page.locator('.not-found-input');
+const input = (page: Page) => page.locator('.address-form-input');
 const go = (page: Page) => page.getByRole('button', { name: 'Open' });
-const hint = (page: Page) => page.locator('.not-found-hint');
+const hint = (page: Page) => page.locator('.address-form-hint');
 
 async function openNotFound(page: Page, path = '/humans.txt'): Promise<void> {
   await page.goto(path);
@@ -72,15 +73,26 @@ test('not found: the suggestion is a random name, new on every load', async ({ p
   }
 });
 
-test('not found: the box starts empty and unfocused, and → is disabled until a name is typed', async ({ page }) => {
+// 0.8.0: → was disabled until a name was typed; an empty box now opens the suggestion
+test('not found: the box starts empty and unfocused, and → is enabled: an empty box opens the suggestion', async ({ page }) => {
   await openNotFound(page);
   await expect(input(page)).toHaveValue('');
   await expect(input(page)).not.toBeFocused();
-  await expect(go(page)).toBeDisabled();
+  await expect(go(page)).toBeEnabled();
   await input(page).fill('   ');
-  await expect(go(page)).toBeDisabled();
+  await expect(go(page)).toBeEnabled();
   await input(page).fill('my-notes');
   await expect(go(page)).toBeEnabled();
+});
+
+test('not found: Enter in the empty box opens the suggestion, in the same tab', async ({ context, ed, page }) => {
+  await openNotFound(page, '/a/b');
+  const suggestion = await input(page).getAttribute('placeholder');
+  await input(page).focus();
+  await page.keyboard.press('Enter');
+  await page.waitForURL(`**/${suggestion}`);
+  await ed.ready();
+  expect(context.pages()).toHaveLength(1);
 });
 
 test('not found: Tab in the empty box puts the suggestion in, and the next Tab moves on', async ({ page }) => {
@@ -119,7 +131,7 @@ test('not found: Tab with a name typed, and Shift+Tab, move focus as usual', asy
 
 const REFUSED: [string, string][] = [
   ['ads.txt', 'This name is not available. Try another one.'],
-  ['INFO', 'This name is not available. Try another one.'],
+  ['ROBOTS.TXT', 'This name is not available. Try another one.'],
   ['notes/today', 'A name can\'t contain "/".'],
   ['..', 'Pick a name with letters or numbers.'],
   [TOO_LONG, 'That name is too long.'],
@@ -177,13 +189,31 @@ test('not found: "What is openleaf?" opens the info page', async ({ ed, page }) 
   await ed.ready();
 });
 
-test('not found: the Tab hint shows only while the empty box is focused', async ({ page }) => {
-  await openNotFound(page);
-  const tip = page.locator('.not-found-tip');
-  await expect(tip).toBeHidden();
-  await input(page).focus();
-  await expect(tip).toBeVisible();
-  await expect(tip).toHaveText('Type any name, or press Tab for the suggestion.');
-  await page.keyboard.type('x');
-  await expect(tip).toHaveCount(0);
+// 0.8.0: the hint showed only while the empty box was focused, with a keyboard
+test('not found: the Enter tip shows while the box is empty, the Tab tip instead while focused with a keyboard',
+  async ({ page }) => {
+    await openNotFound(page);
+    await expect(hint(page)).toHaveText(/Type any name, or press Enter for a random page\./);
+    await expect(page.getByText('Type any name, or press Enter for a random page.')).toBeVisible();
+    await expect(page.getByText('Type any name, or press Tab for the suggestion.')).toBeHidden();
+    await input(page).focus();
+    await expect(page.getByText('Type any name, or press Tab for the suggestion.')).toBeVisible();
+    await expect(page.getByText('Type any name, or press Enter for a random page.')).toBeHidden();
+    await page.keyboard.type('x');
+    await expect(hint(page)).toHaveText('');
+    await page.keyboard.press('Backspace');
+    await page.locator('#not-found-title').click();
+    await expect(page.getByText('Type any name, or press Enter for a random page.')).toBeVisible();
+  });
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+
+  test('not found: on a phone, the Enter tip shows also while the box is focused', async ({ browserName, page }) => {
+    test.skip(browserName === 'firefox', 'Firefox has no mobile emulation (isMobile)');
+    await openNotFound(page);
+    await input(page).focus();
+    await expect(page.getByText('Type any name, or press Enter for a random page.')).toBeVisible();
+    await expect(page.getByText('Type any name, or press Tab for the suggestion.')).toBeHidden();
+  });
 });

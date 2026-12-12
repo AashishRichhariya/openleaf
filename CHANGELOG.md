@@ -4,6 +4,21 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
+### Added
+
+- The info page has the address box under "Welcome to openleaf": example names type themselves into it in a loop
+  (still, for visitors who prefer reduced motion), and it opens the visitor's own document in a new tab. An empty box
+  opens a new document with a random name. The title is now part of the page, no longer of `content/info.json`
+
+### Changed
+
+- The 404 page's address box: an empty box opens the suggestion (→ is no longer disabled), its hint always shows
+  ("Type any name, or press Enter for a random page", the Tab tip while focused with a keyboard), and `info` opens the
+  info page instead of being refused. The names crawlers ask for (`robots.txt`, `sitemap.xml`, ...) stay refused
+- The address box is one component for both pages (`app/components/address-form`)
+
 ## [0.7.6] - 2026-12-02
 
 ### Changed

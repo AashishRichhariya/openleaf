@@ -12,36 +12,6 @@
             "format": 0,
             "style": "",
             "detail": 0,
-            "text": "Welcome to openleaf",
-            "type": "text",
-            "version": 1
-          }
-        ],
-        "indent": 0,
-        "format": "center",
-        "textStyle": "",
-        "tag": "h1",
-        "type": "heading",
-        "version": 1,
-        "direction": "ltr"
-      },
-      {
-        "children": [],
-        "indent": 0,
-        "format": "",
-        "textStyle": "",
-        "type": "paragraph",
-        "version": 1,
-        "direction": "ltr",
-        "textFormat": 0
-      },
-      {
-        "children": [
-          {
-            "mode": "normal",
-            "format": 0,
-            "style": "",
-            "detail": 0,
             "text": "A minimalist online editor",
             "type": "text",
             "version": 1

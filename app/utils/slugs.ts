@@ -43,6 +43,17 @@ export function isServedSlug(slug: string): boolean {
   return SERVED_SLUGS.has(slug.toLowerCase());
 }
 
+/**
+ * A reserved name the address form (components/address-form) may still open: a page made for
+ * people to read. The other served names are for crawlers, and stay refused there.
+ */
+const READER_SLUGS = new Set(['info']);
+
+/** Whether the address form refuses the name: reserved, and not a page made for people */
+export function isRefusedByForm(slug: string): boolean {
+  return isReservedSlug(slug) && !READER_SLUGS.has(slug.toLowerCase());
+}
+
 /** A name that is never a document and has no route (see NEVER_DOCUMENT_SLUGS) */
 export function isNeverDocumentSlug(slug: string): boolean {
   return NEVER_DOCUMENT_SLUGS.has(slug.toLowerCase());

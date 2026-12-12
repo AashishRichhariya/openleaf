@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 
 import { generateRandomSlug } from '@/server/document-utils';
 
-import AddressForm from './components/not-found/AddressForm';
+import AddressForm from './components/address-form/AddressForm';
 import { NOT_FOUND_TITLE } from './utils/site';
 
 import type { Metadata } from 'next';

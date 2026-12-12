@@ -271,6 +271,15 @@ body {
   @apply border-0 bg-transparent text-text-secondary text-lg leading-none cursor-pointer;
 }
 
+/* The info page's header (app/info): its title, then the address form, above the editor's sheet */
+.info-header {
+  @apply w-full flex flex-col items-center px-6 pt-10 pb-8 text-center bg-background max-sm:pt-8 max-sm:pb-6;
+}
+
+.info-title {
+  @apply mb-8 text-4xl font-bold text-text max-sm:mb-6 max-sm:text-3xl;
+}
+
 /* The 404 page (app/not-found): centred on the page, not a sheet to write on */
 .not-found-root {
   @apply grow w-full flex items-center justify-center px-6 pb-24 bg-background max-sm:pb-16;
@@ -281,87 +290,96 @@ body {
 }
 
 .not-found-title {
-  @apply text-3xl font-semibold text-text max-sm:text-2xl;
+  @apply mb-10 text-3xl font-semibold text-text max-sm:text-2xl;
 }
 
-.not-found-form {
-  /* A little wider than the heading, so that most suggestions show whole */
-  @apply w-full max-w-100 mt-10;
+/* The address form (components/address-form): on the 404 page and the info page */
+.address-form {
+  /* A little wider than the heading, so that most names show whole */
+  @apply w-full max-w-100;
 }
 
-.not-found-label {
+.address-form-label {
   @apply block mb-3 text-text-secondary;
 }
 
 /* One field, like a browser's address bar: the fixed openleaf.xyz/ segment, then the name */
-.not-found-row {
+.address-form-row {
   @apply flex items-stretch w-full overflow-hidden bg-input-bg border border-input-border rounded-squircle-sm
          transition-[border-color,box-shadow] duration-150;
 }
 
-.not-found-row:focus-within {
+.address-form-row:focus-within {
   @apply border-input-focus-border;
   box-shadow: 0 0 0 3px var(--input-focus-shadow);
 }
 
-.not-found-prefix {
+.address-form-prefix {
   @apply shrink-0 flex items-center px-2.5 font-mono text-[0.9375rem] text-text-secondary
          bg-surface-medium-darker border-r border-input-border select-none;
 }
 
-.not-found-site {
+.address-form-site {
   @apply font-semibold text-primary;
 }
 
-.not-found-field {
+.address-form-field {
   @apply flex items-center min-w-0 flex-1;
 }
 
-.not-found-input {
+.address-form-input {
   @apply min-w-0 flex-1 pl-3 py-2 bg-transparent text-ellipsis text-input-text placeholder:text-input-placeholder
          outline-invisible caret-accent;
 }
 
-.not-found-go {
+.address-form-go {
   @apply shrink-0 flex items-center justify-center m-1 size-8 rounded-squircle-xs border-0
          bg-primary text-text cursor-pointer transition-[background-color,color] duration-150;
 }
 
-.not-found-go:hover:not(:disabled) {
+.address-form-go:hover:not(:disabled) {
   @apply bg-primary-80;
 }
 
-.not-found-go:focus-visible {
+.address-form-go:focus-visible {
   @apply outline-2 outline-offset-2 outline-input-focus-border;
 }
 
-.not-found-go:disabled {
+.address-form-go:disabled {
   @apply bg-transparent text-text-disabled cursor-default;
 }
 
-.not-found-go svg {
+.address-form-go svg {
   @apply size-5 fill-none stroke-current;
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.not-found-hint {
+.address-form-hint {
   @apply min-h-5 mt-3 text-sm;
 }
 
-.not-found-problem {
+.address-form-problem {
   @apply text-orange-300;
 }
 
-/* With a keyboard, while the empty box is focused */
-.not-found-tip {
-  @apply invisible text-text-tertiary;
+.address-form-tip {
+  @apply text-text-tertiary;
+}
+
+/* The 404 page's Tab tip: with a keyboard, while the form is focused, instead of the Enter tip */
+.address-form-tip-tab {
+  @apply hidden;
 }
 
 @media (pointer: fine) {
-  .not-found-form:focus-within .not-found-tip {
-    @apply visible;
+  .address-form:focus-within .address-form-tip-tab {
+    @apply inline;
+  }
+
+  .address-form:focus-within .address-form-tip-tab + .address-form-tip-enter {
+    @apply hidden;
   }
 }
 
