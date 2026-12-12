@@ -336,8 +336,8 @@ body {
 
 /* A text caret drawn with CSS, the same on every device: no font has to have it */
 .address-form-caret {
-  /* As the box's own caret (caret-accent), right after the last letter: 1px wide, 21px tall at 16px (as Chrome draws it) */
-  @apply inline-block shrink-0 w-px h-[1.3125em] -translate-y-px bg-accent;
+  /* As the box's own caret (caret-accent), right after the last letter: 1px wide, 21px tall at 16px */
+  @apply inline-block shrink-0 w-px h-[1.3125em] bg-accent;
 }
 
 .address-form-input {
