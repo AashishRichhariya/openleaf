@@ -185,11 +185,13 @@ for (const where of Object.keys(PAGES) as Where[]) {
 
   test(`${label}: the caret is drawn right after the last letter, as the box's own caret`, async ({ page }) => {
     await openForm(page, where);
-    const box = await page.evaluate(() => {
-      const shown = document.querySelector('.address-form-example')!;
+    // Measured while letters show: between two names the caret is alone
+    const measure = () => page.evaluate(() => {
+      const shown = document.querySelector('.address-form-example');
+      if (!(shown?.firstChild instanceof Text)) return null;
       const caretBox = shown.querySelector('.address-form-caret')!.getBoundingClientRect();
       const range = document.createRange();
-      range.selectNodeContents(shown.firstChild ?? shown);
+      range.selectNodeContents(shown.firstChild);
       const text = range.getBoundingClientRect();
       const input = document.querySelector('.address-form-input')!.getBoundingClientRect();
       return {
@@ -202,6 +204,9 @@ for (const where of Object.keys(PAGES) as Where[]) {
         inInput: caretBox.top >= input.top && caretBox.bottom <= input.bottom,
       };
     });
+    let box: Awaited<ReturnType<typeof measure>> = null;
+    await expect.poll(async () => (box = await measure()) !== null, { intervals: [20] }).toBe(true);
+    box = box!;
     expect(box.gap).toBeGreaterThanOrEqual(0);
     expect(box.gap).toBeLessThanOrEqual(0.5);
     expect(box.width).toBe(1);
