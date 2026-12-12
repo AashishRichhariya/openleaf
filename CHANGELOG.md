@@ -23,6 +23,8 @@ All notable changes to openleaf will be documented in this file.
 - `info` typed in the address box opens the info page instead of being refused. The names crawlers ask for
   (`robots.txt`, `sitemap.xml`, ...) stay refused
 - The address box is one component for both pages (`app/components/address-form`)
+- Every page: a gap under the editor's sheet (16px, 12px on phones), so that its rounded bottom ends above the bottom
+  of the page
 
 ## [0.7.6] - 2026-12-02
 
