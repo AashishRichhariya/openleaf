@@ -46,17 +46,18 @@ async function openForm(page: Page, where: Where, { still = false } = {}): Promi
 
 /** The document `act` opens: in a new tab on the info page, in this one on the 404 page */
 async function opened(page: Page, where: Where, act: () => Promise<void>): Promise<Editor> {
+  let tab = page;
   if (PAGES[where].newTab) {
-    const [tab] = await Promise.all([page.context().waitForEvent('page'), act()]);
-    const ed = new Editor(tab);
-    await ed.ready();
-    return ed;
+    [tab] = await Promise.all([page.context().waitForEvent('page'), act()]);
+  } else {
+    const from = page.url();
+    await act();
+    await page.waitForURL((url) => url.href !== from);
   }
-  const from = page.url();
-  await act();
-  await page.waitForURL((url) => url.href !== from);
-  const ed = new Editor(page);
+  const ed = new Editor(tab);
   await ed.ready();
+  // The document's name, as Editor.open sets it
+  ed.slug = decodeURIComponent(new URL(tab.url()).pathname.slice(1));
   return ed;
 }
 
@@ -64,7 +65,9 @@ async function opened(page: Page, where: Where, act: () => Promise<void>): Promi
 
 scenario('info: a name typed in the address box opens its document in a new tab, which saves', async (ed) => {
   const { page } = ed;
-  await openForm(page, 'info');
+  // Still, so that what is recorded doesn't depend on where the example names are
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openForm(page, 'info', { still: true });
   const name = newSlug();
   await input(page).click();
   await page.keyboard.type(name);
@@ -75,6 +78,9 @@ scenario('info: a name typed in the address box opens its document in a new tab,
   const where = new URL(mine.page.url()).pathname === `/${name}` ? 'the name typed' : mine.page.url();
   await mine.page.close();
   await page.bringToFront();
+  // The name is new on every run: the box is recorded empty
+  await expect(input(page)).toHaveValue(name);
+  await input(page).fill('');
   return `new tab: ${where}; this tab: ${new URL(page.url()).pathname}`;
 }, { persist: false });
 
