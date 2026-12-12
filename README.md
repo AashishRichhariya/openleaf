@@ -11,7 +11,7 @@ download or setup.
 
 ![The openleaf info page: choose your own address, or press Enter for a random page](docs/info-page.png)
 
-**Try it out:** [openleaf.xyz](https://openleaf.xyz)
+**Try it out:** [openleaf.xyz](https://www.openleaf.xyz)
 
 ## How It Works
 
