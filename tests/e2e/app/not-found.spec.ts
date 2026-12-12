@@ -1,7 +1,8 @@
 /*
  * The 404 page (app/not-found): names that are never documents (reserved, too long) and paths no
- * route serves. It says the page isn't available, offers another address (openleaf.xyz/[name] →,
- * with a random suggestion as the placeholder), a blank page and the info page. Pages open
+ * route serves. It says the page isn't available, offers another address (openleaf.xyz/[name] →, the
+ * address form shared with the info page: what it does on both pages is in address-form.spec.ts) and
+ * the info page. Pages open
  * /humans.txt, not /favicon.ico: browsers abort their own requests for /favicon.ico.
  */
 
@@ -21,13 +22,15 @@ const NOT_FOUND = {
   'no route': '/a/b',
 };
 
-const input = (page: Page) => page.locator('.not-found-input');
+const input = (page: Page) => page.locator('.address-form-input');
 const go = (page: Page) => page.getByRole('button', { name: 'Open' });
-const hint = (page: Page) => page.locator('.not-found-hint');
+const hint = (page: Page) => page.locator('.address-form-hint');
 
 async function openNotFound(page: Page, path = '/humans.txt'): Promise<void> {
   await page.goto(path);
   await expect(input(page)).toBeVisible();
+  // React has the form once the example names move
+  await expect(page.locator('.address-form-example')).toBeVisible();
 }
 
 // Scenario: what a user does ----------------------------------------------------------------------
@@ -59,49 +62,9 @@ for (const [kind, path] of Object.entries(NOT_FOUND)) {
   });
 }
 
-test('not found: the suggestion is a random name, new on every load', async ({ page }) => {
-  for (const path of ['/a/b', '/humans.txt']) {
-    const seen = new Set<string>();
-    for (let i = 0; i < 4; i += 1) {
-      await openNotFound(page, path);
-      const suggestion = await input(page).getAttribute('placeholder');
-      expect(suggestion, path).toMatch(/^[a-z]+(-[a-z]+)+$/);
-      seen.add(suggestion!);
-    }
-    expect(seen.size, path).toBeGreaterThan(2);
-  }
-});
-
-test('not found: the box starts empty and unfocused, and → is disabled until a name is typed', async ({ page }) => {
-  await openNotFound(page);
-  await expect(input(page)).toHaveValue('');
-  await expect(input(page)).not.toBeFocused();
-  await expect(go(page)).toBeDisabled();
-  await input(page).fill('   ');
-  await expect(go(page)).toBeDisabled();
-  await input(page).fill('my-notes');
-  await expect(go(page)).toBeEnabled();
-});
-
-test('not found: Tab in the empty box puts the suggestion in, and the next Tab moves on', async ({ page }) => {
-  await openNotFound(page);
-  const suggestion = await input(page).getAttribute('placeholder');
-  await input(page).focus();
-  await page.keyboard.press('Tab');
-  await expect(input(page)).toHaveValue(suggestion!);
-  await expect(input(page)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(go(page)).toBeFocused();
-});
-
-test('not found: → (right arrow) in the empty box puts the suggestion in', async ({ page }) => {
-  await openNotFound(page);
-  const suggestion = await input(page).getAttribute('placeholder');
-  await input(page).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(input(page)).toHaveValue(suggestion!);
-});
-
+// 0.8.0: the random suggestion drawn on every load (Tab or → put it in, an empty box opened it, a
+// tip said so while focused with a keyboard) gave way to the example names typed in a loop, the same
+// on both pages: address-form.spec.ts. Tab with a name typed still moves on as usual.
 test('not found: Tab with a name typed, and Shift+Tab, move focus as usual', async ({ page }) => {
   await openNotFound(page);
   await input(page).focus();
@@ -119,7 +82,7 @@ test('not found: Tab with a name typed, and Shift+Tab, move focus as usual', asy
 
 const REFUSED: [string, string][] = [
   ['ads.txt', 'This name is not available. Try another one.'],
-  ['INFO', 'This name is not available. Try another one.'],
+  ['ROBOTS.TXT', 'This name is not available. Try another one.'],
   ['notes/today', 'A name can\'t contain "/".'],
   ['..', 'Pick a name with letters or numbers.'],
   [TOO_LONG, 'That name is too long.'],
@@ -148,26 +111,16 @@ test('not found: Enter opens the name typed, as typed, trimmed and encoded', asy
   await expect(page).toHaveTitle(`openleaf | ${name}`);
 });
 
-test('not found: → opens the suggestion once it is put in', async ({ ed, page }) => {
-  await openNotFound(page, '/a/b');
-  const suggestion = await input(page).getAttribute('placeholder');
-  await input(page).focus();
-  await page.keyboard.press('Tab');
-  await go(page).click();
-  await page.waitForURL(`**/${suggestion}`);
-  await ed.ready();
-});
-
-test('not found: "Give me a blank page" opens a new empty document in the same tab', async ({ context, ed, page }) => {
+// 0.8.0: the "Give me a blank page" link is gone, as an empty box and Enter opens a new document
+// with a random name (address-form.spec.ts)
+test('not found: the only link under the box is "What is openleaf?", centred under it', async ({ page }) => {
   await openNotFound(page);
-  const link = page.getByRole('link', { name: 'Give me a blank page' });
-  await expect(link).toHaveAttribute('href', '/');
-  await expect(link).not.toHaveAttribute('target');
-  await link.click();
-  await page.waitForURL((url) => /^\/[a-z]+(-[a-z]+)+$/.test(url.pathname));
-  await ed.ready();
-  await expect(ed.root).toHaveText('');
-  expect(context.pages()).toHaveLength(1);
+  const links = page.locator('.not-found-links a');
+  await expect(links).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Give me a blank page' })).toHaveCount(0);
+  const link = (await links.first().boundingBox())!;
+  const row = (await page.locator('.address-form-row').boundingBox())!;
+  expect(Math.abs((link.x + link.width / 2) - (row.x + row.width / 2))).toBeLessThanOrEqual(1);
 });
 
 test('not found: "What is openleaf?" opens the info page', async ({ ed, page }) => {
@@ -175,15 +128,4 @@ test('not found: "What is openleaf?" opens the info page', async ({ ed, page }) 
   await page.getByRole('link', { name: 'What is openleaf?' }).click();
   await page.waitForURL('**/info');
   await ed.ready();
-});
-
-test('not found: the Tab hint shows only while the empty box is focused', async ({ page }) => {
-  await openNotFound(page);
-  const tip = page.locator('.not-found-tip');
-  await expect(tip).toBeHidden();
-  await input(page).focus();
-  await expect(tip).toBeVisible();
-  await expect(tip).toHaveText('Type any name, or press Tab for the suggestion.');
-  await page.keyboard.type('x');
-  await expect(tip).toHaveCount(0);
 });

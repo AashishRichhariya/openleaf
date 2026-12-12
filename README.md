@@ -9,9 +9,9 @@
 **openleaf** is a free, minimalist online notepad and rich text editor. Open any URL and start writing: no account,
 download or setup.
 
-![image](https://github.com/user-attachments/assets/ed490943-4bbf-4513-8ff3-2a60ec40a143)
+![The openleaf info page: choose your own address, or press Enter for a random page](docs/info-page.png)
 
-**Try it out:** [openleaf.xyz](https://openleaf.xyz)
+**Try it out:** [openleaf.xyz](https://www.openleaf.xyz)
 
 ## How It Works
 

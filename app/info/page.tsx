@@ -1,5 +1,6 @@
 import content from '@/content/info.json';
 
+import AddressForm from '../components/address-form/AddressForm';
 import EditorContainer from '../components/editor/EditorContainer';
 import {
   FEATURES,
@@ -22,6 +23,8 @@ import type { Metadata } from 'next';
  * holds the whole content, drawn by the editor's own code at build time, and the editor then takes
  * over with the same content. Visitors can type and play, but nothing is ever sent: the editor runs
  * as for a read-only document, without saving, and the server refuses saves to `info` anyway.
+ * Above it, the page's title and the address form, which opens the visitor's own document in a new
+ * tab: this page saves nothing, so visitors need a clear way to a page that does.
  */
 export const dynamic = 'force-static';
 
@@ -65,6 +68,10 @@ export default function InfoPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA_JSON }} />
+      <section className="info-header" aria-labelledby="info-title">
+        <h1 id="info-title" className="info-title">Welcome to openleaf</h1>
+        <AddressForm newTab />
+      </section>
       <EditorContainer
         slug="info"
         initialContent={JSON.stringify(INFO)}

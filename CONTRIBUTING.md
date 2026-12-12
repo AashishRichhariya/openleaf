@@ -44,6 +44,10 @@ Both commands only use DynamoDB Local (`http://127.0.0.1:*`, tables named `openl
 else. Equations can't be used on the info page: its HTML is drawn at build time, and equations are drawn in the
 browser.
 
+The title ("Welcome to openleaf") and the address box under it are not in `content/info.json`: they are part of the
+page, in `app/info/page.tsx`. The box's example names and their timing are in
+`app/components/address-form/examples.ts`.
+
 ## Reporting Bugs and Ideas
 
 ### Reporting Bugs
@@ -117,6 +121,7 @@ openleaf/
 │   ├── info/             # The info page, built from content/info.json
 │   ├── components/       # React components
 │   │   ├── editor/       # Editor components
+│   │   ├── address-form/ # openleaf.xyz/[name] →, on the 404 and info pages
 │   │   ├── analytics/    # Analytics components
 │   │   └── social-links/ # Social link components
 │   ├── hooks/            # Custom React hooks

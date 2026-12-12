@@ -55,20 +55,20 @@ for (const [name, content] of Object.entries(CONTENT)) {
   }
 }
 
-// The 404 page (app/not-found). Its suggestion is random, so screenshots show a fixed one
+// The 404 page (app/not-found). With reduced motion, its address box shows its first example name,
+// still
 const NOT_FOUND_STATES: Record<string, (page: Page) => Promise<void>> = {
   'empty': async () => {},
-  'focused': async (page) => page.locator('.not-found-input').focus(),
-  'reserved': async (page) => page.locator('.not-found-input').fill('ads.txt'),
+  'focused': async (page) => page.locator('.address-form-input').focus(),
+  'reserved': async (page) => page.locator('.address-form-input').fill('ads.txt'),
 };
 
 for (const [state, steps] of Object.entries(NOT_FOUND_STATES)) {
   for (const width of [1280, 390]) {
     test(`visual: the 404 page ${state} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 640 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/humans.txt');
-      const input = page.locator('.not-found-input');
-      await input.evaluate((element) => element.setAttribute('placeholder', 'curious-green-otter'));
       await steps(page);
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await page.waitForTimeout(300);
@@ -77,15 +77,37 @@ for (const [state, steps] of Object.entries(NOT_FOUND_STATES)) {
   }
 }
 
-// The info page (app/info), whole, once the editor has taken over
+// The info page (app/info), whole, once the editor has taken over. With reduced motion, its address
+// box shows its first example name, still.
 for (const width of [1280, 390]) {
   test(`visual: the info page at ${width}px`, async ({ ed, page }) => {
     await page.setViewportSize({ width, height: 780 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/info');
     await ed.ready();
     await page.waitForTimeout(300);
     await expectScreenshot(page, `info-${width}.png`, { fullPage: true });
   });
+}
+
+// The info page's address box, focused (empty, the typing stopped) and with a name refused
+const INFO_STATES: Record<string, (page: Page) => Promise<void>> = {
+  'focused': async (page) => page.locator('.address-form-input').focus(),
+  'reserved': async (page) => page.locator('.address-form-input').fill('robots.txt'),
+};
+
+for (const [state, steps] of Object.entries(INFO_STATES)) {
+  for (const width of [1280, 390]) {
+    test(`visual: the info page's address box ${state} at ${width}px`, async ({ ed, page }) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/info');
+      await ed.ready();
+      await steps(page);
+      await page.waitForTimeout(300);
+      await expectScreenshot(page, `info-address-${state}-${width}.png`);
+    });
+  }
 }
 
 const OPENED: Record<string, [object | undefined, (ed: Editor) => Promise<void>]> = {
