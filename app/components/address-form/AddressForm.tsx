@@ -20,18 +20,13 @@ function problemWith(name: string): string | null {
   return null;
 }
 
-interface AddressFormProps {
-  /** Opens in a new tab, and leaves this page as it is (the info page) */
-  newTab?: boolean;
-}
-
 /**
  * openleaf.xyz/[name] →: opens the document of the name typed (app/not-found, app/info). The example
  * names type themselves in as the placeholder while the box is empty and not focused. They are
  * shared by everyone, so they are never put in: the box empties when focused, and an empty box
  * opens / (a new document with a random name).
  */
-export default function AddressForm({ newTab = false }: AddressFormProps) {
+export default function AddressForm() {
   const router = useRouter();
   const [value, setValue] = useState('');
   const [focused, setFocused] = useState(false);
@@ -43,9 +38,7 @@ export default function AddressForm({ newTab = false }: AddressFormProps) {
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (problem) return;
-    const href = `/${encodeURIComponent(name)}`;
-    if (newTab) window.open(href, '_blank', 'noopener');
-    else router.push(href);
+    router.push(`/${encodeURIComponent(name)}`);
   };
 
   // Focus moving between the box and → is still focus in the form
