@@ -243,7 +243,8 @@ body {
 }
 
 .editor-root {
-  @apply grow w-full flex justify-center bg-background;
+  /* A gap under the sheet, so that it ends above the bottom of the page */
+  @apply grow w-full flex justify-center pb-4 bg-background max-sm:pb-3;
 }
 
 .editor-area {
