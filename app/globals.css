@@ -388,10 +388,6 @@ body {
   @apply text-link transition-colors duration-200 hover:text-link-hover hover:underline;
 }
 
-.not-found-dot {
-  @apply text-text-tertiary;
-}
-
 /* Tooltip: a short label below what it describes, on hover and keyboard focus (components/ui/Tooltip) */
 .tooltip-anchor {
   @apply relative inline-flex;

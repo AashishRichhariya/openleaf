@@ -1,8 +1,8 @@
 /*
  * The 404 page (app/not-found): names that are never documents (reserved, too long) and paths no
  * route serves. It says the page isn't available, offers another address (openleaf.xyz/[name] →, the
- * address form shared with the info page: what it does on both pages is in address-form.spec.ts), a
- * blank page and the info page. Pages open
+ * address form shared with the info page: what it does on both pages is in address-form.spec.ts) and
+ * the info page. Pages open
  * /humans.txt, not /favicon.ico: browsers abort their own requests for /favicon.ico.
  */
 
@@ -111,16 +111,16 @@ test('not found: Enter opens the name typed, as typed, trimmed and encoded', asy
   await expect(page).toHaveTitle(`openleaf | ${name}`);
 });
 
-test('not found: "Give me a blank page" opens a new empty document in the same tab', async ({ context, ed, page }) => {
+// 0.8.0: the "Give me a blank page" link is gone, as an empty box and Enter opens a new document
+// with a random name (address-form.spec.ts)
+test('not found: the only link under the box is "What is openleaf?", centred under it', async ({ page }) => {
   await openNotFound(page);
-  const link = page.getByRole('link', { name: 'Give me a blank page' });
-  await expect(link).toHaveAttribute('href', '/');
-  await expect(link).not.toHaveAttribute('target');
-  await link.click();
-  await page.waitForURL((url) => /^\/[a-z]+(-[a-z]+)+$/.test(url.pathname));
-  await ed.ready();
-  await expect(ed.root).toHaveText('');
-  expect(context.pages()).toHaveLength(1);
+  const links = page.locator('.not-found-links a');
+  await expect(links).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Give me a blank page' })).toHaveCount(0);
+  const link = (await links.first().boundingBox())!;
+  const row = (await page.locator('.address-form-row').boundingBox())!;
+  expect(Math.abs((link.x + link.width / 2) - (row.x + row.width / 2))).toBeLessThanOrEqual(1);
 });
 
 test('not found: "What is openleaf?" opens the info page', async ({ ed, page }) => {

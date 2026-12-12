@@ -19,7 +19,7 @@ All notable changes to openleaf will be documented in this file.
   empties when focused. Its hint always shows: "Type any name, or press Enter for a random page"
 - The 404 page: the box's example names replace the random suggestion drawn on every request, so the page is built
   once. An empty box opens a new document with a random name (→ is no longer disabled), and Tab no longer puts a name
-  in
+  in. The "Give me a blank page" link is gone (an empty box does it); "What is openleaf?" stays, centred
 - `info` typed in the address box opens the info page instead of being refused. The names crawlers ask for
   (`robots.txt`, `sitemap.xml`, ...) stay refused
 - The address box is one component for both pages (`app/components/address-form`)

@@ -21,10 +21,8 @@ export default function NotFound() {
       <section className="not-found-content" aria-labelledby="not-found-title">
         <h1 id="not-found-title" className="not-found-title">This page isn&apos;t available.</h1>
         <AddressForm />
+        {/* A blank page is an empty box and Enter (0.8.0: the "Give me a blank page" link is gone) */}
         <p className="not-found-links">
-          {/* As the navbar logo, which opens a new document, but in this tab: this one is a dead end */}
-          <Link href="/" prefetch={false} className="not-found-link">Give me a blank page</Link>
-          <span aria-hidden="true" className="not-found-dot">·</span>
           <Link href="/info" className="not-found-link">What is openleaf?</Link>
         </p>
       </section>
