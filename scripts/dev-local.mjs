@@ -5,7 +5,8 @@
 // 2. Creates the openleaf-local-dev table if it's missing.
 // 3. Runs `next dev` with local settings set in its environment. Next.js never overrides a
 //    variable that is already set (even to ''), so .env.local can't point it anywhere else, and
-//    logs and analytics go nowhere.
+//    logs and analytics go nowhere. Only `pnpm umami:local` (scripts/umami-local.mjs) turns analytics
+//    on, to a local Umami, by setting OPENLEAF_LOCAL_UMAMI; any URL in it that isn't loopback is refused.
 //
 // Arguments are passed to `next dev` (e.g. pnpm dev:local -p 3001).
 import { spawn, spawnSync } from 'node:child_process';
@@ -24,10 +25,15 @@ function fail(message) {
 }
 
 let settings;
+let env;
 try {
   settings = localSettings(DEV_LOCAL);
+  // Checked before anything starts
+  const umami = process.env.OPENLEAF_LOCAL_UMAMI ? JSON.parse(process.env.OPENLEAF_LOCAL_UMAMI) : null;
+  env = devLocalEnv(process.env, umami);
+  delete env.OPENLEAF_LOCAL_UMAMI;
 } catch (error) {
-  if (error instanceof LocalOnlyError) fail(error.message);
+  if (error instanceof LocalOnlyError || error instanceof SyntaxError) fail(error.message);
   throw error;
 }
 const { endpoint, table } = settings;
@@ -71,7 +77,6 @@ if (!(await answers())) await startDatabase();
 if (await ensureTable(client, table)) console.log(`dev:local: created the table ${table}`);
 console.log(`dev:local: DynamoDB Local at ${endpoint}, table ${table}`);
 
-const env = devLocalEnv(process.env);
 const next = spawn(path.join(ROOT, 'node_modules', '.bin', 'next'), ['dev', ...process.argv.slice(2)], {
   cwd: ROOT,
   env,

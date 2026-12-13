@@ -3,99 +3,27 @@
  * address bar, ad tags included, and Umami still gets the address as it arrived, once, on the visit's
  * first pageview (components/analytics/AddressCleanup).
  *
- * The e2e build has no Umami, so these tests add the real tracker to the page themselves (a copy in
- * fixtures/umami-script.js), with the attributes app/layout.tsx gives it, and catch what it sends.
- * Nothing leaves the machine. Which of the two loads first, the app or the tracker, is forced by
- * holding back the other one.
+ * The e2e build has no Umami, so these tests add the real tracker to the page themselves
+ * (support/umami.ts: a copy in fixtures/umami-script.js, with the attributes app/layout.tsx gives it),
+ * and catch what it sends. Nothing leaves the machine. Which of the two loads first, the app or the
+ * tracker, is forced by holding back the other one.
  */
-import fs from 'node:fs';
-import path from 'node:path';
-
 import { BEFORE_SEND } from '../../../app/components/analytics/umami';
 import { cleanAddress, KEPT_PARAMS } from '../../../app/utils/queryParams';
 import { newSlug } from '../support/db';
 import { expect, test } from '../support/test';
+import { settled, withTracker } from '../support/umami';
 
 import type { Page } from '@playwright/test';
 
-const TRACKER_URL = 'https://umami.e2e.invalid/script.js';
-const SEND_URL = 'https://gateway.umami.is/api/send';
-const TRACKER = fs.readFileSync(path.join(__dirname, '../fixtures/umami-script.js'), 'utf8');
 const REFERRER = 'https://www.reddit.com/';
 const TAGS = 'utm_source=reddit&utm_medium=paid&utm_campaign=launch-1&gclid=g1&rdt_cid=r1';
-
-interface Payload {
-  url: string;
-  referrer?: string;
-  name?: string;
-}
-
-interface Tracker {
-  /** Every pageview the tracker sent (events have a name, pageviews don't) */
-  pageviews: Payload[];
-}
-
-/**
- * Adds Umami's tracker to every page the test opens, in <head> as soon as it exists, and records
- * what it sends. `first` forces the order: 'app' holds the tracker until the address is clean;
- * 'tracker' runs it inline while the page loads, and holds the app's code until it has sent its
- * first pageview.
- */
-async function withTracker(page: Page, first: 'app' | 'tracker' | 'any' = 'any'): Promise<Tracker> {
-  const tracker: Tracker = { pageviews: [] };
-  let sentOne: () => void = () => undefined;
-  const firstSent = new Promise<void>((resolve) => { sentOne = resolve; });
-  await page.route(SEND_URL, async (route) => {
-    const { type, payload } = route.request().postDataJSON() as { type: string; payload: Payload };
-    if (type === 'event' && payload.name === undefined) tracker.pageviews.push(payload);
-    sentOne();
-    await route.fulfill({ contentType: 'application/json', body: '{}' });
-  });
-  await page.route(TRACKER_URL, async (route) => {
-    if (first === 'app') await expect.poll(() => page.url(), { timeout: 15000 }).not.toContain('?');
-    await route.fulfill({ contentType: 'text/javascript', body: TRACKER });
-  });
-  if (first === 'tracker') {
-    await page.route(/\/_next\/static\/chunks\/.*\.js$/, async (route) => {
-      await firstSent;
-      await route.continue();
-    });
-  }
-  await page.addInitScript(({ src, code, beforeSend }) => {
-    const add = () => {
-      const script = document.createElement('script');
-      // Inline, it runs at once, while the page is still loading; from a URL, when the route answers
-      if (code) script.textContent = code;
-      else script.src = src;
-      script.dataset.websiteId = 'e2e-website';
-      script.dataset.beforeSend = beforeSend;
-      document.head.appendChild(script);
-    };
-    // Init scripts run before the document has any element: add it as soon as <head> exists
-    if (document.head) add();
-    else {
-      const observer = new MutationObserver(() => {
-        if (!document.head) return;
-        observer.disconnect();
-        add();
-      });
-      observer.observe(document, { childList: true, subtree: true });
-    }
-  }, { src: TRACKER_URL, code: first === 'tracker' ? TRACKER : '', beforeSend: BEFORE_SEND });
-  return tracker;
-}
-
-/** Waits until nothing more is sent: the tracker sends a pageview 300 ms after the address changes */
-async function settled(tracker: Tracker, count: number): Promise<void> {
-  await expect.poll(() => tracker.pageviews.length).toBeGreaterThanOrEqual(count);
-  await new Promise((resolve) => setTimeout(resolve, 1500));
-}
 
 const bare = (page: Page) => new URL(page.url());
 
 for (const first of ['app', 'tracker'] as const) {
   test(`app: an ad link's tags leave the address bar and reach Umami once (${first} first)`, async ({ ed, page }) => {
-    const tracker = await withTracker(page, first);
+    const tracker = await withTracker(page, { first });
     const slug = newSlug();
     await page.goto(`/${slug}?${TAGS}`, { referer: REFERRER });
     await ed.ready();
@@ -218,3 +146,40 @@ test('app: the Umami script names the function that restores the tags', async ({
     BEFORE_SEND,
   )).toBe('function');
 });
+
+/** Calls the page's before-send function as the tracker does, and says whether it returned the payload itself */
+async function beforeSendIn(page: Page, type: string, payload: Record<string, unknown>) {
+  return page.evaluate(({ name, type, payload }) => {
+    type BeforeSend = (type: string, payload: unknown) => unknown;
+    const beforeSend = (window as unknown as Record<string, BeforeSend>)[name];
+    const result = beforeSend(type, payload);
+    return { same: result === payload, result };
+  }, { name: BEFORE_SEND, type, payload });
+}
+
+test('app: before-send passes every request that is not a pageview unchanged, even before the first pageview',
+  async ({ ed, page }) => {
+    // No tracker: the cleanup's state stays as it is until a pageview comes
+    const slug = newSlug();
+    await page.goto(`/${slug}?${TAGS}`);
+    await ed.ready();
+    await expect.poll(() => page.url()).not.toContain('?');
+    const clean = page.url();
+    const tagged = new URL(`/${slug}?${TAGS}`, clean).href;
+    for (const [type, payload] of [
+      ['event', { url: clean, referrer: '', name: 'some-event', data: { kind: 'x' } }],
+      ['event', { url: tagged, name: 'some-event' }],
+      ['identify', { url: clean, referrer: '', data: { id: 'x' } }],
+      ['performance', { url: clean, referrer: '', lcp: 1 }],
+      ['error', { url: clean, message: 'x' }],
+    ] as const) {
+      expect(await beforeSendIn(page, type, payload), `${type} ${JSON.stringify(payload)}`)
+        .toEqual({ same: true, result: payload });
+    }
+    // None of them took the first pageview's place: it still gets the address as it arrived
+    expect((await beforeSendIn(page, 'event', { url: clean, referrer: '' })).result).toEqual({ url: tagged, referrer: '' });
+    // And only once
+    expect(await beforeSendIn(page, 'event', { url: clean, referrer: '' })).toEqual({
+      same: true, result: { url: clean, referrer: '' },
+    });
+  });

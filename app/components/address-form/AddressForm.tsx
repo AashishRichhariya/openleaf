@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { FocusEvent, FormEvent, useId, useState } from 'react';
 
 import { fitsSlugLimit, isRefusedByForm } from '../../utils/slugs';
+import { track } from '../analytics/track';
 
 import { EXAMPLE_NAMES } from './examples';
 import { useTypewriter } from './useTypewriter';
@@ -25,8 +26,11 @@ function problemWith(name: string): string | null {
  * names type themselves in as the placeholder while the box is empty and not focused. They are
  * shared by everyone, so they are never put in: the box empties when focused, and an empty box
  * opens / (a new document with a random name).
+ *
+ * Each page opened sends Umami's address-open event (`page`: where the form is; `how`: a name typed,
+ * or a random one), later, with this page's path: the navigation never waits for it.
  */
-export default function AddressForm() {
+export default function AddressForm({ page }: { page: 'info' | '404' }) {
   const router = useRouter();
   const [value, setValue] = useState('');
   const [focused, setFocused] = useState(false);
@@ -38,6 +42,7 @@ export default function AddressForm() {
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (problem) return;
+    track('address-open', { page, how: name ? 'typed' : 'random' });
     router.push(`/${encodeURIComponent(name)}`);
   };
 

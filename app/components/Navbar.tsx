@@ -11,7 +11,8 @@ export default function Navbar() {
       <div className="navbar-container">
         <div className="navbar-logo">
           {/* It opens a new document in a new tab, so preloading it here is never used */}
-          <Link href="/" target="_blank" rel="noopener noreferrer" prefetch={false}>
+          {/* data-umami-event: Umami's tracker sends it on click. New tabs only (see IconLink) */}
+          <Link href="/" target="_blank" rel="noopener noreferrer" prefetch={false} data-umami-event="nav-logo">
             <Image
               src="/logo/animated-logo-minified.svg"
               alt="Openleaf Logo"
@@ -27,6 +28,7 @@ export default function Navbar() {
             icon={<InfoIcon />}
             label="How does it work?"
             tooltip="How does it work?"
+            event="nav-info"
           />
           {/* The last link, by the right edge: its tooltip lines up with that edge to stay on screen */}
           <IconLink
@@ -35,6 +37,7 @@ export default function Navbar() {
             label="openleaf on GitHub"
             tooltip="openleaf on GitHub"
             tooltipAlign="end"
+            event="nav-github"
           />
         </div>
       </div>

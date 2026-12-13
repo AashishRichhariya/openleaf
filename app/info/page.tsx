@@ -1,6 +1,7 @@
 import content from '@/content/info.json';
 
 import AddressForm from '../components/address-form/AddressForm';
+import InfoLinkEvents from '../components/analytics/InfoLinkEvents';
 import EditorContainer from '../components/editor/EditorContainer';
 import {
   FEATURES,
@@ -70,7 +71,7 @@ export default function InfoPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA_JSON }} />
       <section className="info-header" aria-labelledby="info-title">
         <h1 id="info-title" className="info-title">Welcome to openleaf</h1>
-        <AddressForm />
+        <AddressForm page="info" />
       </section>
       <EditorContainer
         slug="info"
@@ -78,6 +79,8 @@ export default function InfoPage() {
         isReadOnly
         staticHtml={renderEditorHtml(INFO)}
       />
+      {/* Umami's info-link event for links followed in the content; draws nothing */}
+      <InfoLinkEvents />
     </>
   );
 }

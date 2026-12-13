@@ -87,6 +87,7 @@ export default function RootLayout({
           <UmamiAnalytics 
             websiteId={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || ''}
             scriptUrl={process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || ''}
+            hostUrl={process.env.NEXT_PUBLIC_UMAMI_HOST_URL || undefined}
           />
           <TelemetryLoader />
         </main>
