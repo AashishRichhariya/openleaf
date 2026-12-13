@@ -20,7 +20,7 @@ export default function NotFound() {
     <div className="not-found-root">
       <section className="not-found-content" aria-labelledby="not-found-title">
         <h1 id="not-found-title" className="not-found-title">This page isn&apos;t available.</h1>
-        <AddressForm />
+        <AddressForm page="404" />
         {/* A blank page is an empty box and Enter (0.8.0: the "Give me a blank page" link is gone) */}
         <p className="not-found-links">
           <Link href="/info" className="not-found-link">What is openleaf?</Link>

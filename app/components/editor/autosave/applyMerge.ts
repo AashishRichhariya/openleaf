@@ -12,6 +12,9 @@ import {
 
 import { MergedBlock } from '@/app/utils/mergeDocuments';
 
+/** Marks the updates that bring in content from elsewhere (another tab, a recovered draft), not typed here */
+export const MERGE_TAG = 'openleaf-merge';
+
 /**
  * Change only the blocks a merge changed, so that the caret and what is being typed stay put
  */
@@ -48,6 +51,7 @@ export function applyMerge(editor: LexicalEditor, blocks: MergedBlock[]): void {
       }
       if (!hasFocus && $getSelection()) $setSelection(null);
       $addUpdateTag('skip-scroll-into-view');
+      $addUpdateTag(MERGE_TAG);
     },
     { discrete: true },
   );

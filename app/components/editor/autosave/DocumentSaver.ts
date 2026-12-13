@@ -82,7 +82,7 @@ function withoutHighlighting(node: SerializedBlock): SerializedBlock {
  * Whether content differs from the base at most in how code is highlighted. Highlighting loads
  * after the page, so it can arrive with an update that is not marked as Lexical's own.
  */
-function isOnlyHighlighted(content: DocumentContent, base: DocumentContent | null): boolean {
+export function isOnlyHighlighted(content: DocumentContent, base: DocumentContent | null): boolean {
   return toComparable(getBlocks(content).map(withoutHighlighting))
     === toComparable(getBlocks(base).map(withoutHighlighting));
 }

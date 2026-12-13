@@ -33,6 +33,7 @@ import {
   LinksPlugin,
   MarkdownShortcutPlugin,
   TablePlugin,
+  UsageEventsPlugin,
 } from './custom-plugins';
 import { OPENLEAF_TRANSFORMERS } from './custom-transformers/OpenleafTransformers';
 import { HTML_IMPORT } from './custom-utils/htmlImport';
@@ -174,6 +175,8 @@ export default function Editor({
           {/* A read-only document can be played with, as on 0.3.0, but is never saved. The server
               refuses to change it anyway. */}
           {!isReadOnly && <AutosavePlugin savedDocument={savedDocument} />}
+          {/* What writers do, for Umami (never what they write); not on read-only pages */}
+          {!isReadOnly && <UsageEventsPlugin savedDocument={savedDocument} />}
         </div>
       </LexicalComposer>
     </div>

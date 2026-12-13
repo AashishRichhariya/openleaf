@@ -47,6 +47,7 @@ import { $createInlineTableInputNode } from '../custom-nodes';
 import { $liftCaretLine } from '../custom-utils/codeBlockPlacement';
 
 import { INSERT_EQUATION_COMMAND } from './EquationPlugin';
+import { FEATURE_USED_COMMAND } from './UsageEventsPlugin';
 
 
 // /NxM: any size of up to two digits each, and longer tables up to 500 rows. A table much
@@ -462,7 +463,11 @@ export function ComponentPickerPlugin(): ReactElement {
   return (
     <LexicalTypeaheadMenuPlugin<ComponentPickerOption>
       onQueryChange={setQueryString}
-      onOpen={() => setIsOpen(true)}
+      onOpen={() => {
+        setIsOpen(true);
+        // For Umami (UsageEventsPlugin), which sends it later
+        editor.dispatchCommand(FEATURE_USED_COMMAND, 'slash-menu');
+      }}
       onClose={() => setIsOpen(false)}
       onSelectOption={onSelectOption}
       triggerFn={checkForTriggerMatch}
