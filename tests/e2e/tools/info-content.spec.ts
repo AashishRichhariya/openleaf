@@ -139,6 +139,7 @@ const PRODUCTION_LIKE = {
   OTEL_EXPORTER_OTLP_HEADERS: 'Authorization=Basic%20ZmFrZTpmYWtl',
   NEXT_PUBLIC_UMAMI_WEBSITE_ID: 'fake-website',
   NEXT_PUBLIC_UMAMI_SCRIPT_URL: 'https://umami.example.com/script.js',
+  NEXT_PUBLIC_UMAMI_HOST_URL: 'https://umami.example.com',
 };
 
 test('tools: dev:local gives next dev only local settings, whatever the environment holds', async () => {
@@ -162,9 +163,68 @@ test('tools: dev:local gives next dev only local settings, whatever the environm
     OTEL_EXPORTER_OTLP_HEADERS: '',
     NEXT_PUBLIC_UMAMI_WEBSITE_ID: '',
     NEXT_PUBLIC_UMAMI_SCRIPT_URL: '',
+    NEXT_PUBLIC_UMAMI_HOST_URL: '',
   });
   // Every setting the app reads from the environment is pinned (app/, server/ read no others)
   for (const [name, value] of Object.entries(PRODUCTION_LIKE)) {
     expect(env[name], name).not.toBe(value);
   }
+});
+
+/** devLocalEnv(env, umami) as JSON, or the error it throws */
+function devLocalEnvWith(env: Record<string, string>, umami: unknown) {
+  const result = spawnSync('node', ['--input-type=module', '-e',
+    'import { devLocalEnv } from "./scripts/local-db.mjs";'
+    + 'try { console.log(JSON.stringify(devLocalEnv(JSON.parse(process.argv[1]), JSON.parse(process.argv[2])))); }'
+    + 'catch (error) { console.log(JSON.stringify({ error: `${error.name}: ${error.message}` })); }',
+    JSON.stringify(env), JSON.stringify(umami)], { cwd: ENV.appDir, encoding: 'utf8' });
+  expect(result.status, result.stderr).toBe(0);
+  return JSON.parse(result.stdout);
+}
+
+const LOCAL_UMAMI = {
+  websiteId: '0b6f3f1e-1c3a-4c2e-9d3e-5d1f2a3b4c5d',
+  scriptUrl: 'http://127.0.0.1:3101/script.js',
+  hostUrl: 'http://127.0.0.1:3100',
+};
+
+test('tools: dev:local turns analytics on only for a local Umami that pnpm umami:local names', () => {
+  const env = devLocalEnvWith(PRODUCTION_LIKE, LOCAL_UMAMI);
+  expect(env.NEXT_PUBLIC_UMAMI_WEBSITE_ID).toBe(LOCAL_UMAMI.websiteId);
+  expect(env.NEXT_PUBLIC_UMAMI_SCRIPT_URL).toBe(LOCAL_UMAMI.scriptUrl);
+  expect(env.NEXT_PUBLIC_UMAMI_HOST_URL).toBe(LOCAL_UMAMI.hostUrl);
+  // The rest stays local
+  expect(env.DOCUMENTS_TABLE).toBe('openleaf-local-dev');
+  expect(env.OTEL_EXPORTER_OTLP_ENDPOINT).toBe('');
+});
+
+for (const [field, value] of [
+  ['scriptUrl', 'https://cloud.umami.is/script.js'],
+  ['hostUrl', 'https://gateway.umami.is'],
+  ['hostUrl', 'https://cloud.umami.is'],
+  ['scriptUrl', 'https://umami.example.com/script.js'],
+  ['hostUrl', 'http://10.0.0.5:3100'],
+  ['hostUrl', 'http://127.0.0.1.example.com:3100'],
+  ['hostUrl', 'http://127.0.0.1'],
+  ['hostUrl', ''],
+] as const) {
+  test(`tools: dev:local refuses a Umami ${field} that is not loopback: ${value || '(empty)'}`, () => {
+    const env = devLocalEnvWith(PRODUCTION_LIKE, { ...LOCAL_UMAMI, [field]: value });
+    expect(env.error).toMatch(/^LocalOnlyError: refusing Umami/);
+  });
+}
+
+test('tools: dev:local stops before starting anything when its Umami setting is not loopback', () => {
+  const result = spawnSync('node', ['scripts/dev-local.mjs'], {
+    cwd: ENV.appDir,
+    encoding: 'utf8',
+    timeout: 20_000,
+    env: {
+      ...process.env,
+      OPENLEAF_LOCAL_UMAMI: JSON.stringify({ ...LOCAL_UMAMI, hostUrl: 'https://gateway.umami.is' }),
+    },
+  });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('dev:local: refusing Umami host URL "https://gateway.umami.is"');
+  expect(result.stdout).not.toContain('DynamoDB Local');
 });

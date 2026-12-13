@@ -42,12 +42,36 @@ export function settingsFromEnv(env = process.env) {
   });
 }
 
+const LOOPBACK_URL = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d{1,5}(\/[^\s?#]*)?$/;
+
+/**
+ * The local Umami that `pnpm umami:local` runs (scripts/umami-local.mjs), as the analytics settings
+ * of the dev server; refused unless every URL is loopback (http://127.0.0.1, localhost or [::1], with
+ * a port). Without it, analytics are off.
+ */
+export function localUmamiSettings({ websiteId, scriptUrl, hostUrl }) {
+  if (typeof websiteId !== 'string' || !/^[\w-]{1,100}$/.test(websiteId)) {
+    throw new LocalOnlyError(`refusing Umami website id ${JSON.stringify(websiteId)}`);
+  }
+  for (const [name, url] of [['script', scriptUrl], ['host', hostUrl]]) {
+    if (typeof url !== 'string' || !LOOPBACK_URL.test(url)) {
+      throw new LocalOnlyError(`refusing Umami ${name} URL ${JSON.stringify(url)}: only http://127.0.0.1:<port>`);
+    }
+  }
+  return {
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID: websiteId,
+    NEXT_PUBLIC_UMAMI_SCRIPT_URL: scriptUrl,
+    NEXT_PUBLIC_UMAMI_HOST_URL: hostUrl,
+  };
+}
+
 /**
  * The environment pnpm dev:local gives next dev: `env` with every setting that could reach a
  * database, a log backend or analytics replaced by a local or empty value. Next.js never overrides a
- * variable that is already set, even to '', so .env.local can't change any of them.
+ * variable that is already set, even to '', so .env.local can't change any of them. Analytics stay
+ * off unless `umami` names a local Umami (pnpm umami:local passes it; localUmamiSettings checks it).
  */
-export function devLocalEnv(env = process.env) {
+export function devLocalEnv(env = process.env, umami = null) {
   const { endpoint, table, region } = localSettings(DEV_LOCAL);
   return {
     ...env,
@@ -63,6 +87,8 @@ export function devLocalEnv(env = process.env) {
     OTEL_EXPORTER_OTLP_HEADERS: '',
     NEXT_PUBLIC_UMAMI_WEBSITE_ID: '',
     NEXT_PUBLIC_UMAMI_SCRIPT_URL: '',
+    NEXT_PUBLIC_UMAMI_HOST_URL: '',
+    ...(umami ? localUmamiSettings(umami) : {}),
   };
 }
 
