@@ -272,6 +272,33 @@ test('track: events are sent later, never inside the key press, click or submit 
       .toEqual([null, null, null]);
   });
 
+test('track: a call to the real tracker takes a few milliseconds at most', async ({ ed, page }) => {
+  const tracker = await openWithTracker(ed, page);
+  await page.evaluate(() => {
+    const { umami } = window as unknown as { umami: { track: (...args: unknown[]) => unknown } };
+    const original = umami.track;
+    const durations: number[] = [];
+    (window as unknown as { trackDurations: number[] }).trackDurations = durations;
+    umami.track = (...args) => {
+      const start = performance.now();
+      const result = original.apply(umami, args);
+      durations.push(performance.now() - start);
+      return result;
+    };
+  });
+  await ed.type('first ');
+  await ed.type('$x$ ');
+  await ed.enter();
+  await ed.pick('2x2');
+  await sentEvents(tracker, 4);
+  const durations = await page.evaluate(
+    () => (window as unknown as { trackDurations: number[] }).trackDurations,
+  );
+  console.log(`umami.track, ms: ${JSON.stringify(durations.map((ms) => Math.round(ms * 10) / 10))}`);
+  expect(durations.length).toBeGreaterThanOrEqual(4);
+  expect(Math.max(...durations)).toBeLessThan(10);
+});
+
 test('track: without a tracker, events do nothing, send nothing and log no error', async ({ ed, page, problems }) => {
   const analytics = watchAnalytics(page);
   await ed.open();
@@ -439,30 +466,22 @@ test('track: once-per rules last across reloads, per document and kind, and fall
     expect(await firstTimes()).toEqual([true, false, true, true, true]);
   });
 
-test('track: leaving the page sends what is waiting, at once', async ({ ed, page }, info) => {
-  const tracker = await openWithTracker(ed, page);
-  // Each call to umami.track, kept where the next page of the site can read it
+test('track: leaving the page never calls the tracker on the way out (what waits may be lost)', async ({ ed, page }) => {
+  await openWithTracker(ed, page);
+  // Each call to umami.track, with the event being handled, kept where the next page can read it
   await page.evaluate(() => {
     const { umami } = window as unknown as { umami: { track: (...args: unknown[]) => unknown } };
     const original = umami.track;
     umami.track = (...args) => {
-      const props = typeof args[0] === 'function' ? (args[0] as (p: object) => { name?: string })({}) : {};
       const when = window.event ? window.event.type : 'later';
-      localStorage.setItem('trackCalls', `${localStorage.getItem('trackCalls') ?? ''}${props.name} at ${when};`);
+      localStorage.setItem('trackCalls', `${localStorage.getItem('trackCalls') ?? ''}${when};`);
       return original.apply(umami, args);
     };
   });
   await ed.type('x');
-  // Well within the second a send waits: the page goes, and pagehide hands it to the tracker
+  // Within the second a send waits: leaving must not wait for Umami, so first-edit goes unsent
   await page.goto('/humans.txt');
-  expect(await page.evaluate(() => localStorage.getItem('trackCalls'))).toBe('first-edit at pagehide;');
-  // Firefox and WebKit show the keepalive request it makes. Chromium sends it too, but Playwright
-  // doesn't see requests a page starts as it goes (a plain keepalive fetch in pagehide neither)
-  if (info.project.name !== 'chromium') {
-    await expect.poll(() => names(tracker), { timeout: 5000 }).toContain('first-edit');
-    expect(events(tracker).filter((one) => one.name === 'first-edit'))
-      .toEqual([event('first-edit', `/${ed.slug}`, { state: 'new' })]);
-  }
+  expect(await page.evaluate(() => localStorage.getItem('trackCalls'))).toBeNull();
 });
 
 test('track: a page hidden (another tab in front, or the phone locked) sends what is waiting right after',
@@ -1057,12 +1076,19 @@ test('events pass through before-send unchanged, and the first pageview still ha
 
 // No latency ---------------------------------------------------------------------------------------------
 //
+// What "busy 200 ms" can't cover: a tracker that blocks the page for 200 ms at an idle moment would
+// delay an unrelated action that comes during it. The real tracker's call takes about a millisecond
+// (the test after the scenarios), so these tests check that no action waits for Umami: its own send,
+// or one still waiting, never runs in it.
+//
 // Navigation is timed from the test, from the key press or click to the new page (or tab) being
-// there, 3 times per case. A case with Umami must take no longer than the same case without any
-// tracker, plus NAVIGATION_SLACK_MS on the median: a send that waited for Umami would add the
-// whole hang (never answered: forever) or the busy-wait (200 ms) to it.
+// there, RUNS times per case, the three cases taking turns (none, hanging, busy, none, ...) so that
+// the machine's load weighs on all of them alike. A case with Umami must take no longer than the
+// same case without any tracker, plus NAVIGATION_SLACK_MS on the median: a send that waited for
+// Umami would add the whole hang (never answered: forever) or the busy-wait (200 ms) to it.
 
-const RUNS = 3;
+const RUNS = 5;
+const CASES = ['none', 'never answers', 'busy 200 ms'] as const;
 const NAVIGATION_SLACK_MS = 150;
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -1115,99 +1141,114 @@ async function withUmami(page: Page, umami: Umami): Promise<Tracker | null> {
   return tracker;
 }
 
-/** How long the address form takes to show the page it opens, in ms, RUNS times */
-async function timeAddressForm(page: Page, ed: Editor, umami: Umami): Promise<number[]> {
-  const tracker = await withUmami(page, umami);
-  const times: number[] = [];
-  for (let run = 0; run < RUNS; run += 1) {
-    await openAddressForm(page, '/info');
-    if (tracker) await trackerReady(page);
-    // The slow tracker is in place before the navigation is timed
-    if (umami === 'busy 200 ms') await page.waitForFunction(() => 'busyCalls' in window);
-    const slug = newSlug();
-    await addressInput(page).click();
-    await page.keyboard.type(slug, { delay: 5 });
-    const start = Date.now();
-    await page.keyboard.press('Enter');
-    await page.waitForURL(`**/${slug}`);
-    await ed.ready();
-    times.push(Date.now() - start);
-    // Sent before the next run's page load: Chromium sends what pagehide flushes, but Playwright can't
-    // see it (see the leaving test)
-    if (tracker) await page.waitForTimeout(QUIET);
+interface Case {
+  page: Page;
+  ed: Editor;
+  tracker: Tracker | null;
+}
+
+/** A context and page of its own per case, with its tracker */
+async function cases(browser: Browser): Promise<Record<Umami, Case>> {
+  const made = {} as Record<Umami, Case>;
+  for (const umami of CASES) {
+    const page = await (await isolatedContext(browser)).newPage();
+    made[umami] = { page, ed: new Editor(page), tracker: await withUmami(page, umami) };
   }
-  // The tracker tried to send (hanging sends fill the browser's connections to its host, so not all
-  // reach the route); with the busy one, every address-open was sent
-  if (umami === 'never answers') expect(tracker!.sent.length).toBeGreaterThanOrEqual(1);
-  if (umami === 'busy 200 ms') {
-    expect(names(tracker!).filter((name) => name === 'address-open')).toHaveLength(RUNS);
-  }
-  return times;
+  return made;
+}
+
+/** Ready to be timed: the tracker loaded, and the slow one in place */
+async function trackerInPlace({ page, tracker }: Case, umami: Umami): Promise<void> {
+  if (tracker) await trackerReady(page);
+  if (umami === 'busy 200 ms') await page.waitForFunction(() => 'busyCalls' in window);
 }
 
 test('no latency: the address form opens a page as fast with a Umami that hangs or busy-waits as with none',
   async ({ browser }) => {
-    test.setTimeout(180_000);
-    const results: Record<string, number[]> = {};
-    for (const umami of ['none', 'never answers', 'busy 200 ms'] as const) {
-      const context = await isolatedContext(browser);
-      const page = await context.newPage();
-      results[umami] = await timeAddressForm(page, new Editor(page), umami);
-      await context.close();
+    test.setTimeout(240_000);
+    const all = await cases(browser);
+    const results: Record<string, number[]> = { none: [], 'never answers': [], 'busy 200 ms': [] };
+    for (let run = 0; run < RUNS; run += 1) {
+      for (const umami of CASES) {
+        const { page, ed } = all[umami];
+        await openAddressForm(page, '/info');
+        await trackerInPlace(all[umami], umami);
+        const slug = newSlug();
+        await addressInput(page).click();
+        await page.keyboard.type(slug, { delay: 5 });
+        const start = Date.now();
+        await page.keyboard.press('Enter');
+        await page.waitForURL(`**/${slug}`);
+        await ed.ready();
+        results[umami].push(Date.now() - start);
+      }
+      // Sent before the next page load: nothing is sent as a page is left
+      await new Promise((done) => setTimeout(done, QUIET));
     }
     console.log(`address form, ms: ${JSON.stringify(results)}`);
     test.info().annotations.push({ type: 'timings', description: JSON.stringify(results) });
+    // The tracker tried to send (hanging sends fill the browser's connections to its host, so not all
+    // reach the route); with the busy one, every address-open was sent
+    expect(all['never answers'].tracker!.sent.length).toBeGreaterThanOrEqual(1);
+    expect(names(all['busy 200 ms'].tracker!).filter((name) => name === 'address-open')).toHaveLength(RUNS);
     expect(median(results['never answers'])).toBeLessThanOrEqual(median(results.none) + NAVIGATION_SLACK_MS);
     expect(median(results['busy 200 ms'])).toBeLessThanOrEqual(median(results.none) + NAVIGATION_SLACK_MS);
+    for (const { page } of Object.values(all)) await page.context().close();
   });
 
 test('no latency: each kind of info link opens its tab as fast with a Umami that never answers or busy-waits',
   async ({ browser }) => {
-    test.setTimeout(180_000);
-    const results: Record<string, Record<string, number>> = {};
-    for (const umami of ['none', 'never answers', 'busy 200 ms'] as const) {
-      const context = await isolatedContext(browser);
-      const page = await context.newPage();
-      const tracker = await withUmami(page, umami);
-      await page.goto('/info');
-      await new Editor(page).ready();
-      if (tracker) await trackerReady(page);
-      if (umami === 'busy 200 ms') await page.waitForFunction(() => 'busyCalls' in window);
-      const hrefs = await infoLinks(page);
-      results[umami] = {};
-      for (const kind of new Set(Object.values(INFO_LINKS))) {
-        const index = hrefs.findIndex((href) => INFO_LINKS[href.replace(/\/$/, '')] === kind);
-        const times: number[] = [];
-        for (let run = 0; run < RUNS; run += 1) {
-          const tab = context.waitForEvent('page');
+    test.setTimeout(240_000);
+    const all = await cases(browser);
+    for (const umami of CASES) {
+      await all[umami].page.goto('/info');
+      await all[umami].ed.ready();
+      await trackerInPlace(all[umami], umami);
+    }
+    const hrefs = await infoLinks(all.none.page);
+    const kinds = [...new Set(Object.values(INFO_LINKS))];
+    // A tab's own caps: 20 info-links, so 3 runs of 6 kinds
+    const runs = Math.min(RUNS, Math.floor(20 / kinds.length));
+    const times: Record<string, Record<string, number[]>> = { none: {}, 'never answers': {}, 'busy 200 ms': {} };
+    for (const kind of kinds) {
+      const index = hrefs.findIndex((href) => INFO_LINKS[href.replace(/\/$/, '')] === kind);
+      for (let run = 0; run < runs; run += 1) {
+        for (const umami of CASES) {
+          const { page } = all[umami];
+          const tab = page.context().waitForEvent('page');
           const start = Date.now();
           await page.locator('.editor-input a[href]').nth(index).click();
           const opened = await tab;
           await opened.waitForURL(new URL(hrefs[index]).href);
-          times.push(Date.now() - start);
+          (times[umami][kind] ??= []).push(Date.now() - start);
           await opened.close();
         }
-        results[umami][kind] = median(times);
+        // The round's sends done before the next: a busy-wait sent at an idle moment would otherwise
+        // fall on the next click, which a test makes far sooner than a person
+        await new Promise((done) => setTimeout(done, QUIET));
       }
-      if (umami === 'never answers') expect(tracker!.sent.length).toBeGreaterThanOrEqual(1);
-      if (umami === 'busy 200 ms') {
-        // 6 kinds × RUNS clicks, each sent (busy) outside any event handler
-        await expect.poll(() => names(tracker!).filter((name) => name === 'info-link').length)
-          .toBe(6 * RUNS);
-        const busyCalls = await page.evaluate(
-          () => (window as unknown as { busyCalls: unknown[] }).busyCalls,
-        );
-        expect(busyCalls).toHaveLength(6 * RUNS);
-        expect(busyCalls.every((type) => type === null)).toBe(true);
-      }
-      await context.close();
     }
+    const results = Object.fromEntries(CASES.map((umami) => [umami, Object.fromEntries(
+      kinds.map((kind) => [kind, median(times[umami][kind])]),
+    )]));
     console.log(`info links, median ms: ${JSON.stringify(results)}`);
     test.info().annotations.push({ type: 'timings', description: JSON.stringify(results) });
-    for (const kind of Object.keys(results.none)) {
+    expect(all['never answers'].tracker!.sent.length).toBeGreaterThanOrEqual(1);
+    // Every click sent (busy), each outside any event handler
+    const busy = all['busy 200 ms'];
+    await expect.poll(() => names(busy.tracker!).filter((name) => name === 'info-link').length)
+      .toBe(kinds.length * runs);
+    const busyCalls = await busy.page.evaluate(
+      () => (window as unknown as { busyCalls: unknown[] }).busyCalls,
+    );
+    expect(busyCalls).toHaveLength(kinds.length * runs);
+    // The event being handled at each call, if any: none
+    expect(busyCalls.filter((type) => type !== null), JSON.stringify(busyCalls)).toEqual([]);
+    for (const kind of kinds) {
       expect(results['never answers'][kind], kind).toBeLessThanOrEqual(results.none[kind] + NAVIGATION_SLACK_MS);
       expect(results['busy 200 ms'][kind], kind).toBeLessThanOrEqual(results.none[kind] + NAVIGATION_SLACK_MS);
     }
+    for (const { page } of Object.values(all)) await page.context().close();
   });
 
 test('no latency: with a send that never answers, typing and saving work, and navigation too', async ({ ed, page }) => {
@@ -1268,7 +1309,7 @@ test('no latency: a tracker that busy-waits 200 ms never runs inside a key press
     console.log(`busy calls: ${JSON.stringify(busyCalls)}; slowest key press: ${slowest} ms`);
     // first-edit, inline-equation, slash-menu, table: all sent outside any event handler
     expect(busyCalls.length).toBeGreaterThanOrEqual(4);
-    expect(busyCalls.every((type) => type === null)).toBe(true);
+    expect(busyCalls.filter((type) => type !== null), JSON.stringify(busyCalls)).toEqual([]);
     expect(keyDurations.length).toBeGreaterThan(20);
     expect(Math.max(...keyDurations)).toBeLessThan(200);
   });

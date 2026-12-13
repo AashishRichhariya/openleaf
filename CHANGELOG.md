@@ -22,8 +22,10 @@ All notable changes to openleaf will be documented in this file.
   - `nav-logo`, `nav-info`, `nav-github`: the navbar's links (all open a new tab), as `data-umami-event` attributes:
     Umami's tracker sends them itself, in the click, and without the caps below (a new tab is never held)
 - The other events never slow anything down: they are sent a second later, when the browser is idle, never awaited,
-  and a tab sends at most 20 of a kind and 100 in all (Umami Cloud's free plan counts each event and property).
-  Events from before the tracker has loaded wait up to 15 s for it; leaving the page sends what is waiting
+  never while the page handles an event, and a tab sends at most 20 of a kind and 100 in all (Umami Cloud's free
+  plan counts each event and property). Events from before the tracker has loaded wait up to 15 s for it. A hidden
+  page sends what is waiting right after; nothing is sent as a page is left, so an event from the last second before
+  a tab closes may be lost
 - `pnpm umami:local`: a self-hosted Umami in Docker, on 127.0.0.1 only, with the app sending to it, and a scripted
   set of visitors whose goals, funnel and UTM numbers it checks (CONTRIBUTING.md, "Checking analytics locally")
 

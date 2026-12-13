@@ -10,9 +10,13 @@
  * (requestIdleCallback, or a timeout where there is none, as on Safari): never inside the keystroke
  * or click that caused it, nor during the navigation or drawing it started (a slow tracker measured
  * 200 ms more on the address form's navigation when sent at the next idle moment). It is never
- * awaited; the tracker sends with a keepalive fetch. When the page is left (pagehide), what is waiting
- * is sent at once, and when it is hidden, right after, so that leaving loses nothing. The path is taken when the event happens, so a send
- * that comes after a client-side navigation still names the page where it happened. Events
+ * awaited; the tracker sends with a keepalive fetch. Nor is it ever sent while the page handles an
+ * event: Firefox can run timers inside a click (window.open), so a send that finds one in progress
+ * tries again a moment later. When the page is hidden, what is waiting goes right after, outside that
+ * moment; nothing is sent as the page is left (pagehide), as leaving must not wait either: an event
+ * from the last second or so before a tab closes may be lost, as the owner agreed (no latency first).
+ * The path is taken when the event happens, so a send that comes after a client-side navigation still
+ * names the page where it happened. Events
  * from before the tracker has loaded wait for it, for QUEUE_WAIT_MS at most: a visitor who lands on a
  * new document can start typing first. Without a tracker (blocked, or no Umami configured, as in
  * development and the e2e build), they are dropped then.
@@ -28,6 +32,8 @@ export const MAX_EVENTS = 100;
 /** Events from before the tracker loaded wait this long for it, then are dropped */
 export const QUEUE_WAIT_MS = 15_000;
 const QUEUE_CHECK_MS = 500;
+/** A send that finds an event being handled tries again this much later */
+const BUSY_RETRY_MS = 50;
 /** Sends wait this long, so that they never compete with what the action started */
 export const SEND_AFTER_MS = 1000;
 /** An idle callback runs by then even if the page stays busy */
@@ -55,7 +61,7 @@ const kinds = new Map<string, number>();
 const queue: Pending[] = [];
 let scheduled = false;
 let waitingSince = 0;
-let flushOnLeave = false;
+let flushOnHidden = false;
 /** Where sessionStorage throws */
 const onceInMemory = new Map<string, number>();
 
@@ -79,6 +85,12 @@ function send({ name, url, data }: Pending, tracker: Umami): void {
 function drain(): void {
   scheduled = false;
   if (!queue.length) return;
+  // Inside an event's handling (window.event is set then, in every browser)
+  if (window.event) {
+    scheduled = true;
+    setTimeout(drain, BUSY_RETRY_MS);
+    return;
+  }
   const tracker = umami();
   if (!tracker) {
     if (Date.now() - waitingSince >= QUEUE_WAIT_MS) {
@@ -102,21 +114,22 @@ function later(callback: () => void): void {
   }, SEND_AFTER_MS);
 }
 
-/** Leaving the page sends what is waiting, while the keepalive fetch can still go */
-function watchLeaving(): void {
-  if (flushOnLeave) return;
-  flushOnLeave = true;
-  const flush = () => {
-    try {
-      if (queue.length && umami()) drain();
-    } catch {
-      // Analytics never breaks the page
-    }
-  };
-  window.addEventListener('pagehide', flush);
-  // A tab is hidden while another opens in front of it (a link in a new tab): not in that moment
+/**
+ * A hidden page may be closed without warning, mostly on phones: what is waiting goes right after it
+ * is hidden, outside that moment (a tab is hidden while another opens in front of it)
+ */
+function watchHidden(): void {
+  if (flushOnHidden) return;
+  flushOnHidden = true;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') setTimeout(flush, 0);
+    if (document.visibilityState !== 'hidden') return;
+    setTimeout(() => {
+      try {
+        if (queue.length && umami()) drain();
+      } catch {
+        // Analytics never breaks the page
+      }
+    }, 0);
   });
 }
 
@@ -133,7 +146,7 @@ export function track(name: string, data?: EventData): void {
     kinds.set(name, ofKind + 1);
     if (!queue.length) waitingSince = Date.now();
     queue.push({ name, url: window.location.origin + window.location.pathname, data });
-    watchLeaving();
+    watchHidden();
     if (scheduled) return;
     scheduled = true;
     later(drain);
