@@ -108,6 +108,11 @@ async function startUmami() {
       '-e', 'POSTGRES_DB=umami', '-e', 'POSTGRES_USER=umami', '-e', 'POSTGRES_PASSWORD=umami',
       '-e', 'TZ=UTC', '-v', `${NAMES.volume}:/var/lib/postgresql/data`, POSTGRES_IMAGE]);
   } else if (!running(NAMES.db)) docker(['start', NAMES.db]);
+  // Umami exits if its database doesn't answer when it starts
+  for (let i = 0; docker(['exec', NAMES.db, 'pg_isready', '-U', 'umami', '-d', 'umami'], { quiet: true }).status !== 0; i += 1) {
+    if (i > 120) fail(`${NAMES.db} did not get ready`);
+    await sleep(500);
+  }
   if (!exists('container', NAMES.app)) {
     docker(['run', '-d', '--name', NAMES.app, '--network', NAMES.network,
       // Loopback only: nothing outside this machine can reach it
@@ -214,14 +219,16 @@ const VISITORS = [
   { id: 3, campaign: 'a', steps: ['form-typed'] },
   { id: 4, campaign: 'a', steps: ['info-link-katex'] },
   { id: 5, campaign: 'b', steps: ['form-typed', 'write', 'code', 'checklist'] },
-  { id: 6, campaign: 'b', steps: ['nav-github'] },
+  { id: 6, campaign: 'b', steps: ['nav-github', 'nav-logo', 'nav-info'] },
   { id: 7, campaign: null, steps: ['direct', 'write', 'inline-equation'] },
 ];
 
 /** What Umami must report for VISITORS, worked out by hand before the first run */
 const EXPECTED = {
-  // 7 landings, and the 4 pages the form opened
-  pageviews: 11,
+  // 7 landings, the 4 pages the form opened, the 2 tabs visitor 6 opens from the navbar (a new
+  // document, /info), and one more: the empty box opens / , which redirects to a new name, and the
+  // tracker counts the new page once per change of address (before 0.9.0 too)
+  pageviews: 14,
   visitors: 7,
   events: {
     'address-open': 4, // visitors 1, 2, 3, 5
@@ -230,6 +237,8 @@ const EXPECTED = {
     'feature-use': 6, // 1: slash-menu, equation, table; 5: code, checklist; 7: inline-equation
     'info-link': 1, // 4
     'nav-github': 1, // 6
+    'nav-logo': 1, // 6
+    'nav-info': 1, // 6
   },
   properties: {
     'address-open.page': { info: 4 },
@@ -241,14 +250,23 @@ const EXPECTED = {
   goals: { 'first-edit': { num: 4, total: 7 }, 'address-open': { num: 4, total: 7 } },
   // /info: 1-6; address-open: 1, 2, 3, 5; first-edit: 1, 2, 5; long-session: 1
   funnel: [6, 4, 3, 1],
-  // Visitors by campaign, and of them those who wrote
+  // Visitors by campaign (UTM report), and of them those who wrote: the Attribution report, first
+  // click, on first-edit. Tags are on the landing pageview only, so the UTM report filtered to the
+  // event finds none, and last click (a later, clean pageview) none either
   utm: { all: { a: 4, b: 2 }, 'first-edit': { a: 2, b: 1 } },
 };
+
+/** Hosts of the requests refused because they would have left the machine, and how many */
+const blocked = {};
 
 async function visit(browser, visitor, userAgent) {
   const context = await browser.newContext({ userAgent: `${userAgent} openleaf-visitor-${visitor.id}` });
   // Nothing leaves the machine, even a link a visitor follows
-  await context.route((url) => !LOOPBACK.test(url.href), (route) => route.abort('blockedbyclient'));
+  await context.route((url) => !LOOPBACK.test(url.href), (route) => {
+    const { host } = new URL(route.request().url());
+    blocked[host] = (blocked[host] ?? 0) + 1;
+    return route.abort('blockedbyclient');
+  });
   const page = await context.newPage();
   const settle = () => page.waitForTimeout(1200);
   const editor = page.locator('.editor-input[contenteditable="true"]');
@@ -334,10 +352,23 @@ async function visit(browser, visitor, userAgent) {
         await settle();
         break;
       }
-      case 'nav-github': {
+      case 'nav-github':
+      case 'nav-logo':
+      case 'nav-info': {
+        const link = {
+          'nav-github': 'a[aria-label="openleaf on GitHub"]',
+          'nav-logo': '.navbar-logo a',
+          'nav-info': 'a[aria-label="How does it work?"]',
+        }[step];
         const opened = context.waitForEvent('page');
-        await page.locator('a[aria-label="openleaf on GitHub"]').click();
-        await (await opened).close();
+        await page.locator(link).click();
+        const tab = await opened;
+        // A tab of the app counts its own pageview before it goes
+        if (step !== 'nav-github') {
+          await tab.waitForFunction(() => typeof window.umami === 'object');
+          await tab.waitForTimeout(1500);
+        }
+        await tab.close();
         await settle();
         break;
       }
@@ -410,12 +441,20 @@ async function data(args) {
   raw.funnel = await get('/funnels/stats', { window: String(FUNNEL_WINDOW), steps: FUNNEL });
   actual.funnel = raw.funnel.map((step) => Number(step.visitors));
   raw['utm all'] = await get('/utm/metrics', { type: 'utm_campaign' });
-  raw['utm first-edit'] = await get('/utm/metrics', { type: 'utm_campaign', event: 'first-edit' });
-  const byCampaign = (rows) => Object.fromEntries(rows.map((row) => [row.utm ?? row.x ?? row.name, Number(row.views ?? row.visitors ?? row.y)]));
-  actual.utm = { all: byCampaign(raw['utm all']), 'first-edit': byCampaign(raw['utm first-edit']) };
+  // Recorded for the report: empty, as the event rows carry no tags
+  raw['utm filtered to event first-edit'] = await get('/utm/metrics', { type: 'utm_campaign', event: 'first-edit' });
+  raw['attribution first-click first-edit'] = await get('/attribution', { model: 'first-click', type: 'event', step: 'first-edit' });
+  raw['attribution last-click first-edit'] = await get('/attribution', { model: 'last-click', type: 'event', step: 'first-edit' });
+  const byCampaign = (rows) => Object.fromEntries(rows.map((row) => [row.utm ?? row.x ?? row.name, Number(row.views ?? row.visitors ?? row.y ?? row.value)]));
+  actual.utm = {
+    all: byCampaign(raw['utm all']),
+    'first-edit': byCampaign(raw['attribution first-click first-edit'].utm_campaign),
+  };
   raw['event-data events'] = await get('/event-data/events');
   raw.breakdown = await get('/breakdown', { fields: ['event'] }).catch((error) => ({ error: error.message }));
   save('api.json', raw);
+  save('blocked-requests.json', blocked);
+  console.log(`umami:local: requests refused as not loopback: ${JSON.stringify(blocked)}`);
   save('expected.json', EXPECTED);
   save('actual.json', actual);
 
@@ -438,7 +477,7 @@ async function data(args) {
   for (const value of GOALS) compare(`goal ${value}`, EXPECTED.goals[value], actual.goals[value]);
   compare(`funnel ${FUNNEL.map((step) => step.value).join(' > ')} (${FUNNEL_WINDOW} min)`, EXPECTED.funnel, actual.funnel);
   compare('utm_campaign, all visitors', sorted(EXPECTED.utm.all), sorted(actual.utm.all));
-  compare('utm_campaign, first-edit', sorted(EXPECTED.utm['first-edit']), sorted(actual.utm['first-edit']));
+  compare('utm_campaign of first-edit (attribution, first click)', sorted(EXPECTED.utm['first-edit']), sorted(actual.utm['first-edit']));
   const table = ['| Check | Expected | Actual | |', '|---|---|---|---|', ...lines].join('\n');
   console.log(table);
   save('expected-vs-actual.md', `${table}\n`);
@@ -464,6 +503,19 @@ async function data(args) {
         await page.goto(loopback(`${UMAMI}${route}`));
         await page.waitForLoadState('networkidle');
         await page.waitForTimeout(1500);
+        // Umami asks to change the default password over every page; the picture is of the report
+        await page.evaluate(() => {
+          for (const dialog of document.querySelectorAll('[role="dialog"]')) {
+            let layer = dialog;
+            while (layer.parentElement && layer.parentElement !== document.body) layer = layer.parentElement;
+            layer.remove();
+          }
+          // The dialog hid the rest of the page from assistive technology and input while open
+          for (const hidden of document.querySelectorAll('[aria-hidden="true"], [inert]')) {
+            hidden.removeAttribute('aria-hidden');
+            hidden.removeAttribute('inert');
+          }
+        });
         await page.screenshot({ path: path.join(out, `${name}.png`), fullPage: true });
       } catch (error) {
         console.error(`umami:local: no screenshot of ${name}: ${error.message}`);

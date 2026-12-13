@@ -48,6 +48,31 @@ The title ("Welcome to openleaf") and the address box under it are not in `conte
 page, in `app/info/page.tsx`. The box's example names and their timing are in
 `app/components/address-form/examples.ts`.
 
+## Checking analytics locally
+
+openleaf sends Umami custom events (`app/components/analytics/track.ts`, the editor's `UsageEventsPlugin`, the
+navbar's `data-umami-event` attributes). The e2e suite checks what the browser sends (`tests/e2e/app/umami-events.spec.ts`).
+To see what a real Umami makes of it, run one on your machine. It never uses Umami Cloud: every URL is loopback, and
+anything else is refused.
+
+```bash
+pnpm umami:local up      # Umami + Postgres in Docker on 127.0.0.1:3100, and the app on 127.0.0.1:3200 sending to it
+pnpm umami:local data    # in another terminal: known visitors, then Umami's numbers checked (--out <dir> keeps them)
+pnpm umami:local down    # removes the containers, their network and the data volume
+```
+
+- `up` runs the official Umami image (pinned in `scripts/umami-local.mjs`) and Postgres, creates the website
+  `openleaf-local` with the goals `first-edit` and `address-open` and the funnel `writers` (`/info` → `address-open`
+  → `first-edit` → `long-session`, 60 minutes), serves the copy of Umami Cloud's tracker
+  (`tests/e2e/fixtures/umami-script.js`) on 127.0.0.1:3101 with `data-host-url` pointing at the local Umami, and runs
+  `pnpm dev:local` with analytics on. Ctrl+C stops the app; Umami keeps its data until `down`.
+- The dashboard is at `http://127.0.0.1:3100`, with this local container's default login, `admin` / `umami`.
+- `data` empties the website, drives 7 visitors through the app in Chromium (2 campaigns, the address box, writing,
+  features, 5 minutes passed with a fake clock), then reads Umami's stats, event properties, goals, funnel and UTM
+  numbers through its API and compares them with the numbers expected in the script. It exits 1 if any differs.
+- `pnpm dev:local` alone never sends analytics: only this tool turns it on (`OPENLEAF_LOCAL_UMAMI`), and only for
+  loopback URLs.
+
 ## Reporting Bugs and Ideas
 
 ### Reporting Bugs
