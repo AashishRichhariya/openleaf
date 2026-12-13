@@ -1,10 +1,11 @@
-import { CodeNode } from '@lexical/code';
-import { $isListNode, ListNode } from '@lexical/list';
+import { $isCodeNode, CodeNode } from '@lexical/code';
+import { $isListItemNode, $isListNode, ListNode } from '@lexical/list';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { TableNode } from '@lexical/table';
-import { mergeRegister } from '@lexical/utils';
+import { $findMatchingParent, mergeRegister } from '@lexical/utils';
 import {
   $getNodeByKey,
+  $isTextNode,
   COLLABORATION_TAG,
   COMMAND_PRIORITY_LOW,
   createCommand,
@@ -54,6 +55,34 @@ function content(state: EditorState): DocumentContent {
   return withoutTransientNodes(state.toJSON() as unknown as DocumentContent);
 }
 
+/**
+ * Whether the update changed text outside code: certainly the user's (loading and highlighting
+ * change no such text, and merges are tagged), so no comparison is needed, as for most first edits
+ */
+function changesText(state: EditorState, dirtyLeaves: Set<NodeKey>): boolean {
+  return state.read(() => [...dirtyLeaves].some((key) => {
+    const node = $getNodeByKey(key);
+    return $isTextNode(node) && !$findMatchingParent(node, $isCodeNode);
+  }));
+}
+
+/**
+ * Whether a check list the update created is one the user added, not an existing one Lexical
+ * rebuilt: indenting, outdenting, splitting a list or deleting everything make a new list node of
+ * items that were in a check list already, or a nested one. Turning another list into a check list
+ * makes one of items that were in that list.
+ */
+function $isNewCheckList(node: ListNode, prev: EditorState): boolean {
+  if ($isListItemNode(node.getParent())) return false;
+  const items = node.getChildren().map((item) => item.getKey());
+  return prev.read(() => items.some((key) => {
+    const before = $getNodeByKey(key);
+    if (!before) return true;
+    const list = before.getParent();
+    return !$isListNode(list) || list.getListType() !== 'check';
+  }));
+}
+
 interface UsageEventsPluginProps {
   savedDocument: SavedDocument;
 }
@@ -101,14 +130,14 @@ export function UsageEventsPlugin({ savedDocument }: UsageEventsPluginProps): nu
           if (!editedHere) loaded = content(editorState);
           return;
         }
-        if (!editedHere) {
+        if (!editedHere && !changesText(editorState, dirtyLeaves)) {
           const now = content(editorState);
           if (isOnlyHighlighted(now, loaded)) {
             loaded = now;
             return;
           }
-          editedHere = true;
         }
+        editedHere = true;
         onUserEdit();
       }),
 
@@ -134,7 +163,7 @@ export function UsageEventsPlugin({ savedDocument }: UsageEventsPluginProps): nu
         if ([...mutations.values()].includes('created')) feature('code');
       }, { skipInitialization: true }),
 
-      // A check list is a list of type check: a new one, or another list turned into one
+      // A check list is a list of type check: a new one of new items, or another list turned into one
       editor.registerMutationListener(ListNode, (mutations, { updateTags, prevEditorState }) => {
         if (!byTheUser(updateTags)) return;
         const isCheck = (state: EditorState, key: NodeKey) => state.read(() => {
@@ -143,7 +172,13 @@ export function UsageEventsPlugin({ savedDocument }: UsageEventsPluginProps): nu
         });
         mutations.forEach((mutation, key) => {
           if (mutation === 'destroyed' || !isCheck(editor.getEditorState(), key)) return;
-          if (mutation === 'created' || !isCheck(prevEditorState, key)) feature('checklist');
+          const added = mutation === 'created'
+            ? editor.getEditorState().read(() => {
+              const node = $getNodeByKey(key);
+              return $isListNode(node) && $isNewCheckList(node, prevEditorState);
+            })
+            : !isCheck(prevEditorState, key);
+          if (added) feature('checklist');
         });
       }, { skipInitialization: true }),
 

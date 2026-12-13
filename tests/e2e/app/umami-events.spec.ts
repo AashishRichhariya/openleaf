@@ -439,6 +439,64 @@ test('track: once-per rules last across reloads, per document and kind, and fall
     expect(await firstTimes()).toEqual([true, false, true, true, true]);
   });
 
+test('track: leaving the page sends what is waiting, at once', async ({ ed, page }, info) => {
+  const tracker = await openWithTracker(ed, page);
+  // Each call to umami.track, kept where the next page of the site can read it
+  await page.evaluate(() => {
+    const { umami } = window as unknown as { umami: { track: (...args: unknown[]) => unknown } };
+    const original = umami.track;
+    umami.track = (...args) => {
+      const props = typeof args[0] === 'function' ? (args[0] as (p: object) => { name?: string })({}) : {};
+      const when = window.event ? window.event.type : 'later';
+      localStorage.setItem('trackCalls', `${localStorage.getItem('trackCalls') ?? ''}${props.name} at ${when};`);
+      return original.apply(umami, args);
+    };
+  });
+  await ed.type('x');
+  // Well within the second a send waits: the page goes, and pagehide hands it to the tracker
+  await page.goto('/humans.txt');
+  expect(await page.evaluate(() => localStorage.getItem('trackCalls'))).toBe('first-edit at pagehide;');
+  // Firefox and WebKit show the keepalive request it makes. Chromium sends it too, but Playwright
+  // doesn't see requests a page starts as it goes (a plain keepalive fetch in pagehide neither)
+  if (info.project.name !== 'chromium') {
+    await expect.poll(() => names(tracker), { timeout: 5000 }).toContain('first-edit');
+    expect(events(tracker).filter((one) => one.name === 'first-edit'))
+      .toEqual([event('first-edit', `/${ed.slug}`, { state: 'new' })]);
+  }
+});
+
+test('track: a page hidden (another tab in front, or the phone locked) sends what is waiting right after',
+  async ({ ed, page }) => {
+    const tracker = await openWithTracker(ed, page);
+    // Nothing is sent before the second is up, unless the page is hidden
+    await page.keyboard.type('x');
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    // Sent long before the second it would otherwise wait, then the idle moment
+    await expect.poll(() => names(tracker), { timeout: 700 }).toContain('first-edit');
+  });
+
+test('track: without requestIdleCallback (Safari), events are still sent later, never at once', async ({ page }) => {
+  const tracker = await withTracker(page);
+  await trackModule(page);
+  const sentAtOnce = await page.evaluate(() => {
+    delete (window as unknown as { requestIdleCallback?: unknown }).requestIdleCallback;
+    const { umami } = window as unknown as { umami: { track: (...args: unknown[]) => unknown } };
+    let calls = 0;
+    const original = umami.track;
+    umami.track = (...args) => {
+      calls += 1;
+      return original.apply(umami, args);
+    };
+    (window as unknown as { track: TrackModule }).track.track('safari-event');
+    return calls;
+  });
+  expect(sentAtOnce).toBe(0);
+  await expect.poll(() => names(tracker)).toEqual(['safari-event']);
+});
+
 // first-edit -------------------------------------------------------------------------------------------
 
 test('first-edit: the first change to a new document, once, with state new', async ({ ed, page }) => {
@@ -497,6 +555,8 @@ test('first-edit: opening documents with code, equations, tables and lists sends
   const tracker = await openWithTracker(ed, page, {
     content: doc(
       p('text ', equation('x^2'), ' more'),
+      // Linked as the document opens (Lexical's autolink)
+      p('see https://example.com and www.example.org'),
       equation('\\sum_i i', false),
       code('const a = 1;\nlet b = 2;', 'javascript'),
       code('plain', null),
@@ -583,15 +643,19 @@ test('first-edit: content merged from another tab (a conflict) sends no event of
   await ed.type(' by A');
   await ed.enter();
   await ed.pick('2x2');
-  await expect.poll(() => storedText(ed.slug), { timeout: 12_000 }).toContain('shared by A');
+  await ed.press('ArrowDown', 3);
+  await ed.type('[] from A');
+  await expect.poll(() => storedText(ed.slug), { timeout: 12_000 }).toContain('from A');
   // B writes again: its save merges A's table in
   await b.page.bringToFront();
   await b.caretAfter('by B');
   await b.type(' again');
   await expect(b.root.locator('table')).toHaveCount(1, { timeout: 12_000 });
+  await expect(b.root).toContainText('from A');
   await quiet();
   expect(names(trackerB)).toEqual(['first-edit']);
-  expect(names(trackerA)).toEqual(expect.arrayContaining(['first-edit', 'feature-use']));
+  expect(events(trackerA).filter((one) => one.name === 'feature-use').map((one) => one.data?.kind).sort())
+    .toEqual(['checklist', 'slash-menu', 'table']);
 });
 
 // long-session ---------------------------------------------------------------------------------------
@@ -744,6 +808,33 @@ test('feature-use: each kind once per document, reloads included; again in anoth
   expect(kinds(ed.slug)).toEqual(['code', 'inline-equation', 'slash-menu', 'table']);
 });
 
+const CHECK_LIST = doc(list('check', li(1, 'one'), li(2, ''), li(3, 'three')), p('after'));
+
+for (const [what, steps] of [
+  ['indenting an item', async (ed: Editor) => { await ed.caretAfter('three'); await ed.press('Tab'); }],
+  ['outdenting an item', async (ed: Editor) => {
+    await ed.caretAfter('three');
+    await ed.press('Tab');
+    await ed.press('Shift+Tab');
+  }],
+  ['Enter on its empty middle item (the list splits)', async (ed: Editor) => {
+    await ed.caretAfter('one');
+    await ed.press('ArrowDown');
+    await ed.enter();
+  }],
+  ['deleting everything', async (ed: Editor) => {
+    await ed.caretAfter('after');
+    await ed.selectAll();
+    await ed.press('Backspace');
+  }],
+] as const) {
+  test(`feature-use: ${what} in a check list the document had is not adding one`, async ({ ed, page }) => {
+    const tracker = await openWithTracker(ed, page, { content: CHECK_LIST });
+    await steps(ed);
+    expect(await sentEvents(tracker, 1)).toEqual([event('first-edit', `/${ed.slug}`, { state: 'existing' })]);
+  });
+}
+
 test('feature-use: undoing and redoing is not adding', async ({ ed, page }) => {
   const tracker = await openWithTracker(ed, page, { content: doc(p('text')) });
   await ed.caretAfter('text');
@@ -850,9 +941,16 @@ test('info-link: a middle click counts too; other links on the page do not', asy
   const tab = context.waitForEvent('page');
   await page.locator('.editor-input a[href*="releases"]').click({ button: 'middle' });
   await (await tab).close();
-  // The address form's own controls and the page's title are not content links
-  await page.locator('h1').click();
-  expect(await sentEvents(tracker, 1)).toEqual([event('info-link', '/info', { to: 'releases' })]);
+  // A link outside the content, the navbar's: its own event only
+  const navTab = context.waitForEvent('page');
+  await page.locator('a[aria-label="How does it work?"]').click();
+  await (await navTab).close();
+  const sent = await sentEvents(tracker, 2);
+  expect(sent).toHaveLength(2);
+  expect(sent).toEqual(expect.arrayContaining([
+    event('info-link', '/info', { to: 'releases' }),
+    event('nav-info', '/info', {}),
+  ]));
 });
 
 // navbar -------------------------------------------------------------------------------------------------
@@ -1024,6 +1122,8 @@ async function timeAddressForm(page: Page, ed: Editor, umami: Umami): Promise<nu
   for (let run = 0; run < RUNS; run += 1) {
     await openAddressForm(page, '/info');
     if (tracker) await trackerReady(page);
+    // The slow tracker is in place before the navigation is timed
+    if (umami === 'busy 200 ms') await page.waitForFunction(() => 'busyCalls' in window);
     const slug = newSlug();
     await addressInput(page).click();
     await page.keyboard.type(slug, { delay: 5 });
@@ -1032,9 +1132,16 @@ async function timeAddressForm(page: Page, ed: Editor, umami: Umami): Promise<nu
     await page.waitForURL(`**/${slug}`);
     await ed.ready();
     times.push(Date.now() - start);
+    // Sent before the next run's page load: Chromium sends what pagehide flushes, but Playwright can't
+    // see it (see the leaving test)
+    if (tracker) await page.waitForTimeout(QUIET);
   }
-  // The tracker sent (or tried to: hanging sends fill the browser's connections to its host)
-  if (tracker) expect(tracker.sent.length).toBeGreaterThanOrEqual(1);
+  // The tracker tried to send (hanging sends fill the browser's connections to its host, so not all
+  // reach the route); with the busy one, every address-open was sent
+  if (umami === 'never answers') expect(tracker!.sent.length).toBeGreaterThanOrEqual(1);
+  if (umami === 'busy 200 ms') {
+    expect(names(tracker!).filter((name) => name === 'address-open')).toHaveLength(RUNS);
+  }
   return times;
 }
 
@@ -1065,6 +1172,7 @@ test('no latency: each kind of info link opens its tab as fast with a Umami that
       await page.goto('/info');
       await new Editor(page).ready();
       if (tracker) await trackerReady(page);
+      if (umami === 'busy 200 ms') await page.waitForFunction(() => 'busyCalls' in window);
       const hrefs = await infoLinks(page);
       results[umami] = {};
       for (const kind of new Set(Object.values(INFO_LINKS))) {
@@ -1080,6 +1188,17 @@ test('no latency: each kind of info link opens its tab as fast with a Umami that
           await opened.close();
         }
         results[umami][kind] = median(times);
+      }
+      if (umami === 'never answers') expect(tracker!.sent.length).toBeGreaterThanOrEqual(1);
+      if (umami === 'busy 200 ms') {
+        // 6 kinds × RUNS clicks, each sent (busy) outside any event handler
+        await expect.poll(() => names(tracker!).filter((name) => name === 'info-link').length)
+          .toBe(6 * RUNS);
+        const busyCalls = await page.evaluate(
+          () => (window as unknown as { busyCalls: unknown[] }).busyCalls,
+        );
+        expect(busyCalls).toHaveLength(6 * RUNS);
+        expect(busyCalls.every((type) => type === null)).toBe(true);
       }
       await context.close();
     }

@@ -69,7 +69,8 @@ pnpm umami:local down    # removes the containers, their network and the data vo
 - The dashboard is at `http://127.0.0.1:3100`, with this local container's default login, `admin` / `umami`.
 - `data` empties the website, drives 7 visitors through the app in Chromium (2 campaigns, the address box, writing,
   features, 5 minutes passed with a fake clock), then reads Umami's stats, event properties, goals, funnel and UTM
-  numbers through its API and compares them with the numbers expected in the script. It exits 1 if any differs.
+  numbers through its API (first-edit by campaign: the Attribution report, first click, as UTM tags are only on the
+  landing pageview) and compares them with the numbers expected in the script. It exits 1 if any differs.
 - `pnpm dev:local` alone never sends analytics: only this tool turns it on (`OPENLEAF_LOCAL_UMAMI`), and only for
   loopback URLs.
 

@@ -17,7 +17,7 @@ mkdir -p "$LOGS"
 export AWS_ENDPOINT_URL=http://127.0.0.1:8000 AWS_ENDPOINT_URL_DYNAMODB=http://127.0.0.1:8000 \
   AWS_REGION=ap-south-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_SESSION_TOKEN= \
   AWS_PROFILE= AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null \
-  AWS_EC2_METADATA_DISABLED=true NEXT_PUBLIC_UMAMI_WEBSITE_ID= NEXT_PUBLIC_UMAMI_SCRIPT_URL= \
+  AWS_EC2_METADATA_DISABLED=true NEXT_PUBLIC_UMAMI_WEBSITE_ID= NEXT_PUBLIC_UMAMI_SCRIPT_URL= NEXT_PUBLIC_UMAMI_HOST_URL= \
   NEXT_TELEMETRY_DISABLED=1
 # Logs go to the local receiver below, with a header in the format production uses and a fake
 # value. Nothing here names a real backend, and the VERCEL_* values stay unset, so every record

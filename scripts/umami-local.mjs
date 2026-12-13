@@ -22,7 +22,8 @@ import { ROOT } from './local-db.mjs';
 
 // Umami 3.5.1, as ghcr.io/umami-software/umami:latest was on 2026-12-13
 const UMAMI_IMAGE = 'ghcr.io/umami-software/umami@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0';
-const POSTGRES_IMAGE = 'postgres:15-alpine';
+// postgres:15-alpine, as on 2026-12-13
+const POSTGRES_IMAGE = 'postgres@sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d';
 const NAMES = {
   network: 'openleaf-umami-local',
   volume: 'openleaf-umami-local-data',
@@ -176,6 +177,8 @@ function serveTracker() {
 }
 
 async function up(args) {
+  // The app stays on 127.0.0.1:3200: its host and port are not for changing
+  if (args.some((arg) => /^(-H|--hostname|-p|--port)(=|$)/.test(arg))) fail('up takes no host or port');
   await startUmami();
   const token = await login();
   const site = await website(token);
@@ -250,7 +253,8 @@ const EXPECTED = {
   goals: { 'first-edit': { num: 4, total: 7 }, 'address-open': { num: 4, total: 7 } },
   // /info: 1-6; address-open: 1, 2, 3, 5; first-edit: 1, 2, 5; long-session: 1
   funnel: [6, 4, 3, 1],
-  // Visitors by campaign (UTM report), and of them those who wrote: the Attribution report, first
+  // Landing pageviews by campaign (the UTM report counts pageviews; one landing per visitor here), and
+  // the visitors who wrote, by campaign: the Attribution report, first
   // click, on first-edit. Tags are on the landing pageview only, so the UTM report filtered to the
   // event finds none, and last click (a later, clean pageview) none either
   utm: { all: { a: 4, b: 2 }, 'first-edit': { a: 2, b: 1 } },
@@ -451,7 +455,6 @@ async function data(args) {
     'first-edit': byCampaign(raw['attribution first-click first-edit'].utm_campaign),
   };
   raw['event-data events'] = await get('/event-data/events');
-  raw.breakdown = await get('/breakdown', { fields: ['event'] }).catch((error) => ({ error: error.message }));
   save('api.json', raw);
   save('blocked-requests.json', blocked);
   console.log(`umami:local: requests refused as not loopback: ${JSON.stringify(blocked)}`);
@@ -476,7 +479,7 @@ async function data(args) {
   }
   for (const value of GOALS) compare(`goal ${value}`, EXPECTED.goals[value], actual.goals[value]);
   compare(`funnel ${FUNNEL.map((step) => step.value).join(' > ')} (${FUNNEL_WINDOW} min)`, EXPECTED.funnel, actual.funnel);
-  compare('utm_campaign, all visitors', sorted(EXPECTED.utm.all), sorted(actual.utm.all));
+  compare('utm_campaign, landing pageviews (UTM report)', sorted(EXPECTED.utm.all), sorted(actual.utm.all));
   compare('utm_campaign of first-edit (attribution, first click)', sorted(EXPECTED.utm['first-edit']), sorted(actual.utm['first-edit']));
   const table = ['| Check | Expected | Actual | |', '|---|---|---|---|', ...lines].join('\n');
   console.log(table);
@@ -496,7 +499,6 @@ async function data(args) {
       ['goals', `${w.replace('/api', '')}/goals`],
       ['funnels', `${w.replace('/api', '')}/funnels`],
       ['utm', `${w.replace('/api', '')}/utm`],
-      ['breakdown', `${w.replace('/api', '')}/breakdown`],
     ];
     for (const [name, route] of shots) {
       try {

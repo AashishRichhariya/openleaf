@@ -10,8 +10,8 @@
  * (requestIdleCallback, or a timeout where there is none, as on Safari): never inside the keystroke
  * or click that caused it, nor during the navigation or drawing it started (a slow tracker measured
  * 200 ms more on the address form's navigation when sent at the next idle moment). It is never
- * awaited; the tracker sends with a keepalive fetch. When the page is hidden or left, what is waiting
- * is sent at once, so that leaving loses nothing. The path is taken when the event happens, so a send
+ * awaited; the tracker sends with a keepalive fetch. When the page is left (pagehide), what is waiting
+ * is sent at once, and when it is hidden, right after, so that leaving loses nothing. The path is taken when the event happens, so a send
  * that comes after a client-side navigation still names the page where it happened. Events
  * from before the tracker has loaded wait for it, for QUEUE_WAIT_MS at most: a visitor who lands on a
  * new document can start typing first. Without a tracker (blocked, or no Umami configured, as in
@@ -114,8 +114,9 @@ function watchLeaving(): void {
     }
   };
   window.addEventListener('pagehide', flush);
+  // A tab is hidden while another opens in front of it (a link in a new tab): not in that moment
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flush();
+    if (document.visibilityState === 'hidden') setTimeout(flush, 0);
   });
 }
 
