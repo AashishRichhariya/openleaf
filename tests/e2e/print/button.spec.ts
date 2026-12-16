@@ -6,9 +6,10 @@
  * print.spec.ts and pdf.spec.ts.
  */
 
+import { INFO_TITLE } from '../../../app/utils/site';
 import { newSlug } from '../support/db';
 import { doc, p } from '../support/doc';
-import { printTitles, stubPrint } from '../support/print';
+import { printTitles, stubPrint, stubPrintNow } from '../support/print';
 import { scenario } from '../support/scenario';
 import { expect, test } from '../support/test';
 
@@ -31,16 +32,9 @@ const browserPrint = (page: Page) => page.evaluate(() => {
 
 scenario('save-pdf: printing a document with the button', async (ed) => {
   const { page } = ed;
-  await page.evaluate(() => {
-    (window as unknown as { __titles: string[] }).__titles = [];
-    window.print = () => {
-      window.dispatchEvent(new Event('beforeprint'));
-      (window as unknown as { __titles: string[] }).__titles.push(document.title);
-      window.dispatchEvent(new Event('afterprint'));
-    };
-  });
+  await stubPrintNow(page);
   await button(page).click();
-  const titles = await page.evaluate(() => (window as unknown as { __titles: string[] }).__titles);
+  const titles = await printTitles(page);
   return `prints: ${titles.length}; the title while printing is the name: ${titles[0] === ed.slug}; `
     + `after: ${await page.title() === `openleaf | ${ed.slug}`}`;
 }, { content: doc(p('A page to keep as a PDF.')) });
@@ -225,6 +219,17 @@ test('save-pdf: a print announced twice still gets the page\'s own title back', 
   expect(titles).toEqual([ed.slug, `openleaf | ${ed.slug}`]);
 });
 
+test('save-pdf: if the browser never says the print ended, the next key or click brings the title back',
+  async ({ ed, page }) => {
+    await ed.open({ content: doc(p('text')) });
+    for (const end of [() => page.keyboard.press('Shift'), () => page.mouse.click(640, 500)]) {
+      await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+      await expect(page).toHaveTitle(ed.slug);
+      await end();
+      await expect(page).toHaveTitle(`openleaf | ${ed.slug}`);
+    }
+  });
+
 test('save-pdf: the PDF is named as the address has the name, capitals and spaces included', async ({ ed, page }) => {
   const name = `My Notes ${newSlug()}`;
   await ed.open({ slug: name, content: doc(p('text')) });
@@ -235,7 +240,7 @@ test('save-pdf: the info page\'s PDF is named info', async ({ ed, page }) => {
   await page.goto('/info');
   await ed.ready();
   expect(await browserPrint(page)).toBe('info');
-  await expect(page).not.toHaveTitle('info');
+  await expect(page).toHaveTitle(INFO_TITLE);
 });
 
 test('save-pdf: printing the 404 page leaves its title alone', async ({ page }) => {

@@ -239,7 +239,7 @@ body {
 
 /* Save as PDF (components/print): only where there is a document to print, so not on the 404 page.
    CSS, so that it is right from the page's first paint, with nothing moving */
-body:not(:has(.editor-input)) .navbar-links > :has(> .save-pdf-button) {
+body:not(:has(.editor-input)) .navbar-links > :is(.save-pdf-button, :has(> .save-pdf-button)) {
   @apply hidden;
 }
 

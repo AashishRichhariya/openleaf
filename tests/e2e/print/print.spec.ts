@@ -290,6 +290,18 @@ for (const [what, [content, open]] of Object.entries(OPEN)) {
   });
 }
 
+test('print: a selected equation prints without its selection box', async ({ ed, page }) => {
+  await ed.open({ content: MATH });
+  await ed.root.locator('.equation-wrapper').first().click();
+  await expect(page.locator('.equation-selected')).toHaveCount(1);
+  await printView(page);
+  const box = await page.locator('.equation-selected').evaluate((element) => {
+    const css = getComputedStyle(element);
+    return [css.borderTopColor, css.backgroundColor];
+  });
+  expect(box).toEqual(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
+});
+
 test('print: with a notice showing, only the document prints', async ({ ed, page }) => {
   await ed.open();
   await page.route('**/api/documents', (route) =>
@@ -401,6 +413,16 @@ test('print: right-to-left text keeps its direction and stays inside the paper',
   expect(await page.locator('.editor-paragraph').first().evaluate((element) => getComputedStyle(element).direction))
     .toBe('rtl');
   expect(await pastTheEdge(page)).toEqual([]);
+});
+
+test('print: a table with column widths (pasted, or resized) still repeats its header row', async ({ ed, page }) => {
+  const rows = [[cell([p('Name')], 1), cell([p('Value')], 1)], [cell([p('a')]), cell([p('1')])]];
+  await ed.open({ content: doc({ ...tableOf(rows), colWidths: [120, 200] }) });
+  await printView(page);
+  // A colgroup comes first in such a table
+  expect(await page.locator('.editor-table > :first-child').evaluate((first) => first.tagName)).toBe('COLGROUP');
+  expect(await page.locator('.editor-table tr').evaluateAll((all) => all.map((row) => getComputedStyle(row).display)))
+    .toEqual(['table-header-group', 'table-row']);
 });
 
 test('print: a header-column table with a cell in a header row elsewhere repeats nothing', async ({ ed, page }) => {

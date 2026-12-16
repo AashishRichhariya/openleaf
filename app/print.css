@@ -14,8 +14,7 @@
  * - Then each kind of block, as the screen shows it, fitted to paper.
  *
  * No cascade layers (globals.css): this file is imported after globals.css, so a rule here wins over
- * one there of the same specificity. !important is used only against the inline styles Lexical
- * writes on its elements, and says so.
+ * one there of the same specificity, without !important.
  */
 
 /* The paper ---------------------------------------------------------------------------------- */
@@ -23,21 +22,13 @@
 /* Browsers print their own header and footer (date, title, address, page numbers) in the page's
    top and bottom margins, unless the page leaves them no room: then Chrome, Edge and Firefox print
    none, even with their option ticked. So where every page can keep its spacing inside the page
-   (box-decoration-break: clone gives each page's part of the body its own padding), the top and
-   bottom margins are 0 and the spacing is the body's padding, the same 16 mm and 18 mm.
-   Elsewhere (Safari, which clones only inline boxes), the margins stay, with a margin box in each
-   place a header or footer would go: Chrome 131+ also leaves its own out where a page has those,
-   and it is what any Chrome without clone gets. */
+   (box-decoration-break: clone gives each page's part of the body its own padding: Chrome and Edge
+   130+, Firefox), the top and bottom margins are 0 and the spacing is the body's padding, the same
+   16 mm and 18 mm. Elsewhere (Safari clones only inline boxes) the margins stay: Safari prints its
+   header and footer only when its own option is ticked. */
 @page {
   size: auto;
   margin: 16mm 15mm 18mm;
-
-  @top-left { content: "\00a0"; }
-  @top-center { content: "\00a0"; }
-  @top-right { content: "\00a0"; }
-  @bottom-left { content: "\00a0"; }
-  @bottom-center { content: "\00a0"; }
-  @bottom-right { content: "\00a0"; }
 }
 
 @supports (box-decoration-break: clone) {
@@ -314,15 +305,15 @@
   }
 
   /* A header row (a first row of header cells only) is printed again at the top of each page a
-     long table continues on. Rows of a header column start with one header cell, then plain
-     cells: they never repeat */
-  .editor-table > tr:first-child:not(:has(> td)) {
+     long table continues on (first of type: a table with column widths starts with a colgroup).
+     Rows of a header column start with one header cell, then plain cells: they never repeat */
+  .editor-table > tr:first-of-type:not(:has(> td)) {
     display: table-header-group;
   }
 
   /* A frozen first row sticks under the navbar on screen; paper has neither */
-  .editor-table-frozen-row tr:first-child > td,
-  .editor-table-frozen-row tr:first-child > th {
+  .editor-table-frozen-row tr:first-of-type > td,
+  .editor-table-frozen-row tr:first-of-type > th {
     position: static;
   }
 }

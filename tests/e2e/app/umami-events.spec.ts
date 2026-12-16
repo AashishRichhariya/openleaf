@@ -19,6 +19,7 @@ import { newSlug, storedText } from '../support/db';
 import { code, doc, equation, li, list, p, table } from '../support/doc';
 import { Editor } from '../support/editor';
 import { ENV, isLoopback } from '../support/env';
+import { printCalls, stubPrintNow } from '../support/print';
 import { scenario } from '../support/scenario';
 import { expect, test } from '../support/test';
 import { Payload, Tracker, trackerReady, TRACKER_URL, WEBSITE_ID, withTracker } from '../support/umami';
@@ -1009,24 +1010,6 @@ test('navbar: a click sends its event and still opens the link in a new tab', as
 
 // save-pdf ---------------------------------------------------------------------------------------------
 
-/**
- * window.print as browsers run it: beforeprint, then afterprint, before it returns (a real one would
- * block the test). `announces: false` is a browser that runs no events around its prints. Each call
- * records which event was being handled then (the button's click), and the page's title.
- */
-async function stubPrintIn(page: Page, { announces = true } = {}): Promise<void> {
-  await page.evaluate((announce) => {
-    const record = window as unknown as { printCalls: Array<string | null> };
-    record.printCalls = [];
-    window.print = () => {
-      record.printCalls.push(window.event ? window.event.type : null);
-      if (!announce) return;
-      window.dispatchEvent(new Event('beforeprint'));
-      window.dispatchEvent(new Event('afterprint'));
-    };
-  }, announces);
-}
-
 const saveButton = (page: Page) => page.locator('nav button.save-pdf-button');
 
 /** What the browser runs around a print it started itself (Ctrl/Cmd+P, its menu) */
@@ -1037,7 +1020,7 @@ const browserPrint = (page: Page) => page.evaluate(() => {
 
 test('save-pdf: a print from the button sends how button, once', async ({ ed, page }) => {
   const tracker = await openWithTracker(ed, page, { content: doc(p('to print')) });
-  await stubPrintIn(page);
+  await stubPrintNow(page);
   await saveButton(page).click();
   expect(await sentEvents(tracker, 1)).toEqual([event('save-pdf', `/${ed.slug}`, { how: 'button' })]);
 });
@@ -1053,7 +1036,7 @@ test('save-pdf: a print from the browser (Ctrl/Cmd+P, its menu) sends how browse
 test('save-pdf: one event per print, never two: the button\'s, the browser\'s, and one announced twice',
   async ({ ed, page }) => {
     const tracker = await openWithTracker(ed, page, { content: doc(p('to print')) });
-    await stubPrintIn(page);
+    await stubPrintNow(page);
     await saveButton(page).click();
     await browserPrint(page);
     await saveButton(page).click();
@@ -1069,17 +1052,29 @@ test('save-pdf: one event per print, never two: the button\'s, the browser\'s, a
 
 test('save-pdf: a browser that runs no print events still counts the button\'s print', async ({ ed, page }) => {
   const tracker = await openWithTracker(ed, page, { content: doc(p('to print')) });
-  await stubPrintIn(page, { announces: false });
+  await stubPrintNow(page, { announces: false });
   await saveButton(page).click();
   expect(await sentEvents(tracker, 1)).toEqual([event('save-pdf', `/${ed.slug}`, { how: 'button' })]);
 });
+
+for (const [when, delay] of [['a moment after', 300], ['seconds after', 2500]] as const) {
+  test(`save-pdf: a print the browser announces ${when} window.print() returns still counts once, as the button's`,
+    async ({ ed, page }) => {
+      const tracker = await openWithTracker(ed, page, { content: doc(p('to print')) });
+      await stubPrintNow(page, { announces: false });
+      await saveButton(page).click();
+      await page.waitForTimeout(delay);
+      await browserPrint(page);
+      expect(await sentEvents(tracker, 1)).toEqual([event('save-pdf', `/${ed.slug}`, { how: 'button' })]);
+    });
+}
 
 test('save-pdf: on the info page too, and nothing for printing the 404 page', async ({ ed, page }) => {
   const tracker = await withTracker(page);
   await page.goto('/info');
   await ed.ready();
   await trackerReady(page);
-  await stubPrintIn(page);
+  await stubPrintNow(page);
   await saveButton(page).click();
   expect(await sentEvents(tracker, 1)).toEqual([event('save-pdf', '/info', { how: 'button' })]);
   await openAddressForm(page, '/humans.txt');
@@ -1091,7 +1086,7 @@ test('save-pdf: on the info page too, and nothing for printing the 404 page', as
 
 test(`save-pdf: a tab sends at most ${MAX_OF_A_KIND} (printed ${MAX_OF_A_KIND + 1} times)`, async ({ ed, page }) => {
   const tracker = await openWithTracker(ed, page, { content: doc(p('to print')) });
-  await stubPrintIn(page);
+  await stubPrintNow(page);
   for (let i = 0; i <= MAX_OF_A_KIND; i += 1) await saveButton(page).click();
   const sent = await sentEvents(tracker, MAX_OF_A_KIND);
   expect(sent).toHaveLength(MAX_OF_A_KIND);
@@ -1102,7 +1097,7 @@ test('save-pdf: with the variables empty (the e2e build), printing sends nothing
   async ({ ed, page, problems }) => {
     const analytics = watchAnalytics(page);
     await ed.open({ content: doc(p('to print')) });
-    await stubPrintIn(page);
+    await stubPrintNow(page);
     await saveButton(page).click();
     await browserPrint(page);
     await quiet();
@@ -1116,7 +1111,7 @@ test('no latency: the button prints inside its click, and a tracker that busy-wa
     await busyTracker(page);
     await ed.open({ content: doc(p('to print')) });
     await trackerReady(page);
-    await stubPrintIn(page);
+    await stubPrintNow(page);
     // How long the click's handlers take, from the first listener to the last
     await page.evaluate(() => {
       const record = window as unknown as { clickMs: number[] };
@@ -1126,17 +1121,16 @@ test('no latency: the button prints inside its click, and a tracker that busy-wa
       window.addEventListener('click', () => { record.clickMs.push(performance.now() - start); });
     });
     await saveButton(page).click();
-    type Calls = Array<string | null>;
-    type Recorded = { busyCalls?: Calls; printCalls: Calls; clickMs: number[] };
+    type Recorded = { busyCalls?: Array<string | null>; clickMs: number[] };
     const recorded = () => page.evaluate(() => {
-      const { busyCalls, printCalls, clickMs } = window as unknown as Recorded;
-      return { busyCalls, printCalls, clickMs };
+      const { busyCalls, clickMs } = window as unknown as Recorded;
+      return { busyCalls, clickMs };
     });
     const busyCount = async () => (await recorded()).busyCalls?.length ?? 0;
     await expect.poll(busyCount, { timeout: 10_000 }).toBe(1);
-    const { busyCalls, printCalls, clickMs } = await recorded();
+    const { busyCalls, clickMs } = await recorded();
     // window.print() runs in the click, where browsers allow it; the event is sent outside it
-    expect(printCalls).toEqual(['click']);
+    expect(await printCalls(page)).toEqual(['click']);
     expect(busyCalls).toEqual([null]);
     expect(clickMs).toHaveLength(1);
     expect(clickMs[0]).toBeLessThan(200);

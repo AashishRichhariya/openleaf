@@ -14,7 +14,7 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 
 import { expectScreenshot } from '../support/baseline';
-import { code, doc, p, table } from '../support/doc';
+import { cell, code, doc, p, table, tableOf } from '../support/doc';
 import { Editor } from '../support/editor';
 import { findText, PdfPage, readPdf } from '../support/pdf';
 import { chromiumPdf, ELEMENT_ROWS, EVERY_FEATURE, firefoxPdf } from '../support/print';
@@ -49,16 +49,20 @@ async function pdfOf(engine: Engine, ed: Editor, content: object | null, css = '
  * the title (the document's name while printing), the address
  */
 function headersAndFooters(pages: PdfPage[], slug: string): string[] {
-  const marks = [/\d{1,2}\/\d{1,2}\/\d{2,4}/, /\b\d+ (\/|of) \d+\b/, new RegExp(slug), /127\.0\.0\.1/];
+  const marks: Array<[string, (text: string) => boolean]> = [
+    ['date', (text) => /\d{1,2}\/\d{1,2}\/\d{2,4}/.test(text)],
+    ['page number', (text) => /\b\d+ (\/|of) \d+\b/.test(text)],
+    // Firefox's PDFs lose ligatures ("ff" in a name): findText allows for them
+    ['title', (text) => findText(text, slug) >= 0],
+    ['address', (text) => /127\.0\.0\.1/.test(text)],
+  ];
   return pages.flatMap((page, index) => marks
-    .filter((pattern) => pattern.test(page.text))
-    .map((pattern) => `page ${index + 1}: ${pattern}`));
+    .filter(([, found]) => found(page.text))
+    .map(([mark]) => `page ${index + 1}: ${mark}`));
 }
 
-/** Room for the browser's header and footer again: the margins without the page's own boxes */
-const ROOM_FOR_HEADERS = `@page { margin: 16mm 15mm 18mm; @top-left { content: none } @top-center { content: none }
-  @top-right { content: none } @bottom-left { content: none } @bottom-center { content: none }
-  @bottom-right { content: none } }`;
+/** Room for the browser's header and footer again: page margins, as without the print styles' */
+const ROOM_FOR_HEADERS = '@page { margin: 16mm 15mm 18mm; } body { padding: 0 !important; }';
 
 /** The section headings of the every-feature document, in order */
 const SECTIONS = ['1. Headings', '2. Text formatting', '3. Alignment and indentation', '4. Links', '5. Lists',
@@ -141,8 +145,10 @@ for (const engine of ['chromium', 'firefox'] as const) {
     });
 
     test(`pdf (${engine}): a header row that isn't the first never repeats`, async ({ ed }) => {
-      const rows = [['first', 'row'], ['Header', 'second'], ...Array.from({ length: 90 }, (_, i) => [`r${i}`, 'x'])];
-      const pages = await pdfOf(engine, ed, doc(table(rows)));
+      // A plain first row, then a row of header cells only, then plain rows over several pages
+      const rows = [[cell([p('first')]), cell([p('row')])], [cell([p('Header')], 1), cell([p('second')], 1)],
+        ...Array.from({ length: 90 }, (_, i) => [cell([p(`r${i}`)]), cell([p('x')])])];
+      const pages = await pdfOf(engine, ed, doc(tableOf(rows)));
       expect(pages.length).toBeGreaterThan(1);
       const pagesWithIt = pages.filter((page) => findText(page.text, 'Header second') >= 0);
       expect(pagesWithIt).toHaveLength(1);
@@ -156,8 +162,27 @@ for (const engine of ['chromium', 'firefox'] as const) {
         const pages = await pdfOf(engine, ed, doc(code(lines.join('\n'), 'javascript')));
         expect(pages.length).toBeGreaterThan(1);
         const all = pages.map((page) => page.text).join(' ');
-        for (const line of lines) expect(findText(all, `${line}`), line).toBeGreaterThanOrEqual(0);
+        for (const line of lines) {
+          const at = findText(all, line);
+          expect(at, line).toBeGreaterThanOrEqual(0);
+          // Once: a split block repeats no line on the next page
+          expect(findText(all, line, at + 1), `${line} again`).toBe(-1);
+        }
         for (const page of pages) expect(findText(page.text, 'const line')).toBeGreaterThanOrEqual(0);
+      });
+
+    test(`pdf (${engine}): a long table with column widths starts each page with its header row`,
+      async ({ ed }) => {
+        const headerState = (y: number) => (y === 0 ? 1 : 0);
+        const rows = ELEMENT_ROWS.map((row, y) =>
+          row.map((value) => cell([p(value)], headerState(y))));
+        const long = tableOf([...rows, ...rows.slice(1), ...rows.slice(1)]);
+        const pages = await pdfOf(engine, ed, doc({ ...long, colWidths: [40, 140, 80, 120, 140] }));
+        expect(pages.length).toBeGreaterThan(1);
+        for (const [index, page] of pages.entries()) {
+          const header = findText(page.text, ELEMENT_ROWS[0].join(''));
+          expect(header, `page ${index + 1}`).toBeGreaterThanOrEqual(0);
+        }
       });
 
     test(`pdf (${engine}): an empty document is one blank page`, async ({ ed }) => {

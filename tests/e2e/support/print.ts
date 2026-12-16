@@ -251,25 +251,42 @@ export const EVERY_FEATURE = doc(
 
 /**
  * Replaces window.print, which would block the test, with what a browser does when it prints:
- * beforeprint, then afterprint, before print() returns. The number of calls is in `printCalls()`.
- * The title the page has between the two is kept too, as the PDF is named after it.
+ * beforeprint, then afterprint, before print() returns (`announces: false`: a browser that runs no
+ * print events). Each call records the page's title while the print is open, as the PDF is named
+ * after it, and which event was being handled then (the button's click): `printCalls()`.
  */
-export async function stubPrint(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const record = window as unknown as { __prints: { titles: string[] } };
-    record.__prints = { titles: [] };
-    window.print = () => {
-      window.dispatchEvent(new Event('beforeprint'));
-      record.__prints.titles.push(document.title);
-      window.dispatchEvent(new Event('afterprint'));
-    };
-  });
+function installPrint(announces: boolean): void {
+  type Prints = { titles: string[]; during: Array<string | null> };
+  const record = window as unknown as { __prints: Prints };
+  record.__prints = { titles: [], during: [] };
+  window.print = () => {
+    record.__prints.during.push(window.event ? window.event.type : null);
+    if (announces) window.dispatchEvent(new Event('beforeprint'));
+    record.__prints.titles.push(document.title);
+    if (announces) window.dispatchEvent(new Event('afterprint'));
+  };
+}
+
+/** The stand-in for every page the test opens from now on */
+export async function stubPrint(page: Page, { announces = true } = {}): Promise<void> {
+  await page.addInitScript(installPrint, announces);
+}
+
+/** The stand-in in the page as it is now */
+export async function stubPrintNow(page: Page, { announces = true } = {}): Promise<void> {
+  await page.evaluate(installPrint, announces);
 }
 
 /** The page's title while each print was open, in order: one per window.print() call */
 export async function printTitles(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     (window as unknown as { __prints: { titles: string[] } }).__prints.titles);
+}
+
+/** For each window.print() call, the event being handled then, or null */
+export async function printCalls(page: Page): Promise<Array<string | null>> {
+  return page.evaluate(() =>
+    (window as unknown as { __prints: { during: Array<string | null> } }).__prints.during);
 }
 
 /** A4, in inches for Chromium and millimetres for Firefox */
