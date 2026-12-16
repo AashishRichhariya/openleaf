@@ -18,8 +18,9 @@ All notable changes to openleaf will be documented in this file.
   and checklist items never split. Headings and lines that lead into code, a table or an equation stay with what
   follows, and no paragraph leaves one line alone (Chrome, Edge, Safari; Firefox has no such rule)
 - No browser header or footer (date, title, address, page numbers) in Chrome, Edge and Firefox, even with their
-  option ticked: the page leaves them no room, and keeps its 16 mm and 18 mm margins inside each page. Safari prints
-  its own only if its "Print headers and footers" option is ticked
+  option ticked: the page leaves them no room, and keeps its 16 mm and 18 mm margins inside each page (checked with
+  Chromium's and Firefox's own print code). Safari keeps ordinary page margins, so its header and footer depend on
+  its "Print headers and footers" option (not checked automatically)
 - The PDF is named after the document: the page's title is the document's name while it prints, then comes back
 - Umami event `save-pdf` (`how`: `button` / `browser`): once per print, never two for one print, within the per-tab
   caps
