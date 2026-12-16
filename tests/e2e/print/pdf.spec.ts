@@ -14,7 +14,7 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 
 import { expectScreenshot } from '../support/baseline';
-import { doc, p, table } from '../support/doc';
+import { code, doc, p, table } from '../support/doc';
 import { Editor } from '../support/editor';
 import { findText, PdfPage, readPdf } from '../support/pdf';
 import { chromiumPdf, ELEMENT_ROWS, EVERY_FEATURE, firefoxPdf } from '../support/print';
@@ -24,21 +24,41 @@ import type { Page } from '@playwright/test';
 
 type Engine = 'chromium' | 'firefox';
 
-/** The PDF of the document `content`, printed by the test's own engine */
-async function pdfOf(engine: Engine, ed: Editor, content: object | null): Promise<PdfPage[]> {
+/**
+ * The PDF of the document `content`, printed by the test's own engine, kept in the test's output
+ * folder. `css` is added to the page first (the controls).
+ */
+async function pdfOf(engine: Engine, ed: Editor, content: object | null, css = ''): Promise<PdfPage[]> {
   await ed.open({ content });
-  if (engine === 'chromium') return readPdf(await chromiumPdf(ed.page));
-  return readPdf(await firefoxPdf(`/${ed.slug}`));
+  const addCss = async (page: Page) => {
+    if (css) await page.addStyleTag({ content: css });
+  };
+  let pdf: Buffer;
+  if (engine === 'chromium') {
+    await addCss(ed.page);
+    pdf = await chromiumPdf(ed.page);
+  } else {
+    pdf = await firefoxPdf(`/${ed.slug}`, addCss);
+  }
+  fs.writeFileSync(test.info().outputPath(`${engine}.pdf`), pdf);
+  return readPdf(pdf);
 }
 
-/** What the browsers' headers and footers hold: a date, a page number, the title, an address */
-const HEADER_OR_FOOTER = [/\d{1,2}\/\d{1,2}\/\d{2,4}/, /\b\d+ (\/|of) \d+\b/, /openleaf \|/, /https?:\/\/|127\.0\.0\.1/];
-
-function headersAndFooters(pages: PdfPage[]): string[] {
-  return pages.flatMap((page, index) => HEADER_OR_FOOTER
-    .filter((pattern) => pattern.test(page.text.replace(/https?:\/\/(www\.)?openleaf\.xyz\S*/g, '')))
+/**
+ * What the browsers' headers and footers hold, by page: a date, a page number ("2 of 7", "2 / 7"),
+ * the title (the document's name while printing), the address
+ */
+function headersAndFooters(pages: PdfPage[], slug: string): string[] {
+  const marks = [/\d{1,2}\/\d{1,2}\/\d{2,4}/, /\b\d+ (\/|of) \d+\b/, new RegExp(slug), /127\.0\.0\.1/];
+  return pages.flatMap((page, index) => marks
+    .filter((pattern) => pattern.test(page.text))
     .map((pattern) => `page ${index + 1}: ${pattern}`));
 }
+
+/** Room for the browser's header and footer again: the margins without the page's own boxes */
+const ROOM_FOR_HEADERS = `@page { margin: 16mm 15mm 18mm; @top-left { content: none } @top-center { content: none }
+  @top-right { content: none } @bottom-left { content: none } @bottom-center { content: none }
+  @bottom-right { content: none } }`;
 
 /** The section headings of the every-feature document, in order */
 const SECTIONS = ['1. Headings', '2. Text formatting', '3. Alignment and indentation', '4. Links', '5. Lists',
@@ -91,8 +111,19 @@ for (const engine of ['chromium', 'firefox'] as const) {
     test(`pdf (${engine}): no browser header or footer on any page, with the browser's option on`, async ({ ed }) => {
       const pages = await pdfOf(engine, ed, EVERY_FEATURE);
       expect(pages.length).toBeGreaterThan(1);
-      expect(headersAndFooters(pages)).toEqual([]);
+      expect(headersAndFooters(pages, ed.slug)).toEqual([]);
     });
+
+    // The control: the same print, with room left for them, has them on every page
+    test(`pdf (${engine}): the check finds the browser's header and footer when the page leaves them room`,
+      async ({ ed }) => {
+        const pages = await pdfOf(engine, ed, EVERY_FEATURE, ROOM_FOR_HEADERS);
+        expect(pages.length).toBeGreaterThan(1);
+        const found = headersAndFooters(pages, ed.slug);
+        for (const index of pages.keys()) {
+          expect(found.filter((mark) => mark.startsWith(`page ${index + 1}:`)), `page ${index + 1}`).toHaveLength(4);
+        }
+      });
 
     test(`pdf (${engine}): links open their address from the PDF`, async ({ ed }) => {
       const pages = await pdfOf(engine, ed, EVERY_FEATURE);
@@ -119,6 +150,16 @@ for (const engine of ['chromium', 'firefox'] as const) {
         .toBe(-1);
     });
 
+    test(`pdf (${engine}): a document that is one long code block runs over pages, every line printed once`,
+      async ({ ed }) => {
+        const lines = Array.from({ length: 160 }, (_, i) => `const line${i + 1} = ${i + 1};`);
+        const pages = await pdfOf(engine, ed, doc(code(lines.join('\n'), 'javascript')));
+        expect(pages.length).toBeGreaterThan(1);
+        const all = pages.map((page) => page.text).join(' ');
+        for (const line of lines) expect(findText(all, `${line}`), line).toBeGreaterThanOrEqual(0);
+        for (const page of pages) expect(findText(page.text, 'const line')).toBeGreaterThanOrEqual(0);
+      });
+
     test(`pdf (${engine}): an empty document is one blank page`, async ({ ed }) => {
       const pages = await pdfOf(engine, ed, null);
       expect(pages).toHaveLength(1);
@@ -138,6 +179,7 @@ for (const engine of ['chromium', 'firefox'] as const) {
       test.setTimeout(180_000);
       await ed.open({ content: EVERY_FEATURE });
       const pdf = engine === 'chromium' ? await chromiumPdf(ed.page) : await firefoxPdf(`/${ed.slug}`);
+      fs.writeFileSync(test.info().outputPath(`every-feature-${engine}.pdf`), pdf);
       const pages = readPdf(pdf);
       expect(pages).toHaveLength(EVERY_FEATURE_PAGES[engine]);
       await pageImages(pdf, pages.length, async (viewer, index) => {

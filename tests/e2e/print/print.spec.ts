@@ -151,9 +151,14 @@ test('print: code wraps its long lines, without line numbers, in the darker synt
     whiteSpace: getComputedStyle(block).whiteSpace,
     scrolls: block.scrollWidth > block.clientWidth,
     gutter: getComputedStyle(block, '::before').display,
+    // Split over pages, each part is a closed box
+    parts: getComputedStyle(block).getPropertyValue('box-decoration-break')
+      || getComputedStyle(block).getPropertyValue('-webkit-box-decoration-break'),
   })));
   expect(blocks).toHaveLength(3);
-  for (const block of blocks) expect(block).toEqual({ whiteSpace: 'pre-wrap', scrolls: false, gutter: 'none' });
+  for (const block of blocks) {
+    expect(block).toEqual({ whiteSpace: 'pre-wrap', scrolls: false, gutter: 'none', parts: 'clone' });
+  }
   // Each kind of token the fixture's code has (none is a variable)
   const colours = await page.evaluate(() => Object.fromEntries(['comment', 'property', 'selector', 'operator', 'attr',
     'function'].map((token) => {
