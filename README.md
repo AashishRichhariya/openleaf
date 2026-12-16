@@ -92,6 +92,14 @@ Keep track of tasks with checkable lists:
 - [x] Write
 - [ ] Share the link
 
+### Save as PDF
+
+Keep a copy of a document, or send it:
+
+- Click the download icon in the navbar, or press Ctrl/Cmd+P, then choose Save as PDF
+- Only the document prints, on white paper, formatted as in the editor, and the PDF is named after the document
+- Long code lines wrap, pages never split a table row or an equation, and a long table's header row starts each page
+
 ## Philosophy
 
 **openleaf** is designed with simplicity in mind:
