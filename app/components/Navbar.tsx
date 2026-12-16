@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { GitHubIcon } from './icons/social-links/github';
 import { InfoIcon } from './icons/social-links/info';
+import SavePdfButton from './print/SavePdfButton';
 import { IconLink } from './ui';
 
 export default function Navbar() {
@@ -23,6 +24,8 @@ export default function Navbar() {
           </Link>
         </div>
         <div className="navbar-links">
+          {/* First, so that hiding it where there is no document moves nothing else */}
+          <SavePdfButton />
           <IconLink
             href="/info"
             icon={<InfoIcon />}

@@ -1,0 +1,266 @@
+/*
+ * Printing, and so Save as PDF (components/print): only the document, on white paper, formatted
+ * like the editor.
+ *
+ * - The paper: its margins, and no browser header or footer where CSS can say so (@page).
+ * - The colours: a light palette, from the same variables as the screen's (globals.css).
+ * - Only the document: the page's chrome (navbar, menus, tooltips, notices, table and equation
+ *   controls, selection marks) is hidden.
+ * - Plain blocks: the editor's flex boxes and scroll boxes become plain blocks the width of the
+ *   paper. Browsers break pages badly inside flex boxes (Firefox printed only the first page of
+ *   some), and scroll boxes cut off what doesn't fit.
+ * - Page breaks: no line left alone at the top or bottom of a page, headings and lead-in lines kept
+ *   with what follows, and rows, equations, quotes and checklist items never split.
+ * - Then each kind of block, as the screen shows it, fitted to paper.
+ *
+ * No cascade layers (globals.css): this file is imported after globals.css, so a rule here wins over
+ * one there of the same specificity. !important is used only against the inline styles Lexical
+ * writes on its elements, and says so.
+ */
+
+/* The paper ---------------------------------------------------------------------------------- */
+
+/* Browsers print their own header and footer (date, title, address, page numbers) in the page's
+   margin. Chrome and Edge leave theirs out on an edge where the page has margin boxes of its own
+   (Chrome 131+), so each box of the top and bottom edges holds an invisible no-break space. */
+@page {
+  size: auto;
+  margin: 16mm 15mm 18mm;
+
+  @top-left { content: "\00a0"; }
+  @top-center { content: "\00a0"; }
+  @top-right { content: "\00a0"; }
+  @bottom-left { content: "\00a0"; }
+  @bottom-center { content: "\00a0"; }
+  @bottom-right { content: "\00a0"; }
+}
+
+@media print {
+  /* The colours: dark text on white paper, the brand green kept. The variables derived from these
+     (backgrounds, borders, code, tables, secondary text) follow them. Syntax colours are further
+     down */
+  :root {
+    --surface-dark: #eef3f0;
+    --surface-medium: #ffffff;
+    --surface-light: #c6d3cb;
+    --text: #18211c;
+    --text-rgb: 24, 33, 28;
+    --surface-dark-lighter: #f3f6f4;
+    --surface-dark-darker: #ffffff;
+    --surface-medium-lighter: #f7f9f8;
+    --surface-medium-darker: #ffffff;
+    --text-link: #0369a1;
+    --text-link-hover: #0369a1;
+    /* On the green of a checked box, as on screen */
+    --checkbox-checkmark: #ffffff;
+  }
+
+  /* Backgrounds the design has (code, table headers, checked boxes) are printed: browsers leave
+     them out by default */
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Only the document ------------------------------------------------------------------------ */
+
+  .navbar,
+  .info-header,
+  .toast,
+  .tooltip,
+  .editor-placeholder,
+  .typeahead-popover,
+  .table-cell-action-button-container,
+  .table-action-menu-dropdown,
+  .editor-table-add-rows,
+  .editor-table-add-columns,
+  .editor-table-cell-resizer,
+  .equation-controls {
+    display: none;
+  }
+
+  /* Selection marks are for the screen */
+  .editor-table-selected,
+  .editor-horizontal-rule-selected {
+    outline: none;
+  }
+
+  .editor-table-cell-selected::after {
+    display: none;
+  }
+
+  .equation-selected {
+    border-color: transparent;
+    background: none;
+  }
+
+  /* Plain blocks, the width of the paper ----------------------------------------------------- */
+
+  .editor-main,
+  .editor-root,
+  .editor-area,
+  .editor-wrapper,
+  .editor-input {
+    display: block;
+    min-height: 0;
+    height: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  /* Text a little smaller than on screen, as on paper. Long words and addresses break rather than
+     run off the paper */
+  .editor-input {
+    font-size: 11pt;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* Page breaks ------------------------------------------------------------------------------- */
+
+  /* Headings stay with what follows them, and whole */
+  .editor-heading-h1,
+  .editor-heading-h2,
+  .editor-heading-h3,
+  .editor-heading-h4,
+  .editor-heading-h5 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  /* A heading at the top of the document doesn't push it down */
+  .editor-input > :first-child {
+    margin-top: 0;
+  }
+
+  /* No line alone at the top or bottom of a page (2 is the CSS default; said here as the rule) */
+  .editor-paragraph,
+  .editor-listitem {
+    orphans: 2;
+    widows: 2;
+  }
+
+  /* Never split across pages */
+  .editor-equation-block,
+  .editor-quote,
+  .editor-horizontal-rule,
+  .editor-listitem-checked,
+  .editor-listitem-unchecked,
+  .editor-table tr {
+    break-inside: avoid;
+  }
+
+  /* A line that leads into a code block, a table or a block equation ("For example:") stays on its
+     page */
+  .editor-paragraph:has(+ .editor-code, + .editor-table-scrollable-wrapper, + .editor-table,
+    + .editor-paragraph > .editor-equation-block:only-child) {
+    break-after: avoid;
+  }
+
+  /* Links: clickable in the PDF, underlined as paper has no hover */
+  .editor-link {
+    text-decoration: underline;
+  }
+
+  /* Equations -------------------------------------------------------------------------------- */
+
+  /* The empty line after a block equation holds the caret on screen; on paper it is only a gap */
+  .editor-paragraph > .editor-equation-block + br:last-child {
+    display: none;
+  }
+
+  .equation-renderer {
+    overflow: visible;
+  }
+
+  /* Code blocks ------------------------------------------------------------------------------ */
+
+  /* Long lines wrap rather than run off the paper. The line numbers, one column written ahead,
+     wouldn't match wrapped lines, so they are left out, and so is their gutter. A block split over
+     pages is a closed box on each */
+  .editor-code {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-left: 0.75rem;
+    font-size: 9pt;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .editor-code::before {
+    display: none;
+  }
+
+  .editor-text-code {
+    font-size: 0.9em;
+  }
+
+  /* Syntax colours: darker shades of the screen's hues, at least 4.5:1 on the code background.
+     The theme (editor/themes/DefaultTheme.ts) maps every token to one of these classes */
+  .editor-token-comment {
+    color: #5c6b62;
+  }
+
+  .editor-token-property {
+    color: #7c3aed;
+  }
+
+  .editor-token-selector {
+    color: #15803d;
+  }
+
+  .editor-token-operator {
+    color: #c2410c;
+  }
+
+  .editor-token-attr {
+    color: #1d4ed8;
+  }
+
+  .editor-token-variable {
+    color: #a16207;
+  }
+
+  .editor-token-function {
+    color: #be185d;
+  }
+
+  /* Tables ----------------------------------------------------------------------------------- */
+
+  /* No scroll box. The outer border is the table's own, so that it splits with the table */
+  .editor-table-scrollable-wrapper {
+    overflow: visible;
+  }
+
+  .editor-table {
+    overflow: visible;
+    border-radius: 0;
+    border: 1px solid var(--table-border);
+    /* Collapsed borders stick out half their width, and the paper's edge would cut the right one */
+    width: calc(100% - 2px);
+  }
+
+  .editor-table::after {
+    display: none;
+  }
+
+  /* A header row (a first row of header cells only) is printed again at the top of each page a
+     long table continues on. Rows of a header column start with one header cell, then plain
+     cells: they never repeat */
+  .editor-table > tr:first-child:not(:has(> td)) {
+    display: table-header-group;
+  }
+
+  /* A frozen first row sticks under the navbar on screen; paper has neither */
+  .editor-table-frozen-row tr:first-child > td,
+  .editor-table-frozen-row tr:first-child > th {
+    position: static;
+  }
+}

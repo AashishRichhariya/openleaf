@@ -237,6 +237,12 @@ body {
   height: clamp(1.25rem, 9vw, 2rem);
 }
 
+/* Save as PDF (components/print): only where there is a document to print, so not on the 404 page.
+   CSS, so that it is right from the page's first paint, with nothing moving */
+body:not(:has(.editor-input)) .navbar-links > :has(> .save-pdf-button) {
+  @apply hidden;
+}
+
 /* Base editor components */
 .editor-main {
   @apply flex flex-col min-h-screen;

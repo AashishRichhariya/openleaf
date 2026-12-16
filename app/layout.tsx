@@ -9,6 +9,8 @@ import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from './utils/si
 
 import type { Metadata } from 'next';
 import './globals.css';
+// After globals.css: same specificity, the print rules win
+import './print.css';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
