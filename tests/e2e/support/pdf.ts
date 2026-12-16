@@ -100,7 +100,8 @@ function toUnicode(cmap: string): Map<number, string> {
       if (to) {
         const base = utf16(to);
         for (let code = first; code <= last; code += 1) {
-          map.set(code, base.slice(0, -1) + String.fromCharCode(base.charCodeAt(base.length - 1) + code - first));
+          const last = base.charCodeAt(base.length - 1) + code - first;
+          map.set(code, base.slice(0, -1) + String.fromCharCode(last));
         }
       } else {
         const targets = [...list.matchAll(/<([0-9a-fA-F]+)>/g)].map((m) => utf16(m[1]));
@@ -112,9 +113,15 @@ function toUnicode(cmap: string): Map<number, string> {
 }
 
 /** A content stream's text: the strings it shows, decoded through each font's map */
-function pageText(content: string, fonts: Map<string, { map: Map<number, string>; bytes: number }>): string {
+interface Font {
+  map: Map<number, string>;
+  /** Bytes per glyph code: 2 for composite (Type0) fonts */
+  bytes: number;
+}
+
+function pageText(content: string, fonts: Map<string, Font>): string {
   const runs: string[] = [];
-  let font: { map: Map<number, string>; bytes: number } | undefined;
+  let font: Font | undefined;
   let run = '';
   const show = (bytes: Buffer) => {
     if (!font) return;
@@ -158,7 +165,7 @@ export function readPdf(pdf: Buffer): PdfPage[] {
     const page = all.get(id)!.dict;
     const resources = subDict(all, page, 'Resources');
     const fontDict = subDict(all, resources, 'Font');
-    const fonts = new Map<string, { map: Map<number, string>; bytes: number }>();
+    const fonts = new Map<string, Font>();
     for (const [, name, fontId] of fontDict.matchAll(/\/([^\s/<>]+)\s+(\d+) 0 R/g)) {
       const fontObject = all.get(Number(fontId))?.dict ?? '';
       const cmapId = ref(fontObject, 'ToUnicode');
@@ -173,10 +180,27 @@ export function readPdf(pdf: Buffer): PdfPage[] {
       .filter((uri): uri is string => !!uri)
       .map((uri) => uri.replace(/\\(.)/g, '$1'));
     const box = page.match(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/);
-    const size: [number, number] = box ? [Number(box[3]) - Number(box[1]), Number(box[4]) - Number(box[2])] : [0, 0];
+    const [x0, y0, x1, y1] = box ? box.slice(1).map(Number) : [0, 0, 0, 0];
+    const size: [number, number] = [x1 - x0, y1 - y0];
     return { text: pageText(content, fonts), links, size };
   });
 }
 
 /** Text without any spacing, to find words however the PDF spaced or split them */
 export const squeezed = (value: string) => value.replace(/\s+/g, '');
+
+/** Letters a font may draw as one glyph. Firefox's PDFs map such a glyph to U+0000 */
+const LIGATURES = /ffi|ffl|ff|fi|fl|tt/g;
+
+/**
+ * Where `phrase` is in a PDF's `text`, from `from` on, whatever the spacing, and with each ligature
+ * found as written or as Firefox writes it; -1 if it isn't. Positions are in the squeezed text.
+ */
+export function findText(text: string, phrase: string, from = 0): number {
+  const pattern = squeezed(phrase)
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    .replace(LIGATURES, (letters) => `(?:${letters}|\u0000)`);
+  const search = new RegExp(pattern, 'g');
+  search.lastIndex = from;
+  return search.exec(squeezed(text))?.index ?? -1;
+}

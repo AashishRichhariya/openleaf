@@ -21,8 +21,13 @@
 /* The paper ---------------------------------------------------------------------------------- */
 
 /* Browsers print their own header and footer (date, title, address, page numbers) in the page's
-   margin. Chrome and Edge leave theirs out on an edge where the page has margin boxes of its own
-   (Chrome 131+), so each box of the top and bottom edges holds an invisible no-break space. */
+   top and bottom margins, unless the page leaves them no room: then Chrome, Edge and Firefox print
+   none, even with their option ticked. So where every page can keep its spacing inside the page
+   (box-decoration-break: clone gives each page's part of the body its own padding), the top and
+   bottom margins are 0 and the spacing is the body's padding, the same 16 mm and 18 mm.
+   Elsewhere (Safari, which clones only inline boxes), the margins stay, with a margin box in each
+   place a header or footer would go: Chrome 131+ also leaves its own out where a page has those,
+   and it is what any Chrome without clone gets. */
 @page {
   size: auto;
   margin: 16mm 15mm 18mm;
@@ -33,6 +38,20 @@
   @bottom-left { content: "\00a0"; }
   @bottom-center { content: "\00a0"; }
   @bottom-right { content: "\00a0"; }
+}
+
+@supports (box-decoration-break: clone) {
+  @page {
+    margin: 0 15mm;
+  }
+
+  @media print {
+    body {
+      padding: 16mm 0 18mm;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+  }
 }
 
 @media print {
@@ -76,6 +95,7 @@
   .editor-table-add-rows,
   .editor-table-add-columns,
   .editor-table-cell-resizer,
+  .editor-table-input-wrapper,
   .equation-controls {
     display: none;
   }
@@ -124,7 +144,10 @@
 
   /* Page breaks ------------------------------------------------------------------------------- */
 
-  /* Headings stay with what follows them, and whole */
+  /* Headings stay with what follows them, and whole. Firefox ignores break-after: avoid, so each
+     also keeps room for what follows on its page: an empty block after it, inside it (and so kept
+     whole with it), whose negative margin takes its space back. It collapses with the heading's
+     own margin and the next block's, so the spacing is exactly as without it. */
   .editor-heading-h1,
   .editor-heading-h2,
   .editor-heading-h3,
@@ -134,12 +157,25 @@
     break-inside: avoid;
   }
 
+  .editor-heading-h1::after,
+  .editor-heading-h2::after,
+  .editor-heading-h3::after,
+  .editor-heading-h4::after,
+  .editor-heading-h5::after {
+    content: "";
+    display: block;
+    height: 4rem;
+    margin-bottom: -4rem;
+  }
+
   /* A heading at the top of the document doesn't push it down */
   .editor-input > :first-child {
     margin-top: 0;
   }
 
-  /* No line alone at the top or bottom of a page (2 is the CSS default; said here as the rule) */
+  /* No line alone at the top or bottom of a page. 2 is the CSS default, said here as the rule: the
+     PoC's 3 asked a 4- or 5-line paragraph for more than it has, and Chrome then broke it anywhere,
+     leaving one line alone */
   .editor-paragraph,
   .editor-listitem {
     orphans: 2;
@@ -157,10 +193,24 @@
   }
 
   /* A line that leads into a code block, a table or a block equation ("For example:") stays on its
-     page */
+     page, with room kept as after a heading */
   .editor-paragraph:has(+ .editor-code, + .editor-table-scrollable-wrapper, + .editor-table,
-    + .editor-paragraph > .editor-equation-block:only-child) {
+    + .editor-paragraph > .editor-equation-block) {
     break-after: avoid;
+    break-inside: avoid;
+  }
+
+  .editor-paragraph:has(+ .editor-code, + .editor-table-scrollable-wrapper, + .editor-table,
+    + .editor-paragraph > .editor-equation-block)::after {
+    content: "";
+    display: block;
+    height: 5rem;
+    margin-bottom: -5rem;
+  }
+
+  /* A divider reaches a little past the text on screen; on paper it is the text's width */
+  .editor-horizontal-rule {
+    margin-inline: 0;
   }
 
   /* Links: clickable in the PDF, underlined as paper has no hover */
@@ -177,6 +227,18 @@
 
   .equation-renderer {
     overflow: visible;
+  }
+
+  /* A block equation wider than the paper breaks after a relation or an operator, as KaTeX lets an
+     inline one do, rather than run off the paper */
+  .editor-equation-block .katex-display > .katex {
+    white-space: normal;
+  }
+
+  /* An equation being edited prints as its source, as typed, without the input's box */
+  .equation-editor-container {
+    background: none;
+    border: 0;
   }
 
   /* Code blocks ------------------------------------------------------------------------------ */
