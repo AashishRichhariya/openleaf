@@ -145,6 +145,42 @@ test('print: nothing of the document reaches past the paper\'s edge', async ({ e
   expect(await pastTheEdge(page)).toEqual([]);
 });
 
+/**
+ * What the print styles give each element of the document, and the page's body: type, spacing,
+ * borders, page breaks, the room kept after headings and lead-ins. Not widths: the window's own, and
+ * so neither a block equation's side margins: it is centred, and they are what the width leaves
+ */
+const printStyles = (page: Page) => page.evaluate(() => {
+  const properties = ['display', 'font-size', 'line-height', 'font-weight', 'letter-spacing', 'margin-top',
+    'margin-right', 'margin-bottom', 'margin-left', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+    'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'break-before',
+    'break-after', 'break-inside'];
+  const elements = [document.body, ...document.querySelectorAll('.editor-input, .editor-input *')];
+  return elements.flatMap((element, index) => [null, '::after'].map((pseudo) => {
+    const css = getComputedStyle(element, pseudo);
+    const centred = element.matches('.editor-equation-block') && !pseudo;
+    const values = [...properties, ...(pseudo ? ['height'] : [])]
+      .filter((name) => !(centred && (name === 'margin-left' || name === 'margin-right')))
+      .map((name) => `${name}: ${css.getPropertyValue(name)}`);
+    return `${index} ${element.tagName.toLowerCase()}.${element.getAttribute('class') ?? ''}${pseudo ?? ''} { ${values.join('; ')} }`;
+  }));
+});
+
+// Safari applies a narrow window's rules (globals.css's max-sm:) from the window's width even while printing:
+// a phone, or its Responsive Design mode, printed smaller headings and other page breaks. Print emulation
+// does the same in every engine, so each must find the desktop's print styles at a phone's width
+test('print: from a phone-width window, every element has the print styles of a desktop window', async ({ ed, page }) => {
+  await ed.open({ content: EVERY_FEATURE });
+  await page.emulateMedia({ media: 'print' });
+  const at = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(300);
+    return printStyles(page);
+  };
+  const desktop = await at(1280);
+  for (const width of [320, 390, 430, 639]) expect(await at(width), `${width} px`).toEqual(desktop);
+});
+
 // Rules: each kind of block --------------------------------------------------------------------------
 
 test('print: code wraps its long lines, without line numbers, in the darker syntax colours', async ({ ed, page }) => {

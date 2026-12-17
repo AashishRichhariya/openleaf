@@ -410,12 +410,14 @@ const PRINTER = 'print.printer_Mozilla_Save_to_PDF.';
  * printer, on A4, with its header and footer prefs at their defaults (title and address at the top,
  * page number and date at the bottom), and backgrounds off as its print dialog has them. Runs its
  * own Firefox: printing silently to a file is a launch setting. `prepare` runs once the editor is
- * ready, before printing. Another `paper` (mm) or window `width` can be given.
+ * ready, before printing. Another `paper` (mm), window `width` or `deviceScaleFactor` (a phone's
+ * screen, as Responsive Design Mode has it) can be given.
  */
 export async function firefoxPdf(
   urlPath: string,
   prepare?: (page: Page) => Promise<void>,
-  { paper = PAPER.a4, width = 1280 }: { paper?: Paper; width?: number } = {},
+  { paper = PAPER.a4, width = 1280, deviceScaleFactor = 1 }:
+    { paper?: Paper; width?: number; deviceScaleFactor?: number } = {},
 ): Promise<Buffer> {
   const file = path.join(os.tmpdir(), `openleaf-firefox-${process.pid}-${Date.now()}.pdf`);
   const browser = await firefox.launch({
@@ -442,7 +444,7 @@ export async function firefoxPdf(
     },
   });
   try {
-    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    const page = await browser.newPage({ viewport: { width, height: 800 }, deviceScaleFactor });
     await page.goto(new URL(urlPath, ENV.baseURL).href);
     await new Editor(page).ready();
     await prepare?.(page);

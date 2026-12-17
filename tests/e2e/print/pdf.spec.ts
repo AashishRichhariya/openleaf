@@ -16,6 +16,7 @@ import { chromium } from '@playwright/test';
 import { expectScreenshot } from '../support/baseline';
 import { cell, code, doc, hr, p, table, tableOf } from '../support/doc';
 import { Editor } from '../support/editor';
+import { ENV } from '../support/env';
 import { findText, PdfPage, readPdf, squeezed } from '../support/pdf';
 import {
   chromiumPdf, DOCUMENT_ENDINGS, ELEMENT_ROWS, ENDING_LAST_TEXT, endingIn, EVERY_FEATURE,
@@ -80,6 +81,12 @@ const ROOM_FOR_HEADERS = '@page { margin: 16mm 15mm 18mm; } body { padding: 0 !i
 /** The section headings of the every-feature document, in order */
 const SECTIONS = ['1. Headings', '2. Text formatting', '3. Alignment and indentation', '4. Links', '5. Lists',
   '6. Quote', '7. Equations', '8. Code blocks', '9. Divider', '10. Tables', '11. The end'];
+
+/** A phone's screen in device mode: its width in CSS pixels, and device pixels per CSS pixel */
+const PHONE = [390, 3];
+
+/** The window's width and its device pixels per CSS pixel */
+const screenOf = (page: Page) => page.evaluate(() => [window.innerWidth, window.devicePixelRatio]);
 
 /** Each page of a PDF as an image, as Chromium's PDF viewer draws it */
 async function pageImages(
@@ -222,6 +229,50 @@ for (const engine of ['chromium', 'firefox'] as const) {
         const text = (pages: PdfPage[]) => pages.map((page) => squeezed(page.text));
         expect(text(phone)).toEqual(text(desktop));
         expect(phone.filter((page) => page.text.trim() === '')).toHaveLength(0);
+      });
+
+    // A phone as browsers' device modes make one (Chrome's mobile view: a mobile viewport, 3 device pixels to
+    // a CSS pixel, touch; Firefox's Responsive Design Mode: 3 device pixels to a CSS pixel): the same pages as
+    // a desktop window, as text and as images
+    test(`pdf (${engine}): printed from a phone in the browser's device mode, every page is the desktop's, as text and image`,
+      async ({ ed, browser }) => {
+        test.setTimeout(240_000);
+        const desktop = await pdfOf(engine, ed, EVERY_FEATURE, '', { width: 1280 });
+        const desktopPdf = fs.readFileSync(test.info().outputPath(`${engine}.pdf`));
+        let phonePdf: Buffer;
+        if (engine === 'chromium') {
+          const context = await browser.newContext({ viewport: { width: PHONE[0], height: 844 },
+            deviceScaleFactor: PHONE[1], isMobile: true, hasTouch: true });
+          try {
+            const page = await context.newPage();
+            await page.goto(new URL(`/${ed.slug}`, ENV.baseURL).href);
+            await new Editor(page).ready();
+            // The device mode is on: a phone's layout on screen
+            expect(await screenOf(page)).toEqual(PHONE);
+            phonePdf = await chromiumPdf(page);
+          } finally {
+            await context.close();
+          }
+        } else {
+          phonePdf = await firefoxPdf(`/${ed.slug}`, async (page) => {
+            expect(await screenOf(page)).toEqual(PHONE);
+          }, { width: PHONE[0], deviceScaleFactor: PHONE[1] });
+        }
+        fs.writeFileSync(test.info().outputPath(`${engine}-phone.pdf`), phonePdf);
+        const phone = readPdf(phonePdf);
+        const text = (pages: PdfPage[]) => pages.map((page) => squeezed(page.text));
+        expect(text(phone)).toEqual(text(desktop));
+        const images = async (pdf: Buffer) => {
+          const found: Buffer[] = [];
+          await pageImages(pdf, phone.length, async (viewer) => {
+            found.push(await viewer.screenshot());
+          });
+          return found;
+        };
+        const [phoneImages, desktopImages] = [await images(phonePdf), await images(desktopPdf)];
+        for (const index of phoneImages.keys()) {
+          expect(phoneImages[index].equals(desktopImages[index]), `page ${index + 1}`).toBe(true);
+        }
       });
 
     test(`pdf (${engine}): an empty document is one blank page`, async ({ ed }) => {

@@ -140,6 +140,51 @@
     overflow-wrap: anywhere;
   }
 
+  /* The same paper from any screen. A narrow window (max-sm: in globals.css) has smaller headings
+     and a narrower quote; Safari applies those rules from the window's width even while printing,
+     so a phone or its Responsive Design mode printed other page breaks than a desktop window (and
+     Chrome would on paper narrower than the breakpoint). Paper always gets the wide window's values.
+     The line heights are globals.css's own (its @theme): the build writes them into its rules, with
+     no variable to refer to */
+  .editor-heading-h1 {
+    font-size: var(--text-4xl);
+    line-height: 2.5rem;
+    margin-top: calc(var(--spacing) * 6);
+    margin-bottom: calc(var(--spacing) * 4);
+  }
+
+  .editor-heading-h2 {
+    font-size: var(--text-3xl);
+    line-height: 2.25rem;
+    margin-top: calc(var(--spacing) * 5);
+    margin-bottom: calc(var(--spacing) * 3);
+  }
+
+  .editor-heading-h3 {
+    font-size: var(--text-2xl);
+    line-height: 2rem;
+    margin-top: calc(var(--spacing) * 4);
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  .editor-heading-h4 {
+    font-size: var(--text-xl);
+    line-height: 1.75rem;
+    margin-top: calc(var(--spacing) * 3);
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  .editor-heading-h5 {
+    font-size: var(--text-lg);
+    line-height: 1.75rem;
+    margin-top: calc(var(--spacing) * 3);
+    margin-bottom: calc(var(--spacing) * 1);
+  }
+
+  .editor-quote {
+    padding-left: calc(var(--spacing) * 4);
+  }
+
   /* Page breaks ------------------------------------------------------------------------------- */
 
   /* Headings stay with what follows them, and whole. Firefox ignores break-after: avoid, so each
