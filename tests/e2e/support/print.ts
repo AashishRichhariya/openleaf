@@ -253,8 +253,8 @@ export const EVERY_FEATURE = doc(
 const FIVE_LINES = 'let one = 1;\nlet two = 2;\nlet three = 3;\nlet four = 4;\nlet five = 5;';
 
 /**
- * How a document can end, each after a few lines of text (endingIn). Code blocks and tables are taller
- * than the room a line leading into them keeps (print.css)
+ * How a document can end, each after a few lines of text (endingIn). Code blocks, tables and the
+ * equation are taller than the room a line leading into them keeps (print.css)
  */
 export const DOCUMENT_ENDINGS: Record<string, object[]> = {
   'a code block': [code(FIVE_LINES, 'javascript')],
@@ -263,6 +263,7 @@ export const DOCUMENT_ENDINGS: Record<string, object[]> = {
   'a list': [list('bullet', li(1, 'one'), li(2, 'two'))],
   'a divider': [p('Above the divider.'), hr()],
   'a heading': [heading(2, 'A heading that ends the document')],
+  'a block equation': [p(equation('\\begin{pmatrix} a \\\\ b \\\\ c \\\\ d \\end{pmatrix}', false))],
   'empty lines': [p('The last words.'), p(), p()],
   'a line break': [p('The last words.', br())],
   'a code block, then an empty line (as the editor leaves one)': [code(FIVE_LINES, 'javascript'), p()],
@@ -277,8 +278,8 @@ export const endingIn = (ending: object[]) =>
 /**
  * How far down the page the document's last mark is, in px from the top of the first page: the
  * bottom of the line its last text is on (half the line's height below the middle of its letters),
- * or of a box that shows (code, a quote, a table, a divider, a list), as the page is laid out now
- * (print emulation, for what prints). Empty lines are no mark
+ * or of a box that shows (code, a quote, a table, a divider, a list, a block equation), as the page
+ * is laid out now (print emulation, for what prints). Empty lines are no mark
  */
 export const lastMarkBottom = (page: Page) => page.evaluate(() => {
   const input = [...document.querySelectorAll<HTMLElement>('.editor-input')]
@@ -297,7 +298,8 @@ export const lastMarkBottom = (page: Page) => page.evaluate(() => {
       lowest = Math.max(lowest, lineBottom);
     }
   }
-  const boxes = '.editor-code, .editor-quote, .editor-table, .editor-horizontal-rule, ul, ol';
+  const boxes = '.editor-code, .editor-quote, .editor-table, .editor-horizontal-rule, ul, ol, '
+    + '.editor-equation-block';
   for (const element of input.querySelectorAll(boxes)) {
     const box = element.getBoundingClientRect();
     if (box.height > 0) lowest = Math.max(lowest, box.bottom);

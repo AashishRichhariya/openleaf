@@ -171,11 +171,13 @@
   /* Nor does anything take room after its end: the last block's margin (a code block's, a table's,
      a divider's) made a blank page when the text ended close to a page's bottom. The last block is
      the one followed by nothing but empty lines (and the marker the editor adds after a divider);
-     a table's margin is its own, inside its wrapper */
+     a table's margin is its own, inside its wrapper, and a block equation's is inside its line */
   .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary]),
     ~ .editor-paragraph > :not(br))),
   .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary]),
-    ~ .editor-paragraph > :not(br))) > :last-child {
+    ~ .editor-paragraph > :not(br))) > :last-child,
+  .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary]),
+    ~ .editor-paragraph > :not(br))) > .editor-equation-block {
     margin-bottom: 0;
   }
 
