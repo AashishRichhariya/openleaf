@@ -7,10 +7,12 @@
 
 import { expectScreenshot } from '../support/baseline';
 import {
-  cell, code, doc, equation, heading, li, link, list, p, table, tableOf, tableWidget, text,
+  br, cell, code, doc, equation, heading, hr, li, link, list, p, table, tableOf, tableWidget, text,
 } from '../support/doc';
 import { Editor, notice } from '../support/editor';
-import { EVERY_FEATURE } from '../support/print';
+import {
+  DOCUMENT_ENDINGS, ENDING_LAST_TEXT, endingIn, EVERY_FEATURE, lastMarkBottom,
+} from '../support/print';
 import { expect, test } from '../support/test';
 
 import type { Page } from '@playwright/test';
@@ -212,6 +214,38 @@ test('print: a block equation is centred, without the empty line after it', asyn
   for (const block of blocks) expect(block).toEqual({ centred: true, lineAfter: 'none' });
 });
 
+// Safari's editor adds a caret marker (an empty image, kept inline by its own style) after a block
+// equation, before its caret line: it took a line of its own, an empty line after each equation
+test('print: nothing after a block equation in its paragraph takes room: no caret line or marker',
+  async ({ ed, page }) => {
+    await openEveryFeature(ed);
+    const below = await page.locator('.editor-paragraph > .editor-equation-block').evaluateAll((all) =>
+      all.map((equation) => {
+        const end = equation.getBoundingClientRect().bottom;
+        let room = 0;
+        for (let next = equation.nextElementSibling; next; next = next.nextElementSibling) {
+          const box = next.getBoundingClientRect();
+          // Out of the flow, where it stands takes no room: only its own size counts
+          if (getComputedStyle(next).position === 'absolute') room = Math.max(room, box.height, box.width);
+          else room = Math.max(room, box.height, box.bottom - end);
+        }
+        return Math.round(room);
+      }));
+    expect(below).toEqual([0, 0, 0, 0]);
+  });
+
+// Only the caret line right after the equation is hidden: a line break typed after text that follows
+// an equation in the same paragraph still prints its line
+test('print: a line break typed after text that follows a block equation still prints its line',
+  async ({ ed, page }) => {
+    // Not the last paragraph: a line break that ends the document prints nothing (by design)
+    await ed.open({ content: doc(p(equation('E = mc^2', false), 'Text after it', br()), p('More text.')) });
+    await printView(page);
+    const lines = await page.locator('.editor-paragraph').first().locator(':scope > br').evaluateAll((all) =>
+      all.map((line) => getComputedStyle(line).display));
+    expect(lines.at(-1)).not.toBe('none');
+  });
+
 test('print: page breaks keep headings, lead-in lines, rows, equations, quotes and checklist items whole',
   async ({ ed, page, browserName }) => {
     await openEveryFeature(ed);
@@ -347,6 +381,120 @@ test('print: an empty document prints a blank page, without the placeholder', as
   await printView(page);
   expect(await shown(page, CHROME)).toEqual([]);
   expect((await page.locator('body').innerText()).trim()).toBe('');
+});
+
+// Edge cases: where the document starts and ends ------------------------------------------------------
+
+/**
+ * How far the printed page reaches past the document, in px: above its first block and below its
+ * last (the body's box against the visible editor's first and last blocks that print)
+ */
+const aroundTheDocument = (page: Page) => page.evaluate(() => {
+  const input = [...document.querySelectorAll<HTMLElement>('.editor-input')]
+    .find((element) => element.offsetHeight > 0)!;
+  const body = document.body.getBoundingClientRect();
+  // The first and last blocks that print: empty lines at the end don't
+  const blocks = [...input.children].filter((block) => block.getBoundingClientRect().height > 0);
+  return {
+    above: Math.round(blocks[0].getBoundingClientRect().top - body.top),
+    below: Math.round(body.bottom - blocks[blocks.length - 1].getBoundingClientRect().bottom),
+  };
+});
+
+const LINES = doc(...Array.from({ length: 12 }, (_, i) => p(`Line ${i + 1}`)));
+
+// Safari (WebKit) repeats a box's spacing on each page only for inline boxes: the body's spacing
+// would print once, at the top of the first page and as a block of its own after the last line,
+// which made a blank last page whenever the last line ended within 18 mm of a page's bottom
+test('print: in Safari\'s engine nothing lies above the first line or below the last, so no blank page follows',
+  async ({ ed, page, browserName }) => {
+    test.skip(browserName !== 'webkit', 'Chromium and Firefox repeat the spacing on each page (next test)');
+    await ed.open({ content: LINES });
+    await printView(page);
+    expect(await aroundTheDocument(page)).toEqual({ above: 0, below: 0 });
+    // The info page too, with its header and static copy around the editor
+    await page.emulateMedia({ media: 'screen' });
+    await page.goto('/info');
+    await ed.ready();
+    await printView(page);
+    expect(await aroundTheDocument(page)).toEqual({ above: 0, below: 0 });
+  });
+
+test('print: in Chrome and Firefox the page\'s 16 mm and 18 mm of spacing are the body\'s, kept on every page',
+  async ({ ed, page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Safari\'s engine has no spacing to repeat (previous test)');
+    await ed.open({ content: LINES });
+    await printView(page);
+    // 16 mm and 18 mm at 96 px per inch
+    expect(await aroundTheDocument(page)).toEqual({ above: 60, below: 68 });
+    expect(await style(page, 'body', 'box-decoration-break')).toBe('clone');
+  });
+
+// Below the last line or box, only the page's own spacing: margins, empty lines and a final line
+// break took room after it, which made a blank last page when the text ended near a page's bottom
+for (const [what, ending] of Object.entries(DOCUMENT_ENDINGS)) {
+  test(`print: a document ending in ${what} keeps nothing below it but the page's spacing`,
+    async ({ ed, page, browserName }) => {
+      await ed.open({ content: endingIn(ending) });
+      await printView(page);
+      const end = await page.evaluate(() =>
+        document.documentElement.getBoundingClientRect().bottom + window.scrollY);
+      const below = end - await lastMarkBottom(page);
+      // 18 mm (68.03 px) inside each page; Safari's engine keeps the page's margin instead. Within a
+      // pixel, as boxes are rounded: what took room was 16 px or more (an empty line is 22 px)
+      const spacing = browserName === 'webkit' ? 0 : 68;
+      expect(below).toBeGreaterThanOrEqual(spacing - 1);
+      expect(below).toBeLessThanOrEqual(spacing + 1);
+      // What ends the document still prints
+      const last = ENDING_LAST_TEXT[what];
+      const shownText = (await page.locator('.editor-input').innerText()).replace(/\s+/g, '');
+      if (last) expect(shownText).toContain(last.replace(/\s+/g, ''));
+      else await expect(page.locator('.editor-input .editor-equation-block').last()).toBeVisible();
+    });
+}
+
+// What the end of a document leaves out, the middle keeps: an empty line, and a line break's line
+test('print: an empty line and a line break before more text still print as lines', async ({ ed, page }) => {
+  await ed.open({ content: doc(p('a'), p(), p('b', br()), p('c')) });
+  await printView(page);
+  const heights = await page.locator('.editor-input > .editor-paragraph').evaluateAll((all) =>
+    all.map((paragraph) => Math.round(paragraph.getBoundingClientRect().height)));
+  // One line is 11 pt at 1.5: 22 px; "b" and its line break's empty line are two
+  expect(heights).toEqual([22, 22, 44, 22]);
+});
+
+test('print: a heading that ends the document keeps no room after it; one before more text still does',
+  async ({ ed, page }) => {
+    await ed.open({ content: doc(p('Text.'), heading(2, 'In the middle'), p('More text.'),
+      heading(2, 'At the end'), p(), p()) });
+    await printView(page);
+    const keepRoom = await page.locator('.editor-heading-h2').evaluateAll((headings) =>
+      headings.map((element) => getComputedStyle(element, '::after').display));
+    expect(keepRoom).toEqual(['block', 'none']);
+  });
+
+test('print: a divider that ends the document asks to stay with the line before it; others don\'t',
+  async ({ ed, page }) => {
+    await ed.open({ content: doc(p('Text.'), hr(), p('More text.'), hr(), p()) });
+    await printView(page);
+    const breaks = await page.locator('.editor-horizontal-rule').evaluateAll((dividers) =>
+      dividers.map((element) => getComputedStyle(element).breakBefore));
+    expect(breaks).toEqual(['auto', 'avoid']);
+  });
+
+// With the caret after a final divider, the editor adds its block cursor at the end of the document:
+// the divider is still its last block
+test('print: with the caret after a final divider, the divider is still the last block', async ({ ed, page }) => {
+  await ed.open({ content: endingIn([p('Above the divider.'), hr()]) });
+  await ed.root.locator('.editor-horizontal-rule').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.editor-input > [data-lexical-cursor]')).toHaveCount(1);
+  await printView(page);
+  const divider = await page.locator('.editor-horizontal-rule').evaluate((element) => {
+    const css = getComputedStyle(element);
+    return [css.marginBottom, css.breakBefore];
+  });
+  expect(divider).toEqual(['0px', 'avoid']);
 });
 
 /** A bulleted list nested `depth` levels deep, its last item long enough to wrap */

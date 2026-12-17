@@ -14,31 +14,44 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 
 import { expectScreenshot } from '../support/baseline';
-import { cell, code, doc, p, table, tableOf } from '../support/doc';
+import { cell, code, doc, hr, p, table, tableOf } from '../support/doc';
 import { Editor } from '../support/editor';
-import { findText, PdfPage, readPdf } from '../support/pdf';
-import { chromiumPdf, ELEMENT_ROWS, EVERY_FEATURE, firefoxPdf } from '../support/print';
+import { findText, PdfPage, readPdf, squeezed } from '../support/pdf';
+import {
+  chromiumPdf, DOCUMENT_ENDINGS, ELEMENT_ROWS, ENDING_LAST_TEXT, endingIn, EVERY_FEATURE,
+  firefoxPdf, lastMarkBottom, PAPER, PX_PER_MM,
+} from '../support/print';
 import { expect, test } from '../support/test';
 
+import type { Paper } from '../support/print';
 import type { Page } from '@playwright/test';
 
 type Engine = 'chromium' | 'firefox';
 
 /**
  * The PDF of the document `content`, printed by the test's own engine, kept in the test's output
- * folder. `css` is added to the page first (the controls).
+ * folder. `css` is added to the page first (the controls). On A4 from a 1280 px window, unless
+ * another `paper` (mm) or window `width` is given.
  */
-async function pdfOf(engine: Engine, ed: Editor, content: object | null, css = ''): Promise<PdfPage[]> {
+async function pdfOf(engine: Engine, ed: Editor, content: object | null, css = '',
+  { paper = PAPER.a4, width = 1280 }: { paper?: Paper; width?: number } = {}): Promise<PdfPage[]> {
+  await ed.page.setViewportSize({ width, height: 800 });
   await ed.open({ content });
+  return printed(engine, ed, css, { paper, width });
+}
+
+/** The PDF of the document open in `ed`, as pdfOf prints it */
+async function printed(engine: Engine, ed: Editor, css = '',
+  { paper = PAPER.a4, width = 1280 }: { paper?: Paper; width?: number } = {}): Promise<PdfPage[]> {
   const addCss = async (page: Page) => {
     if (css) await page.addStyleTag({ content: css });
   };
   let pdf: Buffer;
   if (engine === 'chromium') {
     await addCss(ed.page);
-    pdf = await chromiumPdf(ed.page);
+    pdf = await chromiumPdf(ed.page, paper);
   } else {
-    pdf = await firefoxPdf(`/${ed.slug}`, addCss);
+    pdf = await firefoxPdf(`/${ed.slug}`, addCss, { paper, width });
   }
   fs.writeFileSync(test.info().outputPath(`${engine}.pdf`), pdf);
   return readPdf(pdf);
@@ -106,6 +119,8 @@ for (const engine of ['chromium', 'firefox'] as const) {
           expect(at, section).toBeGreaterThanOrEqual(0);
           from = at;
         }
+        // And its last words, after the last section's heading
+        expect(findText(all, 'every part printed.', from)).toBeGreaterThanOrEqual(0);
         // The navbar's tooltips and the empty editor's placeholder
         for (const chrome of ['How does it work?', 'openleaf on GitHub', 'Scribble away']) {
           expect(findText(all, chrome), chrome).toBe(-1);
@@ -185,6 +200,30 @@ for (const engine of ['chromium', 'firefox'] as const) {
         }
       });
 
+    test(`pdf (${engine}): on Letter paper, every page is Letter, every section prints in order, none blank`,
+      async ({ ed }) => {
+        const pages = await pdfOf(engine, ed, EVERY_FEATURE, '', { paper: PAPER.letter });
+        for (const page of pages) expect(page.size.map(Math.round)).toEqual([612, 792]);
+        expect(pages.filter((page) => page.text.trim() === '')).toHaveLength(0);
+        const all = pages.map((page) => page.text).join(' ');
+        let from = 0;
+        for (const section of SECTIONS) {
+          const at = findText(all, section, from);
+          expect(at, section).toBeGreaterThanOrEqual(0);
+          from = at;
+        }
+      });
+
+    // The window's width (a phone's, or Safari's Responsive Design mode) changes the screen, not the paper
+    test(`pdf (${engine}): printed from a phone-width window, the pages are those of a desktop window`,
+      async ({ ed }) => {
+        const phone = await pdfOf(engine, ed, EVERY_FEATURE, '', { width: 390 });
+        const desktop = await pdfOf(engine, ed, EVERY_FEATURE, '', { width: 1280 });
+        const text = (pages: PdfPage[]) => pages.map((page) => squeezed(page.text));
+        expect(text(phone)).toEqual(text(desktop));
+        expect(phone.filter((page) => page.text.trim() === '')).toHaveLength(0);
+      });
+
     test(`pdf (${engine}): an empty document is one blank page`, async ({ ed }) => {
       const pages = await pdfOf(engine, ed, null);
       expect(pages).toHaveLength(1);
@@ -192,6 +231,78 @@ for (const engine of ['chromium', 'firefox'] as const) {
     });
   });
 }
+
+/** 180 mm at 96 px per inch: A4's width less the side margins */
+const PAPER_TEXT_WIDTH = 680;
+
+/** The page's spacing below the text, inside each page (app/print.css) */
+const BOTTOM_SPACING_MM = 18;
+
+/** The page is on the paper asked for: browsers round a page's size to whole points */
+function expectPaper(page: PdfPage, paper: Paper): void {
+  paper.forEach((mm, i) => expect(Math.abs(page.size[i] - mm * 72 / 25.4)).toBeLessThanOrEqual(1));
+}
+
+/** Where the document's last mark is, laid out for print at the width of A4's text (support/print.ts) */
+async function lastMark(page: Page): Promise<number> {
+  await page.setViewportSize({ width: PAPER_TEXT_WIDTH, height: 900 });
+  await page.emulateMedia({ media: 'print' });
+  const bottom = await lastMarkBottom(page);
+  // No media emulated again, rather than screen: Chromium's PDF follows an emulated media type
+  await page.emulateMedia({ media: null });
+  return bottom;
+}
+
+/**
+ * Paper of A4's width, `gap` px taller than the document's text needs: its last line or box ends
+ * `gap` px above where the page's text must end, the tightest a page break can fall after it
+ */
+async function paperEndingBelowTheText(page: Page, gap: number): Promise<Paper> {
+  return [PAPER.a4[0], (await lastMark(page) + gap) / PX_PER_MM + BOTTOM_SPACING_MM];
+}
+
+for (const engine of ['chromium', 'firefox'] as const) {
+  test.describe(`pdf (${engine}): where the document ends`, () => {
+    test.skip(({ browserName }) => browserName !== engine, `the ${engine} project prints ${engine}'s PDFs`);
+
+    // Nothing after the last line or box takes room on paper: margins, empty lines, the room kept after a
+    // heading. Any of them made a blank last page when the text ended close to a page's bottom
+    for (const [what, ending] of Object.entries(DOCUMENT_ENDINGS)) {
+      test(`pdf (${engine}): a document ending in ${what}, just above a page's bottom, prints no page after it`,
+        async ({ ed }) => {
+          await ed.open({ content: endingIn(ending) });
+          // 6 px: more than a line's spacing below its letters, less than any margin (16 px) or empty line
+          const paper = await paperEndingBelowTheText(ed.page, 6);
+          const pages = await printed(engine, ed, '', { paper });
+          expect(pages.map((page) => page.text.trim() === '' ? 'blank' : 'text')).toEqual(['text']);
+          // On the paper asked for, and with the document's last words on it
+          expectPaper(pages[0], paper);
+          const last = ENDING_LAST_TEXT[what];
+          if (last) expect(findText(pages[0].text, last), last).toBeGreaterThanOrEqual(0);
+        });
+    }
+  });
+}
+
+// Firefox has no break-before: avoid, and Safari's print didn't keep it either: there a final divider that
+// doesn't fit can still go alone (a known limit)
+test('pdf (chromium): a divider that ends the document, with no room left for it, goes over with the line before it',
+  async ({ ed, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Chromium\'s PDFs; Firefox can\'t keep a block with the one before');
+    await ed.open({ content: endingIn([p('Above the divider.'), hr()]) });
+    await ed.page.setViewportSize({ width: PAPER_TEXT_WIDTH, height: 900 });
+    await ed.page.emulateMedia({ media: 'print' });
+    const lastLine = ed.page.locator('.editor-input > .editor-paragraph:has(> span)').last();
+    const textEnd = await lastLine.evaluate((element) =>
+      element.getBoundingClientRect().bottom + window.scrollY);
+    await ed.page.emulateMedia({ media: null });
+    // The text fits, with 6 px to spare: the divider (24 px with its margin) doesn't
+    const paper = [PAPER.a4[0], (textEnd + 6) / PX_PER_MM + BOTTOM_SPACING_MM] as const;
+    const pages = await printed('chromium', ed, '', { paper });
+    expect(pages).toHaveLength(2);
+    expectPaper(pages[0], paper);
+    expect(findText(pages[1].text, 'Above the divider.')).toBeGreaterThanOrEqual(0);
+  });
 
 // The page count, and the pages as images: Chromium only, where the PDF can be made in the test's own
 // page and drawn. Firefox's pages are drawn too, from its own PDF.

@@ -12,7 +12,8 @@ import path from 'node:path';
 import { expect, firefox } from '@playwright/test';
 
 import {
-  autolink, br, cell, code, doc, equation, heading, hr, li, link, list, p, quote, tableOf, text,
+  autolink, br, cell, code, doc, equation, heading, hr, li, link, list, p, quote, table, tableOf,
+  text,
 } from './doc';
 import { Editor } from './editor';
 import { ENV } from './env';
@@ -249,6 +250,81 @@ export const EVERY_FEATURE = doc(
   p('If this paragraph is on the last page with nothing cut off, every part printed.'),
 );
 
+const FIVE_LINES = 'let one = 1;\nlet two = 2;\nlet three = 3;\nlet four = 4;\nlet five = 5;';
+
+/**
+ * How a document can end, each after a few lines of text (endingIn). Code blocks, tables and the
+ * equation are taller than the room a line leading into them keeps (print.css)
+ */
+export const DOCUMENT_ENDINGS: Record<string, object[]> = {
+  'a code block': [code(FIVE_LINES, 'javascript')],
+  'a quote': [quote('A quote that ends the document.')],
+  'a table': [table([['Name', 'Value'], ['a', '1'], ['b', '2']])],
+  'a list': [list('bullet', li(1, 'one'), li(2, 'two'))],
+  'a divider': [p('Above the divider.'), hr()],
+  'a heading': [heading(2, 'A heading that ends the document')],
+  'a block equation': [p(equation('\\begin{pmatrix} a \\\\ b \\\\ c \\\\ d \\end{pmatrix}', false))],
+  'empty lines': [p('The last words.'), p(), p()],
+  'a line break': [p('The last words.', br())],
+  'a code block, then an empty line (as the editor leaves one)': [code(FIVE_LINES, 'javascript'), p()],
+  'a table, then an empty line (as the editor leaves one)': [table([['Name', 'Value'], ['a', '1'], ['b', '2']]),
+    p()],
+};
+
+/**
+ * The last words each ending prints, as a PDF's text has them (findText ignores spaces): what must
+ * still print once nothing after it takes room. The equation's are drawn glyphs: its box is checked
+ */
+export const ENDING_LAST_TEXT: Record<string, string | null> = {
+  'a code block': 'let five = 5;',
+  'a quote': 'A quote that ends the document.',
+  'a table': 'b 2',
+  'a list': 'two',
+  'a divider': 'Above the divider.',
+  'a heading': 'A heading that ends the document',
+  'a block equation': null,
+  'empty lines': 'The last words.',
+  'a line break': 'The last words.',
+  'a code block, then an empty line (as the editor leaves one)': 'let five = 5;',
+  'a table, then an empty line (as the editor leaves one)': 'b 2',
+};
+
+/** A few lines of text, then `ending` */
+export const endingIn = (ending: object[]) =>
+  doc(...Array.from({ length: 6 }, (_, i) => p(`Line ${i + 1} of the text before the end.`)), ...ending);
+
+/**
+ * How far down the page the document's last mark is, in px from the top of the first page: the
+ * bottom of the line its last text is on (half the line's height below the middle of its letters),
+ * or of a box that shows (code, a quote, a table, a divider, a list, a block equation), as the page
+ * is laid out now (print emulation, for what prints). Empty lines are no mark
+ */
+export const lastMarkBottom = (page: Page) => page.evaluate(() => {
+  const input = [...document.querySelectorAll<HTMLElement>('.editor-input')]
+    .find((element) => element.offsetHeight > 0)!;
+  let lowest = 0;
+  const range = document.createRange();
+  const walker = document.createTreeWalker(input, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue;
+    const lineHeight = parseFloat(getComputedStyle(node.parentElement!).lineHeight);
+    range.selectNodeContents(node);
+    for (const box of range.getClientRects()) {
+      const lineBottom = Number.isNaN(lineHeight)
+        ? box.bottom
+        : (box.top + box.bottom) / 2 + lineHeight / 2;
+      lowest = Math.max(lowest, lineBottom);
+    }
+  }
+  const boxes = '.editor-code, .editor-quote, .editor-table, .editor-horizontal-rule, ul, ol, '
+    + '.editor-equation-block';
+  for (const element of input.querySelectorAll(boxes)) {
+    const box = element.getBoundingClientRect();
+    if (box.height > 0) lowest = Math.max(lowest, box.bottom);
+  }
+  return lowest + window.scrollY;
+});
+
 /**
  * Replaces window.print, which would block the test, with what a browser does when it prints:
  * beforeprint, then afterprint, before print() returns (`announces: false`: a browser that runs no
@@ -292,20 +368,34 @@ export async function printCalls(page: Page): Promise<Array<string | null>> {
 /** A4, in inches for Chromium and millimetres for Firefox */
 export const A4 = { inches: [8.27, 11.69], mm: [210, 297] } as const;
 
+/** A paper size, in millimetres: [width, height] */
+export type Paper = readonly [number, number];
+
+export const PAPER = {
+  a4: A4.mm,
+  letter: [215.9, 279.4],
+} as const satisfies Record<string, Paper>;
+
+/** Firefox's names of the papers; another size is printed as given */
+const PAPER_IDS = new Map<Paper, string>([[PAPER.a4, 'iso_a4'], [PAPER.letter, 'na_letter']]);
+
+/** CSS pixels per millimetre (96 per inch) */
+export const PX_PER_MM = 96 / 25.4;
+
 /**
  * Chromium's PDF of the page as it is now, on A4, with Chrome's own header and footer on (date,
  * title, address, page numbers: what Chrome's print preview draws when that option is ticked, from
  * the same code, as no template is given). Backgrounds as the print dialog's default leaves them
  * (off): only what the page asks to print exactly prints.
  */
-export async function chromiumPdf(page: Page): Promise<Buffer> {
+export async function chromiumPdf(page: Page, paper: Paper = PAPER.a4): Promise<Buffer> {
   const cdp = await page.context().newCDPSession(page);
   try {
     const { data } = await cdp.send('Page.printToPDF', {
       displayHeaderFooter: true,
       preferCSSPageSize: true,
-      paperWidth: A4.inches[0],
-      paperHeight: A4.inches[1],
+      paperWidth: paper[0] / 25.4,
+      paperHeight: paper[1] / 25.4,
     });
     return Buffer.from(data, 'base64');
   } finally {
@@ -320,11 +410,12 @@ const PRINTER = 'print.printer_Mozilla_Save_to_PDF.';
  * printer, on A4, with its header and footer prefs at their defaults (title and address at the top,
  * page number and date at the bottom), and backgrounds off as its print dialog has them. Runs its
  * own Firefox: printing silently to a file is a launch setting. `prepare` runs once the editor is
- * ready, before printing.
+ * ready, before printing. Another `paper` (mm) or window `width` can be given.
  */
 export async function firefoxPdf(
   urlPath: string,
   prepare?: (page: Page) => Promise<void>,
+  { paper = PAPER.a4, width = 1280 }: { paper?: Paper; width?: number } = {},
 ): Promise<Buffer> {
   const file = path.join(os.tmpdir(), `openleaf-firefox-${process.pid}-${Date.now()}.pdf`);
   const browser = await firefox.launch({
@@ -342,16 +433,16 @@ export async function firefoxPdf(
       [`${PRINTER}print_footerright`]: '&D',
       [`${PRINTER}print_bgcolor`]: false,
       [`${PRINTER}print_bgimages`]: false,
-      [`${PRINTER}print_paper_id`]: 'iso_a4',
+      [`${PRINTER}print_paper_id`]: PAPER_IDS.get(paper) ?? '',
       [`${PRINTER}print_paper_size_unit`]: 1,
-      [`${PRINTER}print_paper_width`]: String(A4.mm[0]),
-      [`${PRINTER}print_paper_height`]: String(A4.mm[1]),
+      [`${PRINTER}print_paper_width`]: String(paper[0]),
+      [`${PRINTER}print_paper_height`]: String(paper[1]),
       // The same fallback rule as the suite's Firefox (playwright.config.ts)
       'gfx.font_rendering.fallback.async': false,
     },
   });
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
     await page.goto(new URL(urlPath, ENV.baseURL).href);
     await new Editor(page).ready();
     await prepare?.(page);

@@ -24,14 +24,21 @@
    none, even with their option ticked. So where every page can keep its spacing inside the page
    (box-decoration-break: clone gives each page's part of the body its own padding: Chrome and Edge
    130+, Firefox), the top and bottom margins are 0 and the spacing is the body's padding, the same
-   16 mm and 18 mm. Elsewhere (Safari clones only inline boxes) the margins stay: Safari prints its
-   header and footer only when its own option is ticked. */
+   16 mm and 18 mm. Elsewhere the margins stay: Safari prints its header and footer only when its own
+   option is ticked.
+   Safari clones only inline boxes, yet passes the test: the CSS build adds the prefixed property to
+   it, which Safari has. On Safari the body's padding printed once, the bottom one as a block of its
+   own after the last line: a blank last page whenever the last line ended within 18 mm of a page's
+   bottom. So Safari is left out by a feature only it has (hanging-punctuation). Chrome and Edge before
+   130 pass the test the same way and keep that problem; should Chrome or Firefox ever get
+   hanging-punctuation, they would fall back to page margins, which the suite's print tests catch
+   (box-decoration-break, no browser header or footer). */
 @page {
   size: auto;
   margin: 16mm 15mm 18mm;
 }
 
-@supports (box-decoration-break: clone) {
+@supports (box-decoration-break: clone) and (not (hanging-punctuation: first)) {
   @page {
     margin: 0 15mm;
   }
@@ -164,6 +171,48 @@
     margin-top: 0;
   }
 
+  /* Nor does anything take room after its end. The last block is the one followed by nothing but
+     empty lines, and what the editor adds that isn't content: the marker after a divider, the block
+     cursor after a final divider or table. Its margin (a code block's, a quote's, a divider's)
+     made a blank page when the text ended close to a page's bottom; a table's margin is its own,
+     inside its wrapper, and a block equation's is before its caret line */
+  .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary],
+    [data-lexical-cursor]), ~ .editor-paragraph > :not(br))),
+  .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary],
+    [data-lexical-cursor]), ~ .editor-paragraph > :not(br))) > :last-child,
+  .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary],
+    [data-lexical-cursor]), ~ .editor-paragraph > :not(br))) > .editor-equation-block:not(:has(~ :not(
+    [data-lexical-managed-linebreak]))) {
+    margin-bottom: 0;
+  }
+
+  /* Empty lines after the end (the editor leaves one after code, tables and dividers, and Enter adds
+     more), and a line break that ends the last paragraph, are blank lines: on paper they could only
+     make a blank page */
+  .editor-input > .editor-paragraph:not(:has(> :not(br))):not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary],
+    [data-lexical-cursor]), ~ .editor-paragraph > :not(br))) {
+    display: none;
+  }
+
+  .editor-input > .editor-paragraph:not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary],
+    [data-lexical-cursor]), ~ .editor-paragraph > :not(br))) > br:last-child {
+    display: none;
+  }
+
+  /* A heading that ends the document has nothing to keep room for */
+  .editor-input > :is(.editor-heading-h1, .editor-heading-h2, .editor-heading-h3, .editor-heading-h4,
+    .editor-heading-h5):not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary],
+    [data-lexical-cursor]), ~ .editor-paragraph > :not(br)))::after {
+    display: none;
+  }
+
+  /* A divider that ends the document goes to the next page with the line before it, rather than
+     alone. Chrome only: Firefox has no break-before: avoid, and Safari's print left it alone too */
+  .editor-input > .editor-horizontal-rule:not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary],
+    [data-lexical-cursor]), ~ .editor-paragraph > :not(br))) {
+    break-before: avoid;
+  }
+
   /* No line alone at the top or bottom of a page. 2 is the CSS default, said here as the rule: the
      PoC's 3 asked a 4- or 5-line paragraph for more than it has, and Chrome then broke it anywhere,
      leaving one line alone */
@@ -211,9 +260,16 @@
 
   /* Equations -------------------------------------------------------------------------------- */
 
-  /* The empty line after a block equation holds the caret on screen; on paper it is only a gap */
-  .editor-paragraph > .editor-equation-block + br:last-child {
+  /* The empty line after a block equation holds the caret on screen; on paper it is only a gap. In
+     Safari the editor also adds a caret marker after the equation, an empty image whose own style
+     keeps it inline, on a line of its own: out of the flow, it takes none */
+  .editor-paragraph > .editor-equation-block + br:last-child,
+  .editor-paragraph > .editor-equation-block + img[data-lexical-managed-linebreak] + br:last-child {
     display: none;
+  }
+
+  .editor-paragraph > .editor-equation-block + img[data-lexical-managed-linebreak] {
+    position: absolute;
   }
 
   .equation-renderer {
