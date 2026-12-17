@@ -36,7 +36,10 @@ test('app: navbar links go to the info page and the GitHub repository', async ({
   ]);
 });
 
+const SAVE_PDF = 'nav button.save-pdf-button';
+
 const NAV_TOOLTIPS: [string, string][] = [
+  [SAVE_PDF, 'Save as PDF'],
   ['nav a[href="/info"]', 'How does it work?'],
   ['nav a[href*="github.com"]', 'openleaf on GitHub'],
 ];
@@ -46,7 +49,7 @@ const tip = (page: Page, text: string) => page.locator('[role="tooltip"]', { has
 
 test('app: navbar links show their tooltip on hover, one at a time', async ({ ed, page }) => {
   await ed.open();
-  await expect(page.locator('[role="tooltip"]')).toHaveCount(2);
+  await expect(page.locator('[role="tooltip"]')).toHaveCount(3);
   for (const [, text] of NAV_TOOLTIPS) await expect(tip(page, text)).toBeHidden();
   for (const [selector, text] of NAV_TOOLTIPS) {
     await page.locator(selector).hover();
@@ -69,6 +72,7 @@ test('app: navbar links show their tooltip on keyboard focus', async ({ ed, page
 
 // What a screen reader announces: the label, then the tooltip unless it only repeats the label
 const NAV_ANNOUNCED: [string, string, string][] = [
+  [SAVE_PDF, 'Save as PDF', ''],
   ['nav a[href="/info"]', 'How does it work?', ''],
   ['nav a[href*="github.com"]', 'openleaf on GitHub', ''],
 ];
@@ -103,7 +107,7 @@ for (const [width, size] of ICON_SIZES) {
     await page.setViewportSize({ width, height: 640 });
     await ed.open();
     const icons = page.locator('.navbar-links svg');
-    await expect(icons).toHaveCount(2);
+    await expect(icons).toHaveCount(3);
     const boxes = await icons.evaluateAll((svgs) =>
       svgs.map((svg) => svg.getBoundingClientRect().toJSON()));
     for (const box of boxes) {

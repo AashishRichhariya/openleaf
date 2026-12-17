@@ -4,6 +4,27 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-16
+
+### Added
+
+- Save as PDF: a third icon in the navbar, before Info and GitHub, on document pages (empty and read-only ones
+  included) and the info page; not on the 404 page, where nothing else moves. It opens the browser's print, where
+  "Save as PDF" makes the file: no library, nothing loaded, real text and working links. Ctrl/Cmd+P and the browser's
+  menu print the same way
+- Print styles: only the document prints, on white paper, formatted as in the editor, with its colours, code
+  backgrounds and checkboxes. Long code lines wrap (without line numbers), wide tables, equations and long addresses
+  stay on the paper, a long table's header row starts each page it continues on, and table rows, equations, quotes
+  and checklist items never split. Headings and lines that lead into code, a table or an equation stay with what
+  follows, and no paragraph leaves one line alone (Chrome, Edge, Safari; Firefox has no such rule)
+- No browser header or footer (date, title, address, page numbers) in Chrome, Edge and Firefox, even with their
+  option ticked: the page leaves them no room, and keeps its 16 mm and 18 mm margins inside each page (checked with
+  Chromium's and Firefox's own print code). Safari keeps ordinary page margins, so its header and footer depend on
+  its "Print headers and footers" option (not checked automatically)
+- The PDF is named after the document: the page's title is the document's name while it prints, then comes back
+- Umami event `save-pdf` (`how`: `button` / `browser`): once per print, never two for one print, within the per-tab
+  caps
+
 ## [0.9.0] - 2026-12-13
 
 ### Added

@@ -49,6 +49,10 @@ export const list = (listType: 'bullet' | 'number' | 'check', ...items: object[]
 export const link = (url: string, ...children: Array<object | string>) =>
   element('link', inline(children), { rel: 'noopener', target: '_blank', title: null, url });
 
+/** An address typed as text, which the editor turned into a link */
+export const autolink = (url: string) =>
+  element('autolink', [text(url)], { isUnlinked: false, rel: null, target: null, title: null, url });
+
 export const br = () => ({ type: 'linebreak', version: 1 });
 
 export const hr = () => ({ type: 'horizontalrule', version: 1 });
@@ -83,5 +87,8 @@ export const table = (rows: string[][]) =>
       ),
     ),
   );
+
+/** A table of the given cells, each with its own header state (`cell`) */
+export const tableOf = (rows: object[][]) => element('table', rows.map((row) => element('tablerow', row)));
 
 export const doc = (...blocks: object[]) => ({ root: element('root', blocks) });
