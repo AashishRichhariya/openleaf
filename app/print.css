@@ -171,7 +171,7 @@
   /* Nor does anything take room after its end: the last block's margin (a code block's, a table's,
      a divider's) made a blank page when the text ended close to a page's bottom. The last block is
      the one followed by nothing but empty lines (and the marker the editor adds after a divider);
-     a table's margin is its own, inside its wrapper, and a block equation's is inside its line */
+     a table's margin is its own, inside its wrapper, and a block equation is before its caret line */
   .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary]),
     ~ .editor-paragraph > :not(br))),
   .editor-input > :not(:has(~ :not(.editor-paragraph, [data-lexical-decorator-boundary]),
@@ -255,9 +255,16 @@
 
   /* Equations -------------------------------------------------------------------------------- */
 
-  /* The empty line after a block equation holds the caret on screen; on paper it is only a gap */
-  .editor-paragraph > .editor-equation-block + br:last-child {
+  /* The empty line after a block equation holds the caret on screen; on paper it is only a gap. In
+     Safari the editor also adds a caret marker after the equation, an empty image whose own style
+     keeps it inline, on a line of its own: out of the flow, it takes none */
+  .editor-paragraph > .editor-equation-block + br:last-child,
+  .editor-paragraph > .editor-equation-block ~ br[data-lexical-managed-linebreak] {
     display: none;
+  }
+
+  .editor-paragraph > .editor-equation-block ~ img[data-lexical-managed-linebreak] {
+    position: absolute;
   }
 
   .equation-renderer {

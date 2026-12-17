@@ -212,6 +212,26 @@ test('print: a block equation is centred, without the empty line after it', asyn
   for (const block of blocks) expect(block).toEqual({ centred: true, lineAfter: 'none' });
 });
 
+// Safari's editor adds a caret marker (an empty image, kept inline by its own style) after a block
+// equation, before its caret line: it took a line of its own, an empty line after each equation
+test('print: nothing after a block equation in its paragraph takes room: no caret line or marker',
+  async ({ ed, page }) => {
+    await openEveryFeature(ed);
+    const below = await page.locator('.editor-paragraph > .editor-equation-block').evaluateAll((all) =>
+      all.map((equation) => {
+        const end = equation.getBoundingClientRect().bottom;
+        let room = 0;
+        for (let next = equation.nextElementSibling; next; next = next.nextElementSibling) {
+          // Out of the flow, it takes no room
+          if (getComputedStyle(next).position === 'absolute') continue;
+          const box = next.getBoundingClientRect();
+          room = Math.max(room, box.height, box.bottom - end);
+        }
+        return Math.round(room);
+      }));
+    expect(below).toEqual([0, 0, 0, 0]);
+  });
+
 test('print: page breaks keep headings, lead-in lines, rows, equations, quotes and checklist items whole',
   async ({ ed, page, browserName }) => {
     await openEveryFeature(ed);
