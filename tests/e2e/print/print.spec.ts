@@ -7,10 +7,10 @@
 
 import { expectScreenshot } from '../support/baseline';
 import {
-  cell, code, doc, equation, heading, li, link, list, p, table, tableOf, tableWidget, text,
+  cell, code, doc, equation, heading, hr, li, link, list, p, table, tableOf, tableWidget, text,
 } from '../support/doc';
 import { Editor, notice } from '../support/editor';
-import { EVERY_FEATURE } from '../support/print';
+import { DOCUMENT_ENDINGS, endingIn, EVERY_FEATURE, lastMarkBottom } from '../support/print';
 import { expect, test } from '../support/test';
 
 import type { Page } from '@playwright/test';
@@ -392,6 +392,43 @@ test('print: in Chrome and Firefox the page\'s 16 mm and 18 mm of spacing are th
     // 16 mm and 18 mm at 96 px per inch
     expect(await aroundTheDocument(page)).toEqual({ above: 60, below: 68 });
     expect(await style(page, 'body', 'box-decoration-break')).toBe('clone');
+  });
+
+// Below the last line or box, only the page's own spacing: margins, empty lines and a final line
+// break took room after it, which made a blank last page when the text ended near a page's bottom
+for (const [what, ending] of Object.entries(DOCUMENT_ENDINGS)) {
+  test(`print: a document ending in ${what} keeps nothing below it but the page's spacing`,
+    async ({ ed, page, browserName }) => {
+      await ed.open({ content: endingIn(ending) });
+      await printView(page);
+      const end = await page.evaluate(() =>
+        document.documentElement.getBoundingClientRect().bottom + window.scrollY);
+      const below = end - await lastMarkBottom(page);
+      // 18 mm (68.03 px) inside each page; Safari's engine keeps the page's margin instead. Within a
+      // pixel, as boxes are rounded: what took room was 16 px or more (an empty line is 22 px)
+      const spacing = browserName === 'webkit' ? 0 : 68;
+      expect(below).toBeGreaterThanOrEqual(spacing - 1);
+      expect(below).toBeLessThanOrEqual(spacing + 1);
+    });
+}
+
+test('print: a heading that ends the document keeps no room after it; one before more text still does',
+  async ({ ed, page }) => {
+    await ed.open({ content: doc(p('Text.'), heading(2, 'In the middle'), p('More text.'),
+      heading(2, 'At the end'), p(), p()) });
+    await printView(page);
+    const keepRoom = await page.locator('.editor-heading-h2').evaluateAll((headings) =>
+      headings.map((element) => getComputedStyle(element, '::after').display));
+    expect(keepRoom).toEqual(['block', 'none']);
+  });
+
+test('print: a divider that ends the document stays with the line before it; others break as usual',
+  async ({ ed, page }) => {
+    await ed.open({ content: doc(p('Text.'), hr(), p('More text.'), hr(), p()) });
+    await printView(page);
+    const breaks = await page.locator('.editor-horizontal-rule').evaluateAll((dividers) =>
+      dividers.map((element) => getComputedStyle(element).breakBefore));
+    expect(breaks).toEqual(['auto', 'avoid']);
   });
 
 /** A bulleted list nested `depth` levels deep, its last item long enough to wrap */
