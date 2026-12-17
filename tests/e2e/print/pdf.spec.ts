@@ -88,6 +88,18 @@ const PHONE = [390, 3];
 /** The window's width and its device pixels per CSS pixel */
 const screenOf = (page: Page) => page.evaluate(() => [window.innerWidth, window.devicePixelRatio]);
 
+/** The page as it shows once drawn: screenshots until two in a row are the same */
+async function steadyScreenshot(page: Page): Promise<Buffer> {
+  let last = await page.screenshot();
+  for (let tries = 0; tries < 10; tries += 1) {
+    await page.waitForTimeout(250);
+    const next = await page.screenshot();
+    if (next.equals(last)) return next;
+    last = next;
+  }
+  throw new Error('the page kept changing: no two screenshots in a row were the same');
+}
+
 /** Each page of a PDF as an image, as Chromium's PDF viewer draws it */
 async function pageImages(
   pdf: Buffer,
@@ -265,13 +277,19 @@ for (const engine of ['chromium', 'firefox'] as const) {
         const images = async (pdf: Buffer) => {
           const found: Buffer[] = [];
           await pageImages(pdf, phone.length, async (viewer) => {
-            found.push(await viewer.screenshot());
+            found.push(await steadyScreenshot(viewer));
           });
           return found;
         };
         const [phoneImages, desktopImages] = [await images(phonePdf), await images(desktopPdf)];
         for (const index of phoneImages.keys()) {
-          expect(phoneImages[index].equals(desktopImages[index]), `page ${index + 1}`).toBe(true);
+          const same = phoneImages[index].equals(desktopImages[index]);
+          if (!same) {
+            for (const [name, image] of [['phone', phoneImages[index]], ['desktop', desktopImages[index]]] as const) {
+              await test.info().attach(`page ${index + 1} ${name}`, { body: image, contentType: 'image/png' });
+            }
+          }
+          expect(same, `page ${index + 1}`).toBe(true);
         }
       });
 

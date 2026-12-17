@@ -12,8 +12,9 @@ All notable changes to openleaf will be documented in this file.
   Mode used the narrow screen's smaller headings and quote indent, so the pages broke elsewhere (sometimes one page
   fewer) than from a desktop window. Paper now always gets the desktop's sizes, in every browser
 - Save as PDF in Firefox: full size, with Chrome's page breaks. A justified line ends in a space that hung just past
-  the paper's edge, and Firefox printed every page about 1% smaller to fit it. An equation too wide for the paper
-  still makes the browser shrink the print to show it whole, as before
+  the paper's edge, and Firefox printed every page about 0.7% smaller to fit it. An equation too wide for the paper
+  still makes the browser shrink the print to show it whole, as before; so does a paragraph holding an
+  equation, whose justified lines can still shrink Firefox's print slightly
 
 ### Notes
 

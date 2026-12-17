@@ -190,25 +190,40 @@ const FILLS_THE_LINE = 'A justified line is stretched to the full width of the p
 
 // A line that fills the paper's width ends in a space the editor keeps (pre-wrap), hanging past the edge
 // unseen. Firefox took it for page width and printed every page smaller to fit it (pdf.spec.ts)
-test('print: lines that fill the paper\'s width leave the page no wider than the paper', async ({ ed, page }) => {
+test('print: the every-feature document is laid out no wider than the paper', async ({ ed, page }) => {
   await openEveryFeature(ed);
-  expect(await printedWidth(page)).toBe(PAPER_TEXT_WIDTH);
-  const justified = (block: object) => ({ ...block, format: 'justify' });
-  await ed.open({ content: doc(justified(heading(2, FILLS_THE_LINE)), justified(p(FILLS_THE_LINE)),
-    justified(quote(FILLS_THE_LINE)), p(FILLS_THE_LINE)) });
-  await printView(page);
   expect(await printedWidth(page)).toBe(PAPER_TEXT_WIDTH);
 });
 
-// As before: browsers shrink a print to show whole what is wider than the paper
-test('print: an equation too wide to break still makes the page wider, so that the print shows it whole',
-  async ({ ed, page }) => {
-    const matrix = `\\begin{pmatrix} ${Array.from({ length: 40 }, (_, i) => `a_{${i}}`).join(' & ')} \\end{pmatrix}`;
-    await ed.open({ content: doc(p(FILLS_THE_LINE), p(equation(matrix, false))) });
+const justified = (block: object) => ({ ...block, format: 'justify' });
+const FILLING: Record<string, object> = {
+  'a paragraph': justified(p(FILLS_THE_LINE)),
+  'a heading': justified(heading(2, FILLS_THE_LINE)),
+  'a quote': justified(quote(FILLS_THE_LINE)),
+};
+
+for (const [what, block] of Object.entries(FILLING)) {
+  test(`print: ${what} of justified lines leaves the page no wider than the paper`, async ({ ed, page }) => {
+    await ed.open({ content: doc(block) });
     await printView(page);
-    await ed.settle();
-    expect(await printedWidth(page)).toBeGreaterThan(PAPER_TEXT_WIDTH * 2);
+    expect(await printedWidth(page)).toBe(PAPER_TEXT_WIDTH);
   });
+}
+
+// As before: browsers shrink a print to show whole what is wider than the paper. A block holding an
+// equation keeps that, so an equation too wide to break, in its own line or in the text, still widens the page
+const MATRIX = `\\begin{pmatrix} ${Array.from({ length: 40 }, (_, i) => `a_{${i}}`).join(' & ')} \\end{pmatrix}`;
+
+for (const [what, inline] of [['a block equation', false], ['an equation in the text', true]] as const) {
+  test(`print: ${what} too wide to break still makes the page wider, so that the print shows it whole`,
+    async ({ ed, page }) => {
+      const wide = inline ? p('Before it ', equation(MATRIX, true), ' after it.') : p(equation(MATRIX, false));
+      await ed.open({ content: doc(p(FILLS_THE_LINE), wide) });
+      await printView(page);
+      await ed.settle();
+      expect(await printedWidth(page)).toBeGreaterThan(PAPER_TEXT_WIDTH * 2);
+    });
+}
 
 // Rules: each kind of block --------------------------------------------------------------------------
 
