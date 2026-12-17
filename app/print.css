@@ -199,6 +199,13 @@
     display: none;
   }
 
+  /* A divider that ends the document goes to the next page with the line before it, rather than
+     alone (Chrome, Safari: Firefox has no break-before: avoid) */
+  .editor-input > .editor-horizontal-rule:not(:has(~ :not(.editor-paragraph,
+    [data-lexical-decorator-boundary]), ~ .editor-paragraph > :not(br))) {
+    break-before: avoid;
+  }
+
   /* No line alone at the top or bottom of a page. 2 is the CSS default, said here as the rule: the
      PoC's 3 asked a 4- or 5-line paragraph for more than it has, and Chrome then broke it anywhere,
      leaving one line alone */
