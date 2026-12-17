@@ -4,6 +4,20 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-17
+
+### Fixed
+
+- Save as PDF: no blank last page. Safari printed one whenever a document's last line ended within 18 mm of a
+  page's bottom (the page's spacing, meant for Chrome and Firefox, printed once after the last line); Safari now
+  keeps ordinary page margins. In every browser, nothing after a document's last line takes room on paper any more:
+  the last block's margin (code, quotes, tables, dividers, block equations: a blank last page in Firefox and
+  Safari), empty lines and a final line break after the text (the editor leaves an empty line after code, tables
+  and dividers), or the room a heading keeps for what follows when nothing follows. A divider that ends a document
+  goes to a new page with the line before it rather than alone (Chrome; Firefox and Safari can still print it
+  alone)
+- Save as PDF in Safari: no empty line after each block equation (the editor's caret marker took a line on paper)
+
 ## [0.10.0] - 2026-12-16
 
 ### Added

@@ -202,7 +202,7 @@
   }
 
   /* A divider that ends the document goes to the next page with the line before it, rather than
-     alone (Chrome, Safari: Firefox has no break-before: avoid) */
+     alone. Chrome only: Firefox has no break-before: avoid, and Safari's print left it alone too */
   .editor-input > .editor-horizontal-rule:not(:has(~ :not(.editor-paragraph,
     [data-lexical-decorator-boundary]), ~ .editor-paragraph > :not(br))) {
     break-before: avoid;

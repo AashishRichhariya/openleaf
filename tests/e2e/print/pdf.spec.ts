@@ -16,7 +16,7 @@ import { chromium } from '@playwright/test';
 import { expectScreenshot } from '../support/baseline';
 import { cell, code, doc, hr, p, table, tableOf } from '../support/doc';
 import { Editor } from '../support/editor';
-import { findText, PdfPage, readPdf } from '../support/pdf';
+import { findText, PdfPage, readPdf, squeezed } from '../support/pdf';
 import {
   chromiumPdf, DOCUMENT_ENDINGS, ELEMENT_ROWS, endingIn, EVERY_FEATURE, firefoxPdf, lastMarkBottom,
   PAPER, PX_PER_MM,
@@ -198,6 +198,30 @@ for (const engine of ['chromium', 'firefox'] as const) {
         }
       });
 
+    test(`pdf (${engine}): on Letter paper, every page is Letter, every section prints in order, none blank`,
+      async ({ ed }) => {
+        const pages = await pdfOf(engine, ed, EVERY_FEATURE, '', { paper: PAPER.letter });
+        for (const page of pages) expect(page.size.map(Math.round)).toEqual([612, 792]);
+        expect(pages.filter((page) => page.text.trim() === '')).toHaveLength(0);
+        const all = pages.map((page) => page.text).join(' ');
+        let from = 0;
+        for (const section of SECTIONS) {
+          const at = findText(all, section, from);
+          expect(at, section).toBeGreaterThanOrEqual(0);
+          from = at;
+        }
+      });
+
+    // The window's width (a phone's, or Safari's Responsive Design mode) changes the screen, not the paper
+    test(`pdf (${engine}): printed from a phone-width window, the pages are those of a desktop window`,
+      async ({ ed }) => {
+        const phone = await pdfOf(engine, ed, EVERY_FEATURE, '', { width: 390 });
+        const desktop = await pdfOf(engine, ed, EVERY_FEATURE, '', { width: 1280 });
+        const text = (pages: PdfPage[]) => pages.map((page) => squeezed(page.text));
+        expect(text(phone)).toEqual(text(desktop));
+        expect(phone.filter((page) => page.text.trim() === '')).toHaveLength(0);
+      });
+
     test(`pdf (${engine}): an empty document is one blank page`, async ({ ed }) => {
       const pages = await pdfOf(engine, ed, null);
       expect(pages).toHaveLength(1);
@@ -249,7 +273,8 @@ for (const engine of ['chromium', 'firefox'] as const) {
   });
 }
 
-// Firefox has no break-before: avoid, so a final divider that doesn't fit can still go alone (a known limit)
+// Firefox has no break-before: avoid, and Safari's print didn't keep it either: there a final divider that
+// doesn't fit can still go alone (a known limit)
 test('pdf (chromium): a divider that ends the document, with no room left for it, goes over with the line before it',
   async ({ ed, browserName }) => {
     test.skip(browserName !== 'chromium', 'Chromium\'s PDFs; Firefox can\'t keep a block with the one before');
