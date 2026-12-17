@@ -4,6 +4,24 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-17
+
+### Fixed
+
+- Save as PDF: the same pages from any window. In Safari, printing from a phone, a narrow window or Responsive Design
+  Mode used the narrow screen's smaller headings and quote indent, so the pages broke elsewhere (sometimes one page
+  fewer) than from a desktop window. Paper now always gets the desktop's sizes, in every browser
+- Save as PDF in Firefox: full size, with Chrome's page breaks. A justified line ends in a space that hung just past
+  the paper's edge, and Firefox printed every page about 1% smaller to fit it. An equation too wide for the paper
+  still makes the browser shrink the print to show it whole, as before
+
+### Notes
+
+- Safari still prints its own header and footer when its "Print headers and footers" option is ticked: Safari 17
+  ignores the margins a page asks for, and in Safari 18 the only way to hide them would leave every page after the
+  first without top and bottom margins. Safari's engine also doesn't repeat a long table's header row on the pages
+  it continues on (Chrome, Edge and Firefox do)
+
 ## [0.10.1] - 2026-12-17
 
 ### Fixed
