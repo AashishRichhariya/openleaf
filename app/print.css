@@ -24,14 +24,18 @@
    none, even with their option ticked. So where every page can keep its spacing inside the page
    (box-decoration-break: clone gives each page's part of the body its own padding: Chrome and Edge
    130+, Firefox), the top and bottom margins are 0 and the spacing is the body's padding, the same
-   16 mm and 18 mm. Elsewhere (Safari clones only inline boxes) the margins stay: Safari prints its
-   header and footer only when its own option is ticked. */
+   16 mm and 18 mm. Elsewhere the margins stay: Safari prints its header and footer only when its own
+   option is ticked.
+   Safari clones only inline boxes, yet passes the test: the CSS build adds the prefixed property to
+   it, which Safari has. On Safari the body's padding printed once, the bottom one as a block of its
+   own after the last line: a blank last page whenever the last line ended within 18 mm of a page's
+   bottom. So Safari is left out by a feature only it has (hanging-punctuation). */
 @page {
   size: auto;
   margin: 16mm 15mm 18mm;
 }
 
-@supports (box-decoration-break: clone) {
+@supports (box-decoration-break: clone) and (not (hanging-punctuation: first)) {
   @page {
     margin: 0 15mm;
   }

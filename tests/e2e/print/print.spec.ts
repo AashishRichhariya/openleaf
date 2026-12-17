@@ -349,6 +349,51 @@ test('print: an empty document prints a blank page, without the placeholder', as
   expect((await page.locator('body').innerText()).trim()).toBe('');
 });
 
+// Edge cases: where the document starts and ends ------------------------------------------------------
+
+/**
+ * How far the printed page reaches past the document, in px: above its first block and below its
+ * last (the body's box against the visible editor's first and last blocks)
+ */
+const aroundTheDocument = (page: Page) => page.evaluate(() => {
+  const input = [...document.querySelectorAll<HTMLElement>('.editor-input')]
+    .find((element) => element.offsetHeight > 0)!;
+  const body = document.body.getBoundingClientRect();
+  return {
+    above: Math.round(input.firstElementChild!.getBoundingClientRect().top - body.top),
+    below: Math.round(body.bottom - input.lastElementChild!.getBoundingClientRect().bottom),
+  };
+});
+
+const LINES = doc(...Array.from({ length: 12 }, (_, i) => p(`Line ${i + 1}`)));
+
+// Safari (WebKit) repeats a box's spacing on each page only for inline boxes: the body's spacing
+// would print once, at the top of the first page and as a block of its own after the last line,
+// which made a blank last page whenever the last line ended within 18 mm of a page's bottom
+test('print: in Safari\'s engine nothing lies above the first line or below the last, so no blank page follows',
+  async ({ ed, page, browserName }) => {
+    test.skip(browserName !== 'webkit', 'Chromium and Firefox repeat the spacing on each page (next test)');
+    await ed.open({ content: LINES });
+    await printView(page);
+    expect(await aroundTheDocument(page)).toEqual({ above: 0, below: 0 });
+    // The info page too, with its header and static copy around the editor
+    await page.emulateMedia({ media: 'screen' });
+    await page.goto('/info');
+    await ed.ready();
+    await printView(page);
+    expect(await aroundTheDocument(page)).toEqual({ above: 0, below: 0 });
+  });
+
+test('print: in Chrome and Firefox the page\'s 16 mm and 18 mm of spacing are the body\'s, kept on every page',
+  async ({ ed, page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Safari\'s engine has no spacing to repeat (previous test)');
+    await ed.open({ content: LINES });
+    await printView(page);
+    // 16 mm and 18 mm at 96 px per inch
+    expect(await aroundTheDocument(page)).toEqual({ above: 60, below: 68 });
+    expect(await style(page, 'body', 'box-decoration-break')).toBe('clone');
+  });
+
 /** A bulleted list nested `depth` levels deep, its last item long enough to wrap */
 function nested(depth: number, level = 1): object {
   const items: object[] = [li(1, `Level ${level}${level === depth
