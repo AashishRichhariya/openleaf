@@ -18,8 +18,8 @@ import { cell, code, doc, hr, p, table, tableOf } from '../support/doc';
 import { Editor } from '../support/editor';
 import { findText, PdfPage, readPdf, squeezed } from '../support/pdf';
 import {
-  chromiumPdf, DOCUMENT_ENDINGS, ELEMENT_ROWS, endingIn, EVERY_FEATURE, firefoxPdf, lastMarkBottom,
-  PAPER, PX_PER_MM,
+  chromiumPdf, DOCUMENT_ENDINGS, ELEMENT_ROWS, ENDING_LAST_TEXT, endingIn, EVERY_FEATURE,
+  firefoxPdf, lastMarkBottom, PAPER, PX_PER_MM,
 } from '../support/print';
 import { expect, test } from '../support/test';
 
@@ -119,6 +119,8 @@ for (const engine of ['chromium', 'firefox'] as const) {
           expect(at, section).toBeGreaterThanOrEqual(0);
           from = at;
         }
+        // And its last words, after the last section's heading
+        expect(findText(all, 'every part printed.', from)).toBeGreaterThanOrEqual(0);
         // The navbar's tooltips and the empty editor's placeholder
         for (const chrome of ['How does it work?', 'openleaf on GitHub', 'Scribble away']) {
           expect(findText(all, chrome), chrome).toBe(-1);
@@ -236,6 +238,11 @@ const PAPER_TEXT_WIDTH = 680;
 /** The page's spacing below the text, inside each page (app/print.css) */
 const BOTTOM_SPACING_MM = 18;
 
+/** The page is on the paper asked for: browsers round a page's size to whole points */
+function expectPaper(page: PdfPage, paper: Paper): void {
+  paper.forEach((mm, i) => expect(Math.abs(page.size[i] - mm * 72 / 25.4)).toBeLessThanOrEqual(1));
+}
+
 /** Where the document's last mark is, laid out for print at the width of A4's text (support/print.ts) */
 async function lastMark(page: Page): Promise<number> {
   await page.setViewportSize({ width: PAPER_TEXT_WIDTH, height: 900 });
@@ -268,6 +275,10 @@ for (const engine of ['chromium', 'firefox'] as const) {
           const paper = await paperEndingBelowTheText(ed.page, 6);
           const pages = await printed(engine, ed, '', { paper });
           expect(pages.map((page) => page.text.trim() === '' ? 'blank' : 'text')).toEqual(['text']);
+          // On the paper asked for, and with the document's last words on it
+          expectPaper(pages[0], paper);
+          const last = ENDING_LAST_TEXT[what];
+          if (last) expect(findText(pages[0].text, last), last).toBeGreaterThanOrEqual(0);
         });
     }
   });
@@ -281,13 +292,15 @@ test('pdf (chromium): a divider that ends the document, with no room left for it
     await ed.open({ content: endingIn([p('Above the divider.'), hr()]) });
     await ed.page.setViewportSize({ width: PAPER_TEXT_WIDTH, height: 900 });
     await ed.page.emulateMedia({ media: 'print' });
-    const textEnd = await ed.page.locator('.editor-input > p').last().evaluate((element) =>
+    const lastLine = ed.page.locator('.editor-input > .editor-paragraph:has(> span)').last();
+    const textEnd = await lastLine.evaluate((element) =>
       element.getBoundingClientRect().bottom + window.scrollY);
     await ed.page.emulateMedia({ media: null });
     // The text fits, with 6 px to spare: the divider (24 px with its margin) doesn't
-    const pages = await printed('chromium', ed, '',
-      { paper: [PAPER.a4[0], (textEnd + 6) / PX_PER_MM + BOTTOM_SPACING_MM] });
+    const paper = [PAPER.a4[0], (textEnd + 6) / PX_PER_MM + BOTTOM_SPACING_MM] as const;
+    const pages = await printed('chromium', ed, '', { paper });
     expect(pages).toHaveLength(2);
+    expectPaper(pages[0], paper);
     expect(findText(pages[1].text, 'Above the divider.')).toBeGreaterThanOrEqual(0);
   });
 

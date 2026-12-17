@@ -271,6 +271,24 @@ export const DOCUMENT_ENDINGS: Record<string, object[]> = {
     p()],
 };
 
+/**
+ * The last words each ending prints, as a PDF's text has them (findText ignores spaces): what must
+ * still print once nothing after it takes room. The equation's are drawn glyphs: its box is checked
+ */
+export const ENDING_LAST_TEXT: Record<string, string | null> = {
+  'a code block': 'let five = 5;',
+  'a quote': 'A quote that ends the document.',
+  'a table': 'b 2',
+  'a list': 'two',
+  'a divider': 'Above the divider.',
+  'a heading': 'A heading that ends the document',
+  'a block equation': null,
+  'empty lines': 'The last words.',
+  'a line break': 'The last words.',
+  'a code block, then an empty line (as the editor leaves one)': 'let five = 5;',
+  'a table, then an empty line (as the editor leaves one)': 'b 2',
+};
+
 /** A few lines of text, then `ending` */
 export const endingIn = (ending: object[]) =>
   doc(...Array.from({ length: 6 }, (_, i) => p(`Line ${i + 1} of the text before the end.`)), ...ending);
