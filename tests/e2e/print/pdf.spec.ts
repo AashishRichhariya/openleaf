@@ -355,6 +355,28 @@ test('pdf (chromium): a divider that ends the document, with no room left for it
     expect(findText(pages[1].text, 'Above the divider.')).toBeGreaterThanOrEqual(0);
   });
 
+// A justified line ends in a space the editor keeps, hanging past the paper's edge unseen. Firefox printed
+// every page of such a document smaller to fit it (about 0.7%: some 7 px on a page), so its pages held more
+// than Chrome's and broke elsewhere. At full size, text 3 px taller than a page's room goes on to a second
+const JUSTIFIED = {
+  ...p('Justified text is stretched to the full width of the paper, line by line, and each of its lines ends in '
+    + 'a space that hangs past the edge of the paper, where nobody sees it. This paragraph is long enough to '
+    + 'do that several times.'),
+  format: 'justify',
+};
+
+for (const engine of ['chromium', 'firefox'] as const) {
+  test(`pdf (${engine}): justified text prints at full size: 3 px more than a page holds goes on to a second`,
+    async ({ ed, browserName }) => {
+      test.skip(browserName !== engine, `the ${engine} project prints ${engine}'s PDFs`);
+      await ed.open({ content: doc(...Array.from({ length: 11 }, () => JUSTIFIED)) });
+      const paper = await paperEndingBelowTheText(ed.page, -3);
+      const pages = await printed(engine, ed, '', { paper });
+      expect(pages).toHaveLength(2);
+      expectPaper(pages[0], paper);
+    });
+}
+
 // The page count, and the pages as images: Chromium only, where the PDF can be made in the test's own
 // page and drawn. Firefox's pages are drawn too, from its own PDF.
 const EVERY_FEATURE_PAGES: Record<Engine, number> = { chromium: 7, firefox: 7 };

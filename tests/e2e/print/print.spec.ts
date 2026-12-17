@@ -7,7 +7,8 @@
 
 import { expectScreenshot } from '../support/baseline';
 import {
-  br, cell, code, doc, equation, heading, hr, li, link, list, p, table, tableOf, tableWidget, text,
+  br, cell, code, doc, equation, heading, hr, li, link, list, p, quote, table, tableOf, tableWidget,
+  text,
 } from '../support/doc';
 import { Editor, notice } from '../support/editor';
 import {
@@ -180,6 +181,34 @@ test('print: from a phone-width window, every element has the print styles of a 
   const desktop = await at(1280);
   for (const width of [320, 390, 430, 639]) expect(await at(width), `${width} px`).toEqual(desktop);
 });
+
+/** How wide the page is laid out for print: what browsers fit to the paper's width */
+const printedWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
+
+const FILLS_THE_LINE = 'A justified line is stretched to the full width of the paper, and the space the editor keeps at '
+  + 'its end hangs past the edge, where nobody sees it. This text is long so that it does that several times over.';
+
+// A line that fills the paper's width ends in a space the editor keeps (pre-wrap), hanging past the edge
+// unseen. Firefox took it for page width and printed every page smaller to fit it (pdf.spec.ts)
+test('print: lines that fill the paper\'s width leave the page no wider than the paper', async ({ ed, page }) => {
+  await openEveryFeature(ed);
+  expect(await printedWidth(page)).toBe(PAPER_TEXT_WIDTH);
+  const justified = (block: object) => ({ ...block, format: 'justify' });
+  await ed.open({ content: doc(justified(heading(2, FILLS_THE_LINE)), justified(p(FILLS_THE_LINE)),
+    justified(quote(FILLS_THE_LINE)), p(FILLS_THE_LINE)) });
+  await printView(page);
+  expect(await printedWidth(page)).toBe(PAPER_TEXT_WIDTH);
+});
+
+// As before: browsers shrink a print to show whole what is wider than the paper
+test('print: an equation too wide to break still makes the page wider, so that the print shows it whole',
+  async ({ ed, page }) => {
+    const matrix = `\\begin{pmatrix} ${Array.from({ length: 40 }, (_, i) => `a_{${i}}`).join(' & ')} \\end{pmatrix}`;
+    await ed.open({ content: doc(p(FILLS_THE_LINE), p(equation(matrix, false))) });
+    await printView(page);
+    await ed.settle();
+    expect(await printedWidth(page)).toBeGreaterThan(PAPER_TEXT_WIDTH * 2);
+  });
 
 // Rules: each kind of block --------------------------------------------------------------------------
 
