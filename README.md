@@ -102,6 +102,16 @@ Keep a copy of a document, or send it:
   (Chrome, Edge, Firefox)
 - The same pages whether you print from a phone, a narrow window or a desktop
 
+### Link previews
+
+Paste a link to a page into WhatsApp, Telegram, Slack, Discord or iMessage, and its card shows what the page is about:
+
+- Its title and text come from the page itself: its first heading, line, list item or quote, then the text after it
+  (list items and a table's header cells joined with " · "), cut at a word with "…"; code is skipped
+- An empty page shows its name, with a general description; `openleaf.xyz` itself and the info page show a general
+  card
+- One openleaf image on every card. Nothing on the page changes, and pages stay out of search results
+
 ## Philosophy
 
 **openleaf** is designed with simplicity in mind:
@@ -194,6 +204,7 @@ Every record also carries `service.name=openleaf` and `service.version`. Everyth
 | `document.save` | info; warn if refused or over 1 s | every save request | `slug`, `status`, `kind`, `bytes_in`, `bytes_stored`, `attempts`, `rcu`, `wcu`, `duration_ms`, `cold_start`, `agent`, `user_agent` |
 | `document.load` | info; warn if over 1 s | every document page that renders | `slug`, `found`, `read_only`, `bytes_stored`, `rcu`, `duration_ms`, `cold_start`, `agent`, `user_agent` |
 | `slug.create` | info; warn if no free slug was found | the home page picking a new slug | `slug`, `attempts`, `fallback`, `rcu`, `agent`, `user_agent` |
+| `home.redirect` | info | the home page sending a link preview, search or AI crawler (`agent` `preview`, `search` or `ai-crawler`) to the info page instead of a new page (0.12.0) | `to` (`info`), `agent`, `user_agent` |
 | `page.not_found` | info | a name that is never a document (reserved, or too long), before the 404 page | `slug` (lowercase, its first 200 characters), `reason` (`reserved`, `too_long`), `bytes`, `agent`, `user_agent` |
 | `legacy-save` | warn | every save from a tab opened on 0.3.0 | `slug`, `result`, `agent`, `user_agent` |
 | `dynamo.error` | error | any DynamoDB error but a failed condition, or content too large to store (a `too-large` save) | `op`, `name`, `message`, `slug` |

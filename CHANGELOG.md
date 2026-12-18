@@ -4,6 +4,29 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-19
+
+### Added
+
+- Link previews. A link to a page pasted into WhatsApp, Telegram, Slack, Discord, iMessage and other apps shows a card
+  with the page's own title and text: its first heading, line, list item or quote is the title, and the text after
+  it the description (list items and a table's header cells joined with " · "); a long first paragraph gives its
+  first sentence; code, block equations and dividers are skipped. Our cuts are at a word, by visible character, with
+  "…": the title about 60 characters at most, the description about 155. An empty page shows its name and a general
+  description. `openleaf.xyz`, the info page and the 404 page show the general card, "openleaf: notes in seconds".
+  Every card has one static image (1200×630), served as a file: no database read
+- `openleaf.xyz` sends chat apps' link previews and search and AI crawlers (`agent` `preview`, `search`,
+  `ai-crawler`) to the info page, logged as `home.redirect`, instead of a new random page: they showed a blank page,
+  and a name was picked for nothing. People always get a new page, as before, and so does any visitor on none of
+  those lists
+
+### Notes
+
+- Still one database read per page load and no writes: the page and its card share the read
+- Nothing on any page changes: the tab title, the address box, saving and `noindex, nofollow` stay as they were. The
+  card's text is only in the Open Graph and Twitter tags; search engines' description is the site's, as before
+- Chat apps keep a card for a while, and may shorten its text their own way
+
 ## [0.11.0] - 2026-12-18
 
 ### Added
