@@ -171,13 +171,19 @@ for (const [who, userAgent, agent] of VISITORS) {
 }
 
 test('a refused save still says who sent it', async () => {
-  const slug = newSlug();
-  const answer = await requestAs(GOOGLEBOT, '/api/documents', {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug }),
+  // An invalid save names no document: its record is found by a user agent no other test sends
+  const userAgent = `${GOOGLEBOT} ${newSlug()}`;
+  const answer = await requestAs(userAgent, '/api/documents', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: 'x' }),
   });
   expect(answer.status).toBe(400);
-  const [record] = await waitForRecords({ slug, event: 'document.save' });
-  expect(record.attributes).toMatchObject({ status: 'invalid', agent: 'search', user_agent: GOOGLEBOT });
+  let found: LogRecord[] = [];
+  await expect.poll(async () => {
+    found = (await records({ event: 'document.save' })).filter((record) => record.attributes.user_agent === userAgent);
+    return found.length;
+  }, { timeout: 15_000 }).toBe(1);
+  expect(found[0].attributes).toMatchObject({ status: 'invalid', agent: 'search', user_agent: userAgent });
+  expect(found[0].attributes).not.toHaveProperty('slug');
 });
 
 test('other events don\'t get the fields: save.unreadable and request.error from a script', async () => {
