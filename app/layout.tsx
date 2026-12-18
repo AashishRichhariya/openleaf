@@ -1,5 +1,7 @@
 import { Geist, Geist_Mono } from 'next/font/google';
 
+import { cardMetadata, GENERAL_PREVIEW } from '@/server/preview';
+
 import AddressCleanup from './components/analytics/AddressCleanup';
 import UmamiAnalytics from './components/analytics/UmamiAnalytics';
 import Navbar from './components/Navbar';
@@ -28,14 +30,8 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
-  openGraph: {
-    type: 'website',
-    siteName: SITE_NAME,
-    title: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    locale: 'en_US',
-  },
-  twitter: { card: 'summary' },
+  // The general link preview, for any route without its own (0.12.0)
+  ...cardMetadata(GENERAL_PREVIEW),
   icons: {
     // Modern browsers - SVG favicons
     icon: [

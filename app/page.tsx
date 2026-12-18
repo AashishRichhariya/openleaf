@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 
 import { AD_PARAMS } from '@/app/utils/queryParams';
-import { agentFields } from '@/server/agent';
+import { agentFields, classifyAgent, type Agent } from '@/server/agent';
 import { findAvailableSlug } from '@/server/document-service';
 import { flushLogs, log, newUnits } from '@/server/log';
 
@@ -24,8 +24,20 @@ function keptQuery(searchParams: SearchParams): string {
   return query ? `?${query}` : '';
 }
 
+/*
+ * Chat apps' link previews and crawlers (search and AI) go to /info, which carries the general card
+ * (0.12.0): following / to a new random page showed a blank page, and picked a name for nothing.
+ * Only these named lists decide it, never isbot's generic `bot`, so a person is never sent there.
+ */
+const TO_INFO: ReadonlySet<Agent> = new Set(['preview', 'search', 'ai-crawler']);
+
 export default async function Home({ searchParams }: { searchParams: Promise<SearchParams> }) {
   after(flushLogs);
+  const userAgent = (await headers()).get('user-agent');
+  if (TO_INFO.has(classifyAgent(userAgent).agent)) {
+    log.info('home.redirect', { to: 'info', ...agentFields(userAgent) });
+    redirect(`/info${keptQuery(await searchParams)}`);
+  }
   const units = newUnits();
   const { slug, attempts, fallback } = await findAvailableSlug(20, units);
   // Every slug checked was taken, so the new page opens an existing document
@@ -34,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
     attempts,
     fallback,
     rcu: units.rcu,
-    ...agentFields((await headers()).get('user-agent')),
+    ...agentFields(userAgent),
   });
   redirect(`/${slug}${keptQuery(await searchParams)}`);
 }

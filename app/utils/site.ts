@@ -24,6 +24,17 @@ export const SITE_KEYWORDS = [
   'open source editor',
 ];
 
+/*
+ * The general link preview (0.12.0): the card chat apps show for /, /info, the 404 page and any
+ * route without its own, and the description of a page with no text of its own (server/preview.ts)
+ */
+export const PREVIEW_TITLE = 'openleaf: notes in seconds';
+export const PREVIEW_DESCRIPTION = 'The easiest online notepad: open any address and write. No sign-up, with Markdown, '
+  + 'tables, code and LaTeX built in.';
+
+/** What the one preview image of every card (app/opengraph-image.png) shows */
+export const PREVIEW_IMAGE_ALT = 'openleaf: A notepad at any address';
+
 /** The 404 page's title (app/not-found, and app/[slug] for names that are never documents) */
 export const NOT_FOUND_TITLE = `${SITE_NAME} | not available`;
 

@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { cardMetadata, GENERAL_PREVIEW } from '@/server/preview';
+
 import AddressForm from './components/address-form/AddressForm';
 import { NOT_FOUND_TITLE } from './utils/site';
 
@@ -8,6 +10,8 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: NOT_FOUND_TITLE,
   robots: { index: false, follow: false },
+  // The general link preview (0.12.0)
+  ...cardMetadata(GENERAL_PREVIEW),
 };
 
 /*

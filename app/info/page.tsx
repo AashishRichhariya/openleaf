@@ -1,4 +1,5 @@
 import content from '@/content/info.json';
+import { cardMetadata, GENERAL_PREVIEW } from '@/server/preview';
 
 import AddressForm from '../components/address-form/AddressForm';
 import InfoLinkEvents from '../components/analytics/InfoLinkEvents';
@@ -33,14 +34,8 @@ export const metadata: Metadata = {
   title: INFO_TITLE,
   description: SITE_DESCRIPTION,
   alternates: { canonical: INFO_URL },
-  openGraph: {
-    type: 'website',
-    siteName: SITE_NAME,
-    title: INFO_TITLE,
-    description: SITE_DESCRIPTION,
-    url: INFO_URL,
-    locale: 'en_US',
-  },
+  // The general link preview (0.12.0)
+  ...cardMetadata({ ...GENERAL_PREVIEW, url: INFO_URL }),
 };
 
 /** What search engines read about openleaf: schema.org's WebApplication */
