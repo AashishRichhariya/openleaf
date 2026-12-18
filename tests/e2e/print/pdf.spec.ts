@@ -16,6 +16,7 @@ import { chromium } from '@playwright/test';
 import { expectScreenshot } from '../support/baseline';
 import { cell, code, doc, hr, p, table, tableOf } from '../support/doc';
 import { Editor } from '../support/editor';
+import { ENV } from '../support/env';
 import { findText, PdfPage, readPdf, squeezed } from '../support/pdf';
 import {
   chromiumPdf, DOCUMENT_ENDINGS, ELEMENT_ROWS, ENDING_LAST_TEXT, endingIn, EVERY_FEATURE,
@@ -80,6 +81,24 @@ const ROOM_FOR_HEADERS = '@page { margin: 16mm 15mm 18mm; } body { padding: 0 !i
 /** The section headings of the every-feature document, in order */
 const SECTIONS = ['1. Headings', '2. Text formatting', '3. Alignment and indentation', '4. Links', '5. Lists',
   '6. Quote', '7. Equations', '8. Code blocks', '9. Divider', '10. Tables', '11. The end'];
+
+/** A phone's screen in device mode: its width in CSS pixels, and device pixels per CSS pixel */
+const PHONE = [390, 3];
+
+/** The window's width and its device pixels per CSS pixel */
+const screenOf = (page: Page) => page.evaluate(() => [window.innerWidth, window.devicePixelRatio]);
+
+/** The page as it shows once drawn: screenshots until two in a row are the same */
+async function steadyScreenshot(page: Page): Promise<Buffer> {
+  let last = await page.screenshot();
+  for (let tries = 0; tries < 10; tries += 1) {
+    await page.waitForTimeout(250);
+    const next = await page.screenshot();
+    if (next.equals(last)) return next;
+    last = next;
+  }
+  throw new Error('the page kept changing: no two screenshots in a row were the same');
+}
 
 /** Each page of a PDF as an image, as Chromium's PDF viewer draws it */
 async function pageImages(
@@ -224,6 +243,56 @@ for (const engine of ['chromium', 'firefox'] as const) {
         expect(phone.filter((page) => page.text.trim() === '')).toHaveLength(0);
       });
 
+    // A phone as browsers' device modes make one (Chrome's mobile view: a mobile viewport, 3 device pixels to
+    // a CSS pixel, touch; Firefox's Responsive Design Mode: 3 device pixels to a CSS pixel): the same pages as
+    // a desktop window, as text and as images
+    test(`pdf (${engine}): printed from a phone in the browser's device mode, every page is the desktop's, as text and image`,
+      async ({ ed, browser }) => {
+        test.setTimeout(240_000);
+        const desktop = await pdfOf(engine, ed, EVERY_FEATURE, '', { width: 1280 });
+        const desktopPdf = fs.readFileSync(test.info().outputPath(`${engine}.pdf`));
+        let phonePdf: Buffer;
+        if (engine === 'chromium') {
+          const context = await browser.newContext({ viewport: { width: PHONE[0], height: 844 },
+            deviceScaleFactor: PHONE[1], isMobile: true, hasTouch: true });
+          try {
+            const page = await context.newPage();
+            await page.goto(new URL(`/${ed.slug}`, ENV.baseURL).href);
+            await new Editor(page).ready();
+            // The device mode is on: a phone's layout on screen
+            expect(await screenOf(page)).toEqual(PHONE);
+            phonePdf = await chromiumPdf(page);
+          } finally {
+            await context.close();
+          }
+        } else {
+          phonePdf = await firefoxPdf(`/${ed.slug}`, async (page) => {
+            expect(await screenOf(page)).toEqual(PHONE);
+          }, { width: PHONE[0], deviceScaleFactor: PHONE[1] });
+        }
+        fs.writeFileSync(test.info().outputPath(`${engine}-phone.pdf`), phonePdf);
+        const phone = readPdf(phonePdf);
+        const text = (pages: PdfPage[]) => pages.map((page) => squeezed(page.text));
+        expect(text(phone)).toEqual(text(desktop));
+        const images = async (pdf: Buffer) => {
+          const found: Buffer[] = [];
+          await pageImages(pdf, phone.length, async (viewer) => {
+            found.push(await steadyScreenshot(viewer));
+          });
+          return found;
+        };
+        const [phoneImages, desktopImages] = [await images(phonePdf), await images(desktopPdf)];
+        for (const index of phoneImages.keys()) {
+          const same = phoneImages[index].equals(desktopImages[index]);
+          if (!same) {
+            for (const [name, image] of [['phone', phoneImages[index]], ['desktop', desktopImages[index]]] as const) {
+              await test.info().attach(`page ${index + 1} ${name}`, { body: image, contentType: 'image/png' });
+            }
+          }
+          expect(same, `page ${index + 1}`).toBe(true);
+        }
+      });
+
     test(`pdf (${engine}): an empty document is one blank page`, async ({ ed }) => {
       const pages = await pdfOf(engine, ed, null);
       expect(pages).toHaveLength(1);
@@ -303,6 +372,28 @@ test('pdf (chromium): a divider that ends the document, with no room left for it
     expectPaper(pages[0], paper);
     expect(findText(pages[1].text, 'Above the divider.')).toBeGreaterThanOrEqual(0);
   });
+
+// A justified line ends in a space the editor keeps, hanging past the paper's edge unseen. Firefox printed
+// every page of such a document smaller to fit it (about 0.7%: some 7 px on a page), so its pages held more
+// than Chrome's and broke elsewhere. At full size, text 3 px taller than a page's room goes on to a second
+const JUSTIFIED = {
+  ...p('Justified text is stretched to the full width of the paper, line by line, and each of its lines ends in '
+    + 'a space that hangs past the edge of the paper, where nobody sees it. This paragraph is long enough to '
+    + 'do that several times.'),
+  format: 'justify',
+};
+
+for (const engine of ['chromium', 'firefox'] as const) {
+  test(`pdf (${engine}): justified text prints at full size: 3 px more than a page holds goes on to a second`,
+    async ({ ed, browserName }) => {
+      test.skip(browserName !== engine, `the ${engine} project prints ${engine}'s PDFs`);
+      await ed.open({ content: doc(...Array.from({ length: 11 }, () => JUSTIFIED)) });
+      const paper = await paperEndingBelowTheText(ed.page, -3);
+      const pages = await printed(engine, ed, '', { paper });
+      expect(pages).toHaveLength(2);
+      expectPaper(pages[0], paper);
+    });
+}
 
 // The page count, and the pages as images: Chromium only, where the PDF can be made in the test's own
 // page and drawn. Firefox's pages are drawn too, from its own PDF.

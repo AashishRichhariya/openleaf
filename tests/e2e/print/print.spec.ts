@@ -7,7 +7,8 @@
 
 import { expectScreenshot } from '../support/baseline';
 import {
-  br, cell, code, doc, equation, heading, hr, li, link, list, p, table, tableOf, tableWidget, text,
+  br, cell, code, doc, equation, heading, hr, li, link, list, p, quote, table, tableOf, tableWidget,
+  text,
 } from '../support/doc';
 import { Editor, notice } from '../support/editor';
 import {
@@ -144,6 +145,85 @@ test('print: nothing of the document reaches past the paper\'s edge', async ({ e
   await openEveryFeature(ed);
   expect(await pastTheEdge(page)).toEqual([]);
 });
+
+/**
+ * What the print styles give each element of the document, and the page's body: type, spacing,
+ * borders, page breaks, the room kept after headings and lead-ins. Not widths: the window's own, and
+ * so neither a block equation's side margins: it is centred, and they are what the width leaves
+ */
+const printStyles = (page: Page) => page.evaluate(() => {
+  const properties = ['display', 'font-size', 'line-height', 'font-weight', 'letter-spacing', 'margin-top',
+    'margin-right', 'margin-bottom', 'margin-left', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+    'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'break-before',
+    'break-after', 'break-inside'];
+  const elements = [document.body, ...document.querySelectorAll('.editor-input, .editor-input *')];
+  return elements.flatMap((element, index) => [null, '::after'].map((pseudo) => {
+    const css = getComputedStyle(element, pseudo);
+    const centred = element.matches('.editor-equation-block') && !pseudo;
+    const values = [...properties, ...(pseudo ? ['height'] : [])]
+      .filter((name) => !(centred && (name === 'margin-left' || name === 'margin-right')))
+      .map((name) => `${name}: ${css.getPropertyValue(name)}`);
+    return `${index} ${element.tagName.toLowerCase()}.${element.getAttribute('class') ?? ''}${pseudo ?? ''} { ${values.join('; ')} }`;
+  }));
+});
+
+// Safari applies a narrow window's rules (globals.css's max-sm:) from the window's width even while printing:
+// a phone, or its Responsive Design mode, printed smaller headings and other page breaks. Print emulation
+// does the same in every engine, so each must find the desktop's print styles at a phone's width
+test('print: from a phone-width window, every element has the print styles of a desktop window', async ({ ed, page }) => {
+  await ed.open({ content: EVERY_FEATURE });
+  await page.emulateMedia({ media: 'print' });
+  const at = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(300);
+    return printStyles(page);
+  };
+  const desktop = await at(1280);
+  for (const width of [320, 390, 430, 639]) expect(await at(width), `${width} px`).toEqual(desktop);
+});
+
+/** How wide the page is laid out for print: what browsers fit to the paper's width */
+const printedWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
+
+const FILLS_THE_LINE = 'A justified line is stretched to the full width of the paper, and the space the editor keeps at '
+  + 'its end hangs past the edge, where nobody sees it. This text is long so that it does that several times over.';
+
+// A line that fills the paper's width ends in a space the editor keeps (pre-wrap), hanging past the edge
+// unseen. Firefox took it for page width and printed every page smaller to fit it (pdf.spec.ts)
+test('print: the every-feature document is laid out no wider than the paper', async ({ ed, page }) => {
+  await openEveryFeature(ed);
+  expect(await printedWidth(page)).toBe(PAPER_TEXT_WIDTH);
+});
+
+const justified = (block: object) => ({ ...block, format: 'justify' });
+const FILLING: Record<string, object> = {
+  'a paragraph': justified(p(FILLS_THE_LINE)),
+  'a heading': justified(heading(2, FILLS_THE_LINE)),
+  'a quote': justified(quote(FILLS_THE_LINE)),
+};
+
+for (const [what, block] of Object.entries(FILLING)) {
+  test(`print: ${what} of justified lines leaves the page no wider than the paper`, async ({ ed, page }) => {
+    await ed.open({ content: doc(block) });
+    await printView(page);
+    expect(await printedWidth(page)).toBe(PAPER_TEXT_WIDTH);
+  });
+}
+
+// As before: browsers shrink a print to show whole what is wider than the paper. A block holding an
+// equation keeps that, so an equation too wide to break, in its own line or in the text, still widens the page
+const MATRIX = `\\begin{pmatrix} ${Array.from({ length: 40 }, (_, i) => `a_{${i}}`).join(' & ')} \\end{pmatrix}`;
+
+for (const [what, inline] of [['a block equation', false], ['an equation in the text', true]] as const) {
+  test(`print: ${what} too wide to break still makes the page wider, so that the print shows it whole`,
+    async ({ ed, page }) => {
+      const wide = inline ? p('Before it ', equation(MATRIX, true), ' after it.') : p(equation(MATRIX, false));
+      await ed.open({ content: doc(p(FILLS_THE_LINE), wide) });
+      await printView(page);
+      await ed.settle();
+      expect(await printedWidth(page)).toBeGreaterThan(PAPER_TEXT_WIDTH * 2);
+    });
+}
 
 // Rules: each kind of block --------------------------------------------------------------------------
 
