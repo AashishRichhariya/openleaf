@@ -176,8 +176,8 @@ is one JSON line on the server's console (Vercel's runtime logs, `pnpm dev`), an
 set, a log record sent there over OTLP/HTTP JSON, after the response has gone: no response waits for it. There is no OpenTelemetry SDK: the
 encoder is [server/log.ts](server/log.ts), and any OTLP backend works.
 
-**Never logged:** document content, IP addresses, tab ids and browser user agents. Slugs are logged, as documents are
-public.
+**Never logged:** document content, IP addresses, tab ids and browsers' user agents (browser events keep only the
+browser's family and major version, `ua`). Slugs are logged, as documents are public.
 
 | Variable | What it does |
 | --- | --- |

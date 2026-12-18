@@ -42,16 +42,19 @@ export function requestAs(
 export interface AgentExample {
   agent: string;
   name: string;
-  /** Where the user agent comes from: the operator's page or source, or isbot's fixtures (real traffic) */
+  /**
+   * Where the user agent comes from: the operator's page or source, or isbot's fixtures (strings
+   * collected from real traffic and from bot lists; a few are templates, marked)
+   */
   source: string;
   userAgent: string;
 }
 
 /*
- * Real user agents, one per entry of server/agent.ts tested, and the agent each must give. Taken on
- * 2026-12-18 from each operator's documentation or source code (its URL), or, where the operator
- * shows no full string, from isbot's fixtures of real traffic
- * (github.com/omrilotan/isbot/tree/main/fixtures). Where a page documents `Chrome/W.X.Y.Z`, a
+ * Real user agents, at least one per entry of server/agent.ts, and the agent each must give. Taken
+ * on 2026-12-18 from each operator's documentation or source code (its URL), or, where the operator
+ * shows no full string, from isbot's fixtures (github.com/omrilotan/isbot/tree/main/fixtures).
+ * vercel-screenshot's is unverified, and says so. Where a page documents `Chrome/W.X.Y.Z`, a
  * Chrome version is filled in, as real requests carry one.
  */
 export const AGENT_EXAMPLES: readonly AgentExample[] = [
@@ -98,7 +101,7 @@ export const AGENT_EXAMPLES: readonly AgentExample[] = [
     userAgent: 'Mozilla/5.0 (compatible; Embedly/0.2; +http://support.embed.ly/)' },
   { agent: 'preview', name: 'Mastodon', source: 'isbot fixtures (format: https://raw.githubusercontent.com/mastodon/mastodon/main/lib/mastodon/version.rb)',
     userAgent: 'http.rb/4.4.1 (Mastodon/3.3.0; +https://squid.cafe/) Bot' },
-  { agent: 'preview', name: 'Bluesky', source: 'isbot fixtures (documented format, Chrome version filled in)',
+  { agent: 'preview', name: 'Bluesky', source: 'isbot fixtures (a template: no Bluesky page found; Chrome version filled in)',
     userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Bluesky Cardyb/1.1; +mailto:support@bsky.app) Chrome/131.0.6778.204 Safari/537.36' },
   { agent: 'preview', name: 'VK', source: 'isbot fixtures (operator page, no full string: https://dev.vk.com/ru/widgets/share)',
     userAgent: 'Mozilla/5.0 (compatible; vkShare; +http://vk.com/dev/Share)' },
@@ -361,9 +364,9 @@ export const AGENT_EXAMPLES: readonly AgentExample[] = [
     userAgent: 'Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)' },
   { agent: 'scanner', name: 'CensysInspect', source: 'https://docs.censys.com/docs/opt-out-of-data-collection',
     userAgent: 'Mozilla/5.0 (compatible; CensysInspect/1.1; +https://about.censys.io/)' },
-  { agent: 'scanner', name: 'Expanse (Palo Alto Cortex Xpanse)', source: 'isbot fixtures (operator page, no full string: https://cortex-docs.paloaltonetworks.com/cortex-xpanse/reference/scanning-activity.md)',
-    userAgent: 'Expanse, a Palo Alto Networks company, searches across the global IPv4 space multiple times per day to identify customers\' presences on the Internet. If you would like to be excluded from our scans, please send IP addresses/domains to: scaninfo@paloaltonetworks.com' },
-  { agent: 'scanner', name: 'l9explore (LeakIX)', source: 'isbot fixtures (operator page, no full string: https://isc.sans.edu/diary/28910)',
+  { agent: 'scanner', name: 'Expanse (Palo Alto Cortex Xpanse)', source: 'isbot fixtures (operator page, no full string: https://cortex-docs.paloaltonetworks.com/cortex-xpanse/reference/scanning-activity.md) (verbatim, with its HTML entity)',
+    userAgent: 'Expanse, a Palo Alto Networks company, searches across the global IPv4 space multiple times per day to identify customers&#39; presences on the Internet. If you would like to be excluded from our scans, please send IP addresses/domains to: scaninfo@paloaltonetworks.com' },
+  { agent: 'scanner', name: 'l9explore (LeakIX)', source: 'isbot fixtures (a third party, SANS ISC, saw l9explore/1.2.2: https://isc.sans.edu/diary/28910)',
     userAgent: 'l9explore/1.3.0' },
   { agent: 'scanner', name: 'InternetMeasurement', source: 'isbot fixtures (operator page, no full string: https://internet-measurement.com/)',
     userAgent: 'Mozilla/5.0 (compatible; InternetMeasurement/1.0; +https://internet-measurement.com/)' },
@@ -375,6 +378,67 @@ export const AGENT_EXAMPLES: readonly AgentExample[] = [
     userAgent: 'Mozilla/5.0 (compatible; NetcraftSurveyAgent/1.0/cc-prepass-https;  info@netcraft.com)' },
   { agent: 'scanner', name: 'Keydrop', source: 'isbot fixtures (operator page, no full string: https://onlyscans.com/about)',
     userAgent: 'Mozilla/5.0; Keydrop.io/1.0(onlyscans.com/about);' },
+  // More entries, each with its own example
+  { agent: 'search', name: 'Google-Safety', source: 'https://developers.google.com/search/docs/crawling-indexing/google-special-case-crawlers',
+    userAgent: 'Google-Safety' },
+  { agent: 'search', name: 'GoogleProducer', source: 'https://developers.google.com/search/docs/crawling-indexing/google-user-triggered-fetchers',
+    userAgent: 'GoogleProducer; (+https://developers.google.com/search/docs/crawling-indexing/google-producer)' },
+  { agent: 'search', name: 'Google-Site-Verification', source: 'https://developers.google.com/search/docs/crawling-indexing/google-user-triggered-fetchers',
+    userAgent: 'Mozilla/5.0 (compatible; Google-Site-Verification/1.0)' },
+  { agent: 'search', name: 'APIs-Google', source: 'https://developers.google.com/search/docs/crawling-indexing/google-user-triggered-fetchers',
+    userAgent: 'APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)' },
+  { agent: 'search', name: 'Yahoo! Slurp', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; Yahoo! Slurp)' },
+  { agent: 'ai-user', name: 'Google-NotebookLM (Gemini notebooks\' former name)', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; Google-NotebookLM; +https://notebooklm.google.com/)' },
+  { agent: 'seo', name: 'SplitSignalBot (Semrush)', source: 'isbot fixtures (the token is on https://www.semrush.com/bot/)',
+    userAgent: 'SplitSignalBot' },
+  { agent: 'seo', name: 'RyteBot', source: 'isbot fixtures (the token is on https://www.semrush.com/bot/)',
+    userAgent: 'RyteBot/1.0.0 (+https://bot.ryte.com/)' },
+  { agent: 'seo', name: 'linkdexbot', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; linkdexbot/2.0; +http://www.linkdex.com/bots/)' },
+  { agent: 'seo', name: 'MegaIndex', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; MegaIndex.ru/2.0; +http://megaindex.com/crawler)' },
+  { agent: 'seo', name: 'SEOkicks', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; SEOkicks; +https://www.seokicks.de/robot.html)' },
+  { agent: 'monitor', name: 'vercel-screenshot', source: 'UNVERIFIED: only a Vercel user\'s forum post quotes it, https://community.vercel.com/t/block-user-agent-vercel-screenshot-1-0/3233',
+    userAgent: 'vercel-screenshot/1.0' },
+  { agent: 'monitor', name: 'Datadog Synthetics (API tests)', source: 'isbot fixtures',
+    userAgent: 'Datadog/Synthetics' },
+  { agent: 'monitor', name: 'Site24x7', source: 'isbot fixtures',
+    userAgent: 'Site24x7' },
+  { agent: 'monitor', name: 'Freshping', source: 'isbot fixtures',
+    userAgent: 'FreshpingBot/1.0 (+https://freshping.io/)' },
+  { agent: 'monitor', name: 'Cloudflare Traffic Manager', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; Cloudflare-Traffic-Manager/1.0; +https://www.cloudflare.com/traffic-manager/; pool-id: AAAAAAAAAAAAAAAA)' },
+  { agent: 'monitor', name: 'NodePing', source: 'isbot fixtures',
+    userAgent: 'NodePing' },
+  { agent: 'script', name: 'Java HttpClient', source: 'isbot fixtures',
+    userAgent: 'Java-http-client/21' },
+  { agent: 'script', name: 'Faraday (Ruby)', source: 'isbot fixtures',
+    userAgent: 'Faraday v1.0.1' },
+  { agent: 'script', name: 'fasthttp (Go)', source: 'isbot fixtures',
+    userAgent: 'fasthttp' },
+  { agent: 'scanner', name: 'LeakIX l9tcpid', source: 'isbot fixtures',
+    userAgent: 'l9tcpid/v1.1.0' },
+  { agent: 'scanner', name: 'LeakIX l9scan', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (l9scan/2.0; +https://github.com/LeakIX/l9scan)' },
+  { agent: 'scanner', name: 'visionheight', source: 'isbot fixtures',
+    userAgent: 'visionheight.com/scan Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126.0.0.0 Safari/537.36' },
+  { agent: 'scanner', name: 'Nessus', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; Nessus; http://www.nessus.org)' },
+  { agent: 'scanner', name: 'Qualys', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (compatible; Qualys; +https://www.qualys.com/)' },
+  { agent: 'scanner', name: 'OpenVAS', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 [en] (X11, U; OpenVAS)' },
+  { agent: 'scanner', name: 'Nikto', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Nikto/2.5.0 (Evasions:None) (Test:Port Check)' },
+  { agent: 'scanner', name: 'sqlmap', source: 'isbot fixtures',
+    userAgent: 'sqlmap/1.1#stable (http://sqlmap.org)' },
+  { agent: 'scanner', name: 'WPScan', source: 'isbot fixtures',
+    userAgent: 'WPScan v2.9.4 (http://wpscan.org)' },
+  { agent: 'scanner', name: 'Acunetix', source: 'isbot fixtures',
+    userAgent: 'Mozilla/5.0 (Windows NT 6.1; WOW64) acunetix-product/wvs (Acunetix Web Vulnerability Scanner - Free Edition)' },
   // bot: on none of our lists, a bot for isbot
   { agent: 'bot', name: 'Google-Read-Aloud', source: 'https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers',
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 (compatible; Google-Read-Aloud; +https://support.google.com/webmasters/answer/1061943)' },

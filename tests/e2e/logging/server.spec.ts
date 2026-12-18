@@ -37,11 +37,12 @@ async function noteOf(slug: string, events: string[], keep: string[]): Promise<s
     expect(record.attributes.agent, record.event).toBe('browser');
     expect(record.attributes, record.event).not.toHaveProperty('user_agent');
   }
-  const before = found.map((record) => ({
+  // Only these events' new fields are left out: one on any other event still shows in the note
+  const before = found.map((record) => (VISITOR_EVENTS.includes(record.event) ? {
     ...record,
     attributes: Object.fromEntries(Object.entries(record.attributes)
       .filter(([key]) => !VISITOR_FIELDS.includes(key))),
-  }));
+  } : record));
   return [...new Set(before.map((record) => shape(record, keep)))].sort().join('\n');
 }
 

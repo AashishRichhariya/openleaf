@@ -14,9 +14,10 @@ import { cut } from './log';
  * `browser`. Matching ignores case. Each list is compiled once, into one regular expression, when
  * the module loads.
  *
- * Every entry was checked against a real user agent, from its operator's documentation where
- * there is one (the tests in tests/e2e/logging/agent.spec.ts send them). Honest bots name
- * themselves; a scanner pretending to be Chrome is a `browser` here.
+ * Every entry has a real example user agent that the tests send (tests/e2e/support/agents.ts says
+ * where each comes from: the operator's documentation or source where there is one, else isbot's
+ * fixtures; vercel-screenshot's is unverified). Honest bots name themselves; a scanner pretending
+ * to be Chrome is a `browser` here.
  */
 
 export type Agent =
@@ -65,9 +66,9 @@ export const PREVIEW: readonly Entry[] = [
   'line-poker',
   'iframely',
   'embedly',
-  // `Mastodon/4.3.2 (http.rb/5.2.0; +https://mastodon.social/)`, and before 4.x
-  // `http.rb/3.2.0 (Mastodon/2.4.3; +https://uwu.social/)`
-  'mastodon/',
+  // Mastodon servers: `Mastodon/4.3.2 (http.rb/5.2.0; +https://mastodon.social/)`, and before 4.x
+  // `http.rb/3.2.0 (Mastodon/2.4.3; +https://uwu.social/)`. Not `Mastodon/` alone: an app could say it
+  /mastodon\/\d[^)]*\(http\.rb|http\.rb\/[\d.]+ \(mastodon\//,
   // Bluesky
   'cardyb',
   'vkshare',
@@ -287,7 +288,8 @@ export const SCRIPT: readonly Entry[] = [
 export const SCANNER: readonly Entry[] = [
   'zgrab',
   'masscan',
-  'nuclei',
+  // ProjectDiscovery's Nuclei. At the start: `nuclei` is a word
+  /^nuclei\b/,
   // Not `nmap` alone: it is inside attack payloads (`ConfigurationMap`)
   'nmap scripting engine',
   'censysinspect',
@@ -304,6 +306,7 @@ export const SCANNER: readonly Entry[] = [
   'keydrop',
   'visionheight.com/scan',
   'nessus',
+  '(compatible; qualys',
   'openvas',
   'nikto',
   'sqlmap/',
@@ -322,6 +325,15 @@ const CATEGORIES: ReadonlyArray<readonly [Agent, readonly Entry[]]> = [
   ['scanner', SCANNER],
   ['script', SCRIPT],
 ];
+
+// An empty entry would match every user agent, and log every browser's: refused, like a regular
+// expression with flags or groups, which would change once the entries are joined into one
+for (const [agent, entries] of CATEGORIES) {
+  for (const entry of entries) {
+    const bad = typeof entry === 'string' ? !entry.trim() : !entry.source || !!entry.flags || /\((?!\?)/.test(entry.source.replace(/\\./g, ''));
+    if (bad) throw new Error(`server/agent.ts: unusable ${agent} entry ${String(entry)}`);
+  }
+}
 
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
