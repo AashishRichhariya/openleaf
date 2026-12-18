@@ -22,10 +22,28 @@ function tooDeepSave(slug: string): string {
   return JSON.stringify({ slug, tab: 'logging-tab', seq: 1, revision: null, content: doc(node) });
 }
 
-/** The shapes of a slug's records of these events, once each, for a scenario's note */
+// Who made the request (0.11.0): checked by every scenario below, and left out of its note, which
+// records the fields each event had before
+const VISITOR_FIELDS = ['agent', 'user_agent'];
+const VISITOR_EVENTS = ['document.load', 'slug.create', 'page.not_found', 'document.save', 'legacy-save'];
+
+/**
+ * The shapes of a slug's records of these events, once each, for a scenario's note. These requests
+ * come from the test's own browser, so each record says `agent` browser, without its user agent
+ */
 async function noteOf(slug: string, events: string[], keep: string[]): Promise<string> {
   const found = (await records({ slug })).filter((record) => events.includes(record.event));
-  return [...new Set(found.map((record) => shape(record, keep)))].sort().join('\n');
+  for (const record of found.filter(({ event }) => VISITOR_EVENTS.includes(event))) {
+    expect(record.attributes.agent, record.event).toBe('browser');
+    expect(record.attributes, record.event).not.toHaveProperty('user_agent');
+  }
+  // Only these events' new fields are left out: one on any other event still shows in the note
+  const before = found.map((record) => (VISITOR_EVENTS.includes(record.event) ? {
+    ...record,
+    attributes: Object.fromEntries(Object.entries(record.attributes)
+      .filter(([key]) => !VISITOR_FIELDS.includes(key))),
+  } : record));
+  return [...new Set(before.map((record) => shape(record, keep)))].sort().join('\n');
 }
 
 const KEEP = ['status', 'kind', 'found', 'read_only', 'result', 'fallback', 'op', 'name'];
@@ -106,9 +124,10 @@ test.describe('document.save', () => {
     const fields = record.attributes;
     expect(fields).toMatchObject({ slug, status: 'saved', kind: 'content', attempts: 1 });
     expect(Object.keys(fields).sort()).toEqual([
-      'attempts', 'bytes_in', 'bytes_stored', 'cold_start', 'duration_ms', 'event', 'kind', 'rcu',
-      'slug', 'status', 'wcu',
+      'agent', 'attempts', 'bytes_in', 'bytes_stored', 'cold_start', 'duration_ms', 'event', 'kind',
+      'rcu', 'slug', 'status', 'wcu',
     ]);
+    expect(fields.agent).toBe('browser');
     expect(fields.bytes_in).toBeGreaterThan(50);
     // The compressed content written
     expect(fields.bytes_stored).toBeGreaterThan(20);
@@ -215,8 +234,9 @@ test('document.load logs every field, for a stored and a new document', async ({
   const [found] = await waitForRecords({ slug: stored, event: 'document.load' });
   expect(found.level).toBe('INFO');
   expect(Object.keys(found.attributes).sort()).toEqual([
-    'bytes_stored', 'cold_start', 'duration_ms', 'event', 'found', 'rcu', 'read_only', 'slug',
+    'agent', 'bytes_stored', 'cold_start', 'duration_ms', 'event', 'found', 'rcu', 'read_only', 'slug',
   ]);
+  expect(found.attributes.agent).toBe('browser');
   expect(found.attributes).toMatchObject({ found: true, read_only: false });
   expect(found.attributes.bytes_stored).toBe(compress(doc(p('stored text'))).byteLength);
   expect(typeof found.attributes.rcu).toBe('number');

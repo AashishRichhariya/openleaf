@@ -9,7 +9,8 @@ import { version } from '../package.json';
  * standard OpenTelemetry variables, so the backend changes by changing them. No SDK: this is all
  * the encoder there is.
  *
- * Never log document content, IP addresses or tab ids. Slugs are public, and are logged.
+ * Never log document content, IP addresses, tab ids or browser user agents (server/agent.ts logs
+ * only the user agents of bots and scripts). Slugs are public, and are logged.
  *
  * Records are queued, and sent by flushLogs(), which route handlers and pages call in after(), so
  * that no response waits for logging.

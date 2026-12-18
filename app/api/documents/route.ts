@@ -1,6 +1,7 @@
 import { after } from 'next/server';
 
 import { DocumentContent, isDocumentContent, isWithinLimits } from '@/app/utils/storedDocument';
+import { agentFields } from '@/server/agent';
 import { flushLogs, isColdStart, log, since } from '@/server/log';
 import { isCrossSite, isValidSlug, readBody } from '@/server/request-utils';
 import { newSaveStats, saveDocument } from '@/server/save-document';
@@ -156,6 +157,7 @@ export async function POST(request: Request): Promise<Response> {
       wcu: stats.wcu,
       duration_ms: durationMs,
       cold_start: coldStart,
+      ...agentFields(request.headers.get('user-agent')),
     });
     after(flushLogs);
   }

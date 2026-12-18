@@ -1,6 +1,6 @@
 {
   "name": "openleaf",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@12.21.0",
@@ -38,6 +38,7 @@
     "@lexical/selection": "^0.53.0",
     "@lexical/table": "^0.53.0",
     "@lexical/utils": "^0.53.0",
+    "isbot": "^5.2.6",
     "katex": "^0.19.1",
     "lexical": "^0.53.0",
     "lodash-es": "^4.18.1",

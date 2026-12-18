@@ -1,7 +1,9 @@
 import { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { after } from 'next/server';
 
+import { agentFields, type AgentFields } from '@/server/agent';
 import { getDocumentBySlug } from '@/server/document-service';
 import { flushLogs, isColdStart, log, newUnits, since } from '@/server/log';
 import { isValidSlug } from '@/server/request-utils';
@@ -37,7 +39,7 @@ export async function generateMetadata(
 const SLOW_MS = 1000;
 
 /** A page's document and its content, logged as document.load */
-async function loadDocument(slug: string) {
+async function loadDocument(slug: string, visitor: AgentFields) {
   const started = performance.now();
   const coldStart = isColdStart();
   // Sent once the page is, even if it fails
@@ -56,6 +58,7 @@ async function loadDocument(slug: string) {
     rcu: units.rcu,
     duration_ms: durationMs,
     cold_start: coldStart,
+    ...visitor,
   });
   return { document, content };
 }
@@ -67,25 +70,28 @@ const LOGGED_SLUG_CHARS = 200;
  * A name that is never a document: logged as page.not_found (lowercase, as document.load logs
  * slugs), then the 404 page (app/not-found)
  */
-function notADocument(slug: string, reason: 'too_long' | 'reserved'): never {
+function notADocument(slug: string, reason: 'too_long' | 'reserved', visitor: AgentFields): never {
   after(flushLogs);
   log.info('page.not_found', {
     slug: slug.toLowerCase().slice(0, LOGGED_SLUG_CHARS),
     reason,
     bytes: new TextEncoder().encode(slug).byteLength,
+    ...visitor,
   });
   notFound();
 }
 
 export default async function EditorPage(props: EditorPageProps) {
   const { slug } = await props.params;
+  // Who asked, for the logs
+  const visitor = agentFields((await headers()).get('user-agent'));
   // A slug too long to be stored was never a document
-  if (!isValidSlug(slug)) notADocument(slug, 'too_long');
+  if (!isValidSlug(slug)) notADocument(slug, 'too_long', visitor);
   // Names that are never documents, before any read: those a route serves (app/info, robots.txt...)
   // go to their lowercase URL, and the others, which crawlers and browsers ask for, don't exist
   if (isServedSlug(slug)) permanentRedirect(`/${slug.toLowerCase()}`);
-  if (isNeverDocumentSlug(slug)) notADocument(slug, 'reserved');
-  const { document, content } = await loadDocument(slug.toLowerCase());
+  if (isNeverDocumentSlug(slug)) notADocument(slug, 'reserved', visitor);
+  const { document, content } = await loadDocument(slug.toLowerCase(), visitor);
   const pageContent = content?.root.children?.length ? JSON.stringify(content) : null;
 
   return (

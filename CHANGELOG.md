@@ -4,6 +4,24 @@ All notable changes to openleaf will be documented in this file.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
+### Added
+
+- The logs say who asked. `document.load`, `slug.create`, `page.not_found`, `document.save` and `legacy-save` carry
+  `agent`: `browser`, `preview` (a chat or social app's link preview), `search`, `ai-crawler`, `ai-user` (an AI
+  fetching a page because a person asked it to), `seo`, `monitor`, `script`, `scanner`, `bot` or `none` (no User-Agent
+  header). For anything but a browser they also carry `user_agent`, the header cut to 200 characters. A browser's user
+  agent is never logged. Our lists (`server/agent.ts`), each entry checked against a real user agent, decide the kind;
+  [isbot](https://github.com/omrilotan/isbot) decides what else is a bot, on the server only: nothing is added to what
+  visitors download. `page.not_found` is now in the README's table of server events
+
+### Notes
+
+- A scanner or bot that pretends to be a browser is logged as `browser`: telling them apart would take Cloudflare's
+  paid bot scores
+- Nothing users see changes
+
 ## [0.10.2] - 2026-12-17
 
 ### Fixed
