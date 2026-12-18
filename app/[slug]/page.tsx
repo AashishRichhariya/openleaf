@@ -7,7 +7,7 @@ import { cache } from 'react';
 import { agentFields, type AgentFields } from '@/server/agent';
 import { getDocumentBySlug } from '@/server/document-service';
 import { flushLogs, isColdStart, log, newUnits, since } from '@/server/log';
-import { cardMetadata, GENERAL_PREVIEW, previewOf } from '@/server/preview';
+import { cardMetadata, GENERAL_PREVIEW, pagePath, previewOf } from '@/server/preview';
 import { isValidSlug } from '@/server/request-utils';
 import { readDocumentContent } from '@/server/save-document';
 
@@ -41,7 +41,7 @@ export async function generateMetadata(
   return {
     title: `openleaf | ${slug}`,
     robots,
-    ...cardMetadata({ ...previewOf(content, slug), url: `/${slug}` }),
+    ...cardMetadata({ ...previewOf(content, slug), url: pagePath(slug) }),
   };
 }
 

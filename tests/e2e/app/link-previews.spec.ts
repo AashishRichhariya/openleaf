@@ -27,7 +27,8 @@ const SITE = 'https://www.openleaf.xyz';
 const GENERAL_TITLE = 'openleaf: notes in seconds';
 const GENERAL_DESCRIPTION = 'The easiest online notepad: open any address and write. No sign-up, with Markdown, '
   + 'tables, code and LaTeX built in.';
-const IMAGE_URL = `${SITE}/opengraph-image.png`;
+const IMAGE_PATH = '/link-preview/opengraph-image.png';
+const IMAGE_URL = `${SITE}${IMAGE_PATH}`;
 const IMAGE_ALT = 'openleaf: A notepad at any address';
 const IMAGE_SHA256 = '23dcadf06c86e055b32615a61cf7a882fd0795977692f22a276bcfcb0040d6a7';
 const INFO_TITLE = 'openleaf: free online notepad and rich text editor, no signup';
@@ -175,7 +176,7 @@ test.describe('link previews: every preview fetcher finds the card in <head>', (
 });
 
 test('link previews: the image\'s URL serves the approved 1200×630 PNG', async () => {
-  const response = await fetch(new URL('/opengraph-image.png', ENV.baseURL), { headers: { 'user-agent': WHATSAPP } });
+  const response = await fetch(new URL(IMAGE_PATH, ENV.baseURL), { headers: { 'user-agent': WHATSAPP } });
   expect(response.status).toBe(200);
   expect(response.headers.get('content-type')).toBe('image/png');
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -208,6 +209,12 @@ test('link previews rule: one long paragraph: its first sentence is the title, a
   const { title, description } = await cardFor(doc(p(`We met at noon. ${rest}`)));
   expect(title).toBe('We met at noon.');
   expectCutAtWord(description, rest, DESCRIPTION_MAX);
+});
+
+test('link previews rule: a first sentence may end with "!" or "?" too', async () => {
+  const rest = Array.from({ length: 12 }, (_, i) => `word${i}`).join(' ');
+  expect(await cardFor(doc(p(`What a day! ${rest}`)))).toMatchObject({ title: 'What a day!', description: rest });
+  expect(await cardFor(doc(p(`Where do we meet? ${rest}`)))).toMatchObject({ title: 'Where do we meet?', description: rest });
 });
 
 test('link previews rule: one long paragraph with no sentence that fits: about 60 characters cut at a word, with …, and the rest after it', async () => {
@@ -320,6 +327,16 @@ test('link previews rule: an encoded name is shown decoded', async () => {
   expect(textOf(await cardOf(`/${hindi}`)).title).toBe(decodeURIComponent(hindi));
 });
 
+test('link previews: a name is decoded once, and its card\'s address keeps ?, # and % in the name', async () => {
+  const id = newSlug();
+  const twice = await cardOf(`/a%3Fb%2541-${id}`);
+  expect(twice.status).toBe(200);
+  expect(twice.tags['og:title']).toBe(`a?b%41-${id}`);
+  expect(twice.tags['og:url']).toBe(`${SITE}/a%3Fb%2541-${id}`);
+  expect((await cardOf(`/x%23y-${id}`)).tags['og:url']).toBe(`${SITE}/x%23y-${id}`);
+  expect((await cardOf(`/nlp%40ia-${id}`)).tags['og:url']).toBe(`${SITE}/nlp%40ia-${id}`);
+});
+
 test('link previews rule: a read-only page follows the same rules', async () => {
   expect(await cardFor(doc(heading(1, 'Locked notes'), p('Read only')), { readOnly: true }))
     .toMatchObject({ title: 'Locked notes', description: 'Read only' });
@@ -341,12 +358,30 @@ test('link previews cut: text that fits exactly is never given …, one characte
   expect((await cardFor(doc(heading(1, 'T'), p(longer)))).description).toBe(`${'abcd '.repeat(31).trim()}…`);
 });
 
-test('link previews cut: a long heading, list item or name is cut at a word too', async () => {
+test('link previews cut: a long list item is cut at a word, and a long name with no spaces is cut hard', async () => {
   const long = 'The quarterly planning meeting notes for the design and engineering teams';
   const { title } = await cardFor(doc(list('bullet', li(1, long), li(2, 'next'))));
   expectCutAtWord(title, long, TITLE_MAX);
   const name = `${'name-'.repeat(20)}${newSlug()}`;
   expect((await cardOf(`/${name}`)).tags['og:title']).toBe(`${name.slice(0, TITLE_MAX - 1)}…`);
+});
+
+test('link previews cut: a block too long to read whole never splits a character, and adds no … where nothing was cut', async () => {
+  // Over 2,000 UTF-16 units of wide emoji (11 units each): the kept text ends on a whole one
+  const family = '👨🏽‍👩🏽‍👧🏽‍👦🏽';
+  const { title } = await cardFor(doc(heading(1, `${family.repeat(120)}`), p('Short text.')));
+  expect(title).toBe(`${family.repeat(TITLE_MAX - 1)}…`);
+  const wide = await cardFor(doc(heading(1, 'T'), p(Array.from({ length: 120 }, () => family).join(' '))));
+  expect(graphemes(wide.description).slice(0, -1).every((g) => g === family || g === ' ')).toBe(true);
+  // A heading over 2,000 characters: the text after it is whole, with no …
+  expect((await cardFor(doc(heading(1, 'h'.repeat(2100)), p('Short text.')))).description).toBe('Short text.');
+});
+
+test('link previews text: a name of spaces only is shown as typed', async () => {
+  const card = await cardOf('/%20%20');
+  expect(card.status).toBe(200);
+  expect(card.tags['og:title']).toBe('%20%20');
+  expect(card.tags['og:url']).toBe(`${SITE}/%20%20`);
 });
 
 // Text --------------------------------------------------------------------------------------------
@@ -492,6 +527,16 @@ test.describe('link previews /: preview fetchers, search and AI crawlers go to /
   }
 });
 
+test('link previews /: each redirect to /info is logged once, as home.redirect', async () => {
+  // A user agent no other test sends: still WhatsApp's fetcher by its first word
+  const userAgent = `${WHATSAPP} ${newSlug()}`;
+  expect((await homeAs(userAgent)).path).toBe('/info');
+  const record = await expectSentToInfo(userAgent);
+  expect(record.attributes).toEqual({ event: 'home.redirect', to: 'info', agent: 'preview', user_agent: userAgent });
+  expect((await records({ event: 'home.redirect' })).filter((one) => one.attributes.user_agent === userAgent))
+    .toHaveLength(1);
+});
+
 test.describe('link previews /: every browser gets a new page, as before, never /info', () => {
   for (const example of BROWSER_EXAMPLES) {
     test(`browser: ${example.name}`, async () => {
@@ -623,9 +668,9 @@ test.describe('link previews: one read per load', () => {
     expect(proxy.all().slice(before).map((call) => call.op)).toEqual(['GetItem']);
   });
 
-  test('the info page and the 404 page read nothing', async () => {
+  test('the info page, the 404 page, reserved and too-long names and the image read nothing', async () => {
     const before = proxy.all().length;
-    for (const path of ['/info', '/ads.txt', '/a/b/c']) {
+    for (const path of ['/info', '/Info', '/ads.txt', '/a/b/c', `/${'x'.repeat(2100)}`, IMAGE_PATH]) {
       await fetch(`${app.url}${path}`, { headers: { 'user-agent': WHATSAPP } });
     }
     expect(proxy.all().length).toBe(before);

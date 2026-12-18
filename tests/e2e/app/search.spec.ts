@@ -15,7 +15,7 @@ const INFO_TITLE = 'openleaf: free online notepad and rich text editor, no signu
 const PREVIEW_TITLE = 'openleaf: notes in seconds';
 const PREVIEW_DESCRIPTION = 'The easiest online notepad: open any address and write. No sign-up, with Markdown, '
   + 'tables, code and LaTeX built in.';
-const PREVIEW_IMAGE = `${SITE}/opengraph-image.png`;
+const PREVIEW_IMAGE = `${SITE}/link-preview/opengraph-image.png`;
 const GITHUB = 'https://github.com/AashishRichhariya/openleaf';
 const KEYWORDS = [
   'online notepad', 'online text editor', 'browser notepad', 'no signup notepad', 'markdown editor',

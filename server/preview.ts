@@ -31,7 +31,7 @@ export const DESCRIPTION_MAX = 155;
 const ITEM_SEPARATOR = ' · ';
 const ELLIPSIS = '…';
 
-/** Text kept from one block before it is cut: more than any card shows, even in wide graphemes */
+/** Text kept from one block before it is cut (UTF-16 units): far more than any card shows */
 const BLOCK_TEXT_MAX = 2000;
 /** Blocks read at most: no page needs more for a card */
 const BLOCKS_MAX = 200;
@@ -66,13 +66,13 @@ const graphemes = (text: string): string[] => (
 /** Whitespace runs as one space, and none at either end */
 const collapse = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-/** The page's name as typed: its URL segment, decoded where it can be */
-export function pageName(slug: string): string {
-  try {
-    return decodeURIComponent(slug);
-  } catch {
-    return slug;
-  }
+/**
+ * A page's address for og:url, from its name. Next.js gives a page's name already decoded
+ * (`/nlp%40ia` is `nlp@ia`), so it is never decoded again (`/a%2541` stays `a%41`), and it is
+ * encoded back here, so that `?`, `#` and spaces stay part of the name.
+ */
+export function pagePath(name: string): string {
+  return `/${encodeURIComponent(name)}`;
 }
 
 /**
@@ -119,11 +119,16 @@ function inlineText(node: Node, out: { text: string }) {
   }
 }
 
+/** The start of a text over BLOCK_TEXT_MAX, in whole graphemes: the last, maybe split, is dropped */
+function keepStart(text: string): string {
+  return graphemes(text.slice(0, BLOCK_TEXT_MAX)).slice(0, -1).join('');
+}
+
 function blockOf(kind: Block['kind'], node: Node): Block | null {
   const out = { text: '' };
   inlineText(node, out);
   const truncated = out.text.length > BLOCK_TEXT_MAX;
-  const text = collapse(truncated ? out.text.slice(0, BLOCK_TEXT_MAX) : out.text);
+  const text = collapse(truncated ? keepStart(out.text) : out.text);
   return text ? { kind, text, truncated } : null;
 }
 
@@ -146,7 +151,7 @@ function tableBlock(table: Node): Block | null {
       inlineText(block, out);
       out.text += ' ';
     }
-    const text = collapse(out.text.slice(0, BLOCK_TEXT_MAX));
+    const text = collapse(out.text.length > BLOCK_TEXT_MAX ? keepStart(out.text) : out.text);
     if (text) texts.push(text);
     length += text.length;
     if (length > BLOCK_TEXT_MAX) break;
@@ -228,10 +233,11 @@ function joinBlocks(blocks: Block[]): { text: string; truncated: boolean } {
 
 /**
  * A page's card: its title and description, from its content (the stored Lexical JSON, or null
- * for a page never saved) and its URL name (as in the URL: it is decoded here).
+ * for a page never saved) and its name, as Next.js gives it: decoded once, as the user typed it.
  */
 export function previewOf(content: unknown, slug: string): Preview {
-  const name = cutText(pageName(slug), TITLE_MAX);
+  // A name of spaces only (`/%20`) is shown as in the URL
+  const name = cutText(collapse(slug) || encodeURIComponent(slug), TITLE_MAX);
   let blocks: Block[] = [];
   try {
     blocks = readBlocks(content);
@@ -268,14 +274,15 @@ export function previewOf(content: unknown, slug: string): Preview {
   return {
     title,
     description: description
-      ? cutText(description, DESCRIPTION_MAX, after.truncated || head.truncated)
+      ? cutText(description, DESCRIPTION_MAX, after.truncated || (carried !== '' && head.truncated))
       : PREVIEW_DESCRIPTION,
   };
 }
 
-/** The one image of every card: public/opengraph-image.png, served from the CDN, never from the database */
+/** The one image of every card: public/link-preview/opengraph-image.png, a static file, never from the database */
 const IMAGE = {
-  url: '/opengraph-image.png',
+  // Two segments: no document's name can be this path (a name is one segment)
+  url: '/link-preview/opengraph-image.png',
   width: 1200,
   height: 630,
   type: 'image/png',
