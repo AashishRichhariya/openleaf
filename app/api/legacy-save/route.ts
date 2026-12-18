@@ -1,6 +1,7 @@
 import { after } from 'next/server';
 
 import { isDocumentContent, isWithinLimits } from '@/app/utils/storedDocument';
+import { agentFields } from '@/server/agent';
 import { decodeActionArgs } from '@/server/decode-action-args';
 import { flushLogs, log } from '@/server/log';
 import { isCrossSite, isValidSlug, readBody } from '@/server/request-utils';
@@ -58,7 +59,7 @@ export async function POST(request: Request): Promise<Response> {
     const accepted = saved.status === 'saved' || saved.status === 'read-only';
     return new Response(null, { status: accepted ? 204 : 413 });
   } finally {
-    log.warn('legacy-save', { slug, result });
+    log.warn('legacy-save', { slug, result, ...agentFields(request.headers.get('user-agent')) });
     after(flushLogs);
   }
 }

@@ -1,10 +1,12 @@
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 
 import { AD_PARAMS } from '@/app/utils/queryParams';
+import { agentFields } from '@/server/agent';
 import { findAvailableSlug } from '@/server/document-service';
 import { flushLogs, log, newUnits } from '@/server/log';
 
@@ -27,6 +29,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const units = newUnits();
   const { slug, attempts, fallback } = await findAvailableSlug(20, units);
   // Every slug checked was taken, so the new page opens an existing document
-  log[fallback ? 'warn' : 'info']('slug.create', { slug, attempts, fallback, rcu: units.rcu });
+  log[fallback ? 'warn' : 'info']('slug.create', {
+    slug,
+    attempts,
+    fallback,
+    rcu: units.rcu,
+    ...agentFields((await headers()).get('user-agent')),
+  });
   redirect(`/${slug}${keptQuery(await searchParams)}`);
 }

@@ -176,7 +176,8 @@ is one JSON line on the server's console (Vercel's runtime logs, `pnpm dev`), an
 set, a log record sent there over OTLP/HTTP JSON, after the response has gone: no response waits for it. There is no OpenTelemetry SDK: the
 encoder is [server/log.ts](server/log.ts), and any OTLP backend works.
 
-**Never logged:** document content, IP addresses and tab ids. Slugs are logged, as documents are public.
+**Never logged:** document content, IP addresses, tab ids and browser user agents. Slugs are logged, as documents are
+public.
 
 | Variable | What it does |
 | --- | --- |
@@ -190,10 +191,11 @@ Every record also carries `service.name=openleaf` and `service.version`. Everyth
 
 | Event | Level | When | Fields |
 | --- | --- | --- | --- |
-| `document.save` | info; warn if refused or over 1 s | every save request | `slug`, `status`, `kind`, `bytes_in`, `bytes_stored`, `attempts`, `rcu`, `wcu`, `duration_ms`, `cold_start` |
-| `document.load` | info; warn if over 1 s | every document page that renders | `slug`, `found`, `read_only`, `bytes_stored`, `rcu`, `duration_ms`, `cold_start` |
-| `slug.create` | info; warn if no free slug was found | the home page picking a new slug | `slug`, `attempts`, `fallback`, `rcu` |
-| `legacy-save` | warn | every save from a tab opened on 0.3.0 | `slug`, `result` |
+| `document.save` | info; warn if refused or over 1 s | every save request | `slug`, `status`, `kind`, `bytes_in`, `bytes_stored`, `attempts`, `rcu`, `wcu`, `duration_ms`, `cold_start`, `agent`, `user_agent` |
+| `document.load` | info; warn if over 1 s | every document page that renders | `slug`, `found`, `read_only`, `bytes_stored`, `rcu`, `duration_ms`, `cold_start`, `agent`, `user_agent` |
+| `slug.create` | info; warn if no free slug was found | the home page picking a new slug | `slug`, `attempts`, `fallback`, `rcu`, `agent`, `user_agent` |
+| `page.not_found` | info | a name that is never a document (reserved, or too long), before the 404 page | `slug` (lowercase, its first 200 characters), `reason` (`reserved`, `too_long`), `bytes`, `agent`, `user_agent` |
+| `legacy-save` | warn | every save from a tab opened on 0.3.0 | `slug`, `result`, `agent`, `user_agent` |
 | `dynamo.error` | error | any DynamoDB error but a failed condition, or content too large to store (a `too-large` save) | `op`, `name`, `message`, `slug` |
 | `save.unreadable` | error | stored content that can't be read | `slug` |
 | `save.stale-loop` | error | a document that kept changing while it was saved | `slug`, `attempts` |
@@ -203,6 +205,25 @@ A save's `status` is `saved`, `conflict` or `resend` (info), or `invalid`, `too-
 `unsupported` or `error` (warn). `rcu` and `wcu` are the units DynamoDB reports for the request, summed over its
 calls; a write refused by its condition costs units too, but DynamoDB doesn't report them, so they are not counted.
 `bytes_stored` is the compressed content's size, 0 for an empty document or one still stored as 0.4.1 stored it.
+
+**Who asked** (0.11.0): `agent` says what kind of visitor sent the request, from its User-Agent header, and
+`user_agent` holds that header, cut to 200 characters, for anything but a browser. A browser's user agent is never
+logged. The lists of user agents are in [server/agent.ts](server/agent.ts), each checked against a real one;
+[isbot](https://github.com/omrilotan/isbot) decides what else is a bot, on the server only. In order:
+
+| `agent` | Who |
+| --- | --- |
+| `none` | No User-Agent header, or a blank one (no `user_agent`) |
+| `preview` | A chat or social app fetching a link's preview: WhatsApp, Telegram, Slack, Discord, iMessage, Teams... |
+| `ai-user` | An AI assistant or agent fetching the page because a person asked it to: ChatGPT-User, Claude-User... |
+| `ai-crawler` | An AI company's crawler, collecting pages for training or for its answers: GPTBot, ClaudeBot, CCBot... |
+| `search` | A search engine's crawler or tool: Googlebot, bingbot, Applebot, YandexBot... |
+| `seo` | An SEO tool's crawler: AhrefsBot, SemrushBot... |
+| `monitor` | An uptime or speed monitor: UptimeRobot, Pingdom... |
+| `scanner` | A port or vulnerability scanner: zgrab, Nmap, CensysInspect... |
+| `script` | An HTTP library, a command-line tool or a headless browser: curl, python-requests, Go, Node, HeadlessChrome... |
+| `bot` | Any other bot [isbot](https://github.com/omrilotan/isbot) knows |
+| `browser` | Everything else: people, and bots that pretend to be a browser (no `user_agent`) |
 
 **Browser events**, sent to `/api/log` and logged with the page's `path`, the browser's family and major version
 (`ua`) and its country:
