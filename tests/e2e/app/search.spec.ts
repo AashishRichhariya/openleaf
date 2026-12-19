@@ -11,6 +11,11 @@ const SITE = 'https://www.openleaf.xyz';
 const DESCRIPTION = 'openleaf is a free, open-source online notepad and rich text editor. Open any URL and '
   + 'write, no account needed: Markdown, tables, code and LaTeX equations.';
 const INFO_TITLE = 'openleaf: free online notepad and rich text editor, no signup';
+// The general link preview (0.12.0, app/link-previews.spec.ts has its rules)
+const PREVIEW_TITLE = 'openleaf: notes in seconds';
+const PREVIEW_DESCRIPTION = 'The easiest online notepad: open any address and write. No sign-up, with Markdown, '
+  + 'tables, code and LaTeX built in.';
+const PREVIEW_IMAGE = `${SITE}/link-preview/opengraph-image.png`;
 const GITHUB = 'https://github.com/AashishRichhariya/openleaf';
 const KEYWORDS = [
   'online notepad', 'online text editor', 'browser notepad', 'no signup notepad', 'markdown editor',
@@ -45,12 +50,16 @@ test('search: the site metadata names openleaf, with Open Graph and Twitter tags
   await expect(meta(page, 'keywords')).toHaveAttribute('content', KEYWORDS.join(','));
   await expect(meta(page, 'og:type')).toHaveAttribute('content', 'website');
   await expect(meta(page, 'og:site_name')).toHaveAttribute('content', 'openleaf');
-  await expect(meta(page, 'og:title')).toHaveAttribute('content', 'openleaf');
-  await expect(meta(page, 'og:description')).toHaveAttribute('content', DESCRIPTION);
+  // Since 0.12.0 the card of an empty document: its name, and the general description
+  await expect(meta(page, 'og:title')).toHaveAttribute('content', ed.slug);
+  await expect(meta(page, 'og:description')).toHaveAttribute('content', PREVIEW_DESCRIPTION);
   await expect(meta(page, 'og:locale')).toHaveAttribute('content', 'en_US');
-  await expect(meta(page, 'twitter:card')).toHaveAttribute('content', 'summary');
-  // No preview image yet: the owner picks one
-  await expect(meta(page, 'og:image')).toHaveCount(0);
+  // Since 0.12.0 a large card, with the one preview image
+  await expect(meta(page, 'twitter:card')).toHaveAttribute('content', 'summary_large_image');
+  await expect(meta(page, 'og:image')).toHaveAttribute('content', PREVIEW_IMAGE);
+  await expect(meta(page, 'twitter:image')).toHaveAttribute('content', PREVIEW_IMAGE);
+  // Search engines' description is still the site's
+  await expect(meta(page, 'description')).toHaveAttribute('content', DESCRIPTION);
 });
 
 test('search: documents are noindex, nofollow, with no canonical URL or structured data', async ({ ed, page }) => {
@@ -58,7 +67,8 @@ test('search: documents are noindex, nofollow, with no canonical URL or structur
   await expect(page).toHaveTitle(`openleaf | ${ed.slug}`);
   await expect(meta(page, 'robots')).toHaveAttribute('content', 'noindex, nofollow');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await expect(meta(page, 'og:url')).toHaveCount(0);
+  // Since 0.12.0 the card names the page's address (no canonical URL still)
+  await expect(meta(page, 'og:url')).toHaveAttribute('content', `${SITE}/${ed.slug}`);
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 });
 
@@ -67,9 +77,10 @@ test('search: the info page has its title, canonical URL and description, and ca
   await expect(page).toHaveTitle(INFO_TITLE);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}/info`);
   await expect(meta(page, 'og:url')).toHaveAttribute('content', `${SITE}/info`);
-  await expect(meta(page, 'og:title')).toHaveAttribute('content', INFO_TITLE);
+  // Since 0.12.0 the general card; search engines' title and description are as before
+  await expect(meta(page, 'og:title')).toHaveAttribute('content', PREVIEW_TITLE);
   await expect(meta(page, 'description')).toHaveAttribute('content', DESCRIPTION);
-  await expect(meta(page, 'og:description')).toHaveAttribute('content', DESCRIPTION);
+  await expect(meta(page, 'og:description')).toHaveAttribute('content', PREVIEW_DESCRIPTION);
   await expect(meta(page, 'robots')).toHaveCount(0);
 });
 
